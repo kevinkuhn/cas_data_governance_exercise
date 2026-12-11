@@ -4,11 +4,15 @@
   const E = window.Engine;
   const FAELLE = (window.FAELLE || []).slice().sort((a, b) => a.nr - b.nr);
   const GEPLANT = [
-    { nr: 1, id: 'kunden', titel: 'Kundenstamm', branche: 'Bank · Versicherung · Telekom' },
+    { nr: 1, id: 'kunden', titel: 'Kundenstamm', branche: 'Bank · Finanzen' },
     { nr: 2, id: 'material', titel: 'Produkt- und Materialstamm', branche: 'Industrie · Pharma · Lebensmittel' },
     { nr: 3, id: 'gesundheit', titel: 'Spitex und Krankenversicherer', branche: 'Gesundheit' },
     { nr: 4, id: 'gemeinde', titel: 'Gemeindefusion', branche: 'Öffentliche Verwaltung' },
     { nr: 5, id: 'kmu', titel: 'Baufirma', branche: 'KMU · Bau · Immobilien' },
+    { nr: 6, id: 'telekom', titel: 'Telekom', branche: 'Telekommunikation' },
+    { nr: 7, id: 'versicherung', titel: 'Versicherung', branche: 'Versicherung · Unfall · Kranken' },
+    { nr: 8, id: 'immobilien', titel: 'Immobilien', branche: 'Immobilien · Facility Management' },
+    { nr: 9, id: 'archiv', titel: 'Forschung und Archiv', branche: 'Forschung · Records Management · Archiv' },
   ];
 
   /* ---------- Speicher ---------- */

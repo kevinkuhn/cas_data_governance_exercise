@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.0] - 2026-12-11
+### Added
+- Vier weitere Fälle: Telekom, Versicherung, Immobilien, Forschung und Archiv (jetzt neun Fälle)
+### Changed
+- Fall 1 als Bank-Fall bezeichnet, da Versicherung und Telekom eigene Fälle haben
+
 ## [0.2.0] - 2026-12-11
 ### Changed
 - Schlussfrage lautet neu «Was hat Sie am meisten überrascht?»

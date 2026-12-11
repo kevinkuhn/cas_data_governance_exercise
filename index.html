@@ -607,7 +607,7 @@ select:focus, textarea:focus, input:focus { outline: 2px solid var(--accent-soft
     id: 'kunden',
     nr: 1,
     titel: 'Kundenstamm',
-    branche: 'Bank · Versicherung · Telekom',
+    branche: 'Bank · Finanzen',
     kurz: 'Kundendaten aus dem Kernbankensystem sollen täglich ins neue CRM der Kundenberatung.',
     firma: 'Bank Rosenau AG (fiktiv)',
     story:
@@ -1695,17 +1695,931 @@ select:focus, textarea:focus, input:focus { outline: 2px solid var(--accent-soft
 
 </script>
 <script>
+/* Fall 6 – Telekom: Billing → CRM Kundendienst (fiktive Alvra Telecom AG) */
+(function (root) {
+  const FAELLE = (root.FAELLE = root.FAELLE || []);
+
+  const PRODUKT = { S10: 'Mobile S', S40: 'Mobile M', SUN: 'Mobile L', DX: 'Daten-Abo', P07: '⚠ Entscheid offen' };
+  const telE164 = (t) => {
+    const d = String(t || '').replace(/\D/g, '');
+    return d ? '+41' + d.replace(/^0/, '') : '';
+  };
+  const datumCH = (iso) => {
+    const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? `${m[3]}.${m[2]}.${m[1]}` : '';
+  };
+
+  const datensaetzeA = [
+    { _id: 'A1', abo_nr: 'AB-4471203', konto_nr: '7001-2231', konto_inhaber: 'Markus Huber', nutzer: '', rufnummer: '079 412 33 08', tarif: 'S40', aktivierungsdatum: '2023-04-01', mlz_bis: '2025-03-31', email: 'markus.huber@gmx.ch', sprache: 'DE', notiz_inkasso: '' },
+    { _id: 'A2', abo_nr: 'AB-4471204', konto_nr: '7001-2231', konto_inhaber: 'Markus Huber', nutzer: 'Lea Huber', rufnummer: '078 655 90 12', tarif: 'S10', aktivierungsdatum: '2024-01-15', mlz_bis: '2025-03-31', email: 'markus.huber@gmx.ch', sprache: 'DE', notiz_inkasso: 'Rechnung 02/2024 beanstandet. Einzelverbindungsnachweis geprüft: Anrufe an 0901-Nummern vom Anschluss der Tochter (15). Gutschrift abgelehnt.' },
+    { _id: 'A3', abo_nr: 'AB-3908815', konto_nr: '7002-0458', konto_inhaber: 'Garage Frei AG', nutzer: 'Daniel Frei', rufnummer: '076 331 20 44', tarif: 'SUN', aktivierungsdatum: '2022-09-01', mlz_bis: '2024-08-31', email: 'buchhaltung@garage-frei.ch', sprache: 'DE', notiz_inkasso: 'Kündigung angedroht (Empfang in der Werkstatt). Retention-Rabatt 20 % bis 12/2025 gewährt.' },
+    { _id: 'A4', abo_nr: 'AB-3908816', konto_nr: '7002-0458', konto_inhaber: 'Garage Frei AG', nutzer: '', rufnummer: '079 540 66 13', tarif: 'DX', aktivierungsdatum: '2022-09-01', mlz_bis: '2024-08-31', email: 'buchhaltung@garage-frei.ch', sprache: 'DE', notiz_inkasso: '' },
+    { _id: 'A5', abo_nr: 'AB-1102937', konto_nr: '7003-1187', konto_inhaber: 'Rosa Bianchi', nutzer: '', rufnummer: '079 822 41 75', tarif: 'P07', aktivierungsdatum: '2020-11-05', mlz_bis: '', email: '', sprache: 'IT', notiz_inkasso: '' },
+    { _id: 'A6', abo_nr: 'AB-5530412', konto_nr: '7004-3320', konto_inhaber: 'Stefan Keller', nutzer: '', rufnummer: '077 409 18 63', tarif: 'S40', aktivierungsdatum: '2022-02-14', mlz_bis: '2024-02-13', email: 'stefan.keller@gmail.com', sprache: 'DE', notiz_inkasso: 'Zahlungsplan seit 03/2024, Betreibung hängig. Keine Geräte auf Raten anbieten.' },
+    { _id: 'A7', abo_nr: 'AB-6017740', konto_nr: '7004-3320', konto_inhaber: 'Stefan Keller', nutzer: '', rufnummer: '077 409 18 63', tarif: 'S10', aktivierungsdatum: '2024-04-02', mlz_bis: '', email: 'stefan.keller@gmail.com', sprache: 'DE', notiz_inkasso: 'Tarifwechsel im Shop: neues Abo eröffnet, altes Abo per 30.04. gekündigt.' },
+    { _id: 'A8', abo_nr: 'AB-6020018', konto_nr: '7005-0912', konto_inhaber: 'Jasmin Okafor', nutzer: '', rufnummer: '076 218 77 40', tarif: 'SUN', aktivierungsdatum: '2024-04-10', mlz_bis: '2026-04-09', email: 'j.okafor@outlook.com', sprache: 'FR', notiz_inkasso: '' },
+  ];
+
+  FAELLE.push({
+    id: 'telekom',
+    nr: 6,
+    titel: 'Telekom',
+    branche: 'Telekommunikation',
+    kurz: 'Abos aus dem Billing sollen jede Nacht ins neue CRM des Kundendienstes.',
+    firma: 'Alvra Telecom AG (fiktiv)',
+    story:
+      '<p>Die <strong>Alvra Telecom AG</strong> ist ein mittelgrosser Schweizer Mobilfunkanbieter mit eigenen Shops und einer Hotline. ' +
+      'Massgeblich für Verträge und Rechnungen ist das <strong>Billing</strong>: Dort hängt jedes <strong>Abo</strong> (eine Rufnummer mit einem Tarif) an einem <strong>Rechnungskonto</strong>. ' +
+      'Ein Rechnungskonto kann viele Abos haben: die ganze Familie, alle Geräte einer Firma.</p>' +
+      '<p>Der Kundendienst erhält ein neues <strong>CRM</strong>. Die Shops erfassen darin seit einigen Monaten Anschlüsse und Kontaktpersonen, die Hotline sucht Anrufende über die Rufnummer. ' +
+      'Jetzt sollen alle Abos aus dem Billing jede Nacht ins CRM geladen werden. Das Integrationsteam sagt: <em>«Schickt uns einfach die Mapping-Tabelle.»</em> Sie sollen diese Tabelle erstellen.</p>' +
+      '<p>Schon in der ersten Sitzung fragt jemand: «Wer ist eigentlich der Kunde: wer die Rechnung bezahlt oder wer das Handy benutzt?» Niemand antwortet.</p>' +
+      '<p class="muted small">Gleich gelagert bei Energieversorgern (Vertragspartner ↔ Messpunkt) und Versicherungen (Versicherungsnehmer ↔ versicherte Person).</p>',
+    systemA: {
+      name: 'Billing (Abrechnungssystem)',
+      kurzname: 'Billing',
+      rolle: 'Quelle',
+      beschreibung: 'Eine Zeile pro Abo. Gepflegt von Billing Operations, massgeblich für Verträge, Tarife und Rechnungen.',
+      felder: [
+        { id: 'abo_nr', name: 'Abo-Nr.', typ: 'Text', beschreibung: 'Eindeutige Nummer des Abos, vergeben vom Billing.' },
+        { id: 'konto_nr', name: 'Rechnungskonto', typ: 'Text', beschreibung: 'Nummer des Rechnungskontos. Mehrere Abos können auf dasselbe Konto laufen.' },
+        { id: 'konto_inhaber', name: 'Kontoinhaber', typ: 'Text', beschreibung: 'Vertragspartner und Rechnungsempfänger: Person oder Firma.' },
+        { id: 'nutzer', name: 'Nutzer/in', typ: 'Text', beschreibung: 'Wer die SIM tatsächlich nutzt, falls abweichend vom Kontoinhaber. Freiwillig erfasst.' },
+        { id: 'rufnummer', name: 'Rufnummer', typ: 'Text', beschreibung: 'Rufnummer des Abos in nationaler Schreibweise.' },
+        { id: 'tarif', name: 'Tarif', typ: 'Code', beschreibung: 'S10 = Smart 10 GB, S40 = Smart 40 GB, SUN = Smart Unlimited, DX = Data Box (nur Daten), P07 = Plus 2007 (Alttarif, seit 2014 nicht mehr im Verkauf).' },
+        { id: 'aktivierungsdatum', name: 'Aktivierungsdatum', typ: 'Datum (JJJJ-MM-TT)', beschreibung: 'Datum, an dem die aktuelle SIM oder eSIM im Netz aktiviert wurde. Ändert bei jedem SIM-Tausch.' },
+        { id: 'mlz_bis', name: 'Mindestlaufzeit bis', typ: 'Datum (JJJJ-MM-TT)', beschreibung: 'Ende der Mindestvertragsdauer; leer, wenn keine (mehr) gilt.' },
+        { id: 'email', name: 'E-Mail', typ: 'Text', beschreibung: 'E-Mail-Adresse für die Rechnung.' },
+        { id: 'sprache', name: 'Sprache', typ: 'Code', beschreibung: 'Korrespondenzsprache: DE, FR, IT.' },
+        { id: 'notiz_inkasso', name: 'Notiz Inkasso', typ: 'Freitext', beschreibung: 'Freie Notiz von Billing Operations und Inkasso zum Abo.' },
+      ],
+      datensaetze: datensaetzeA,
+    },
+    systemB: {
+      name: 'CRM Kundendienst',
+      kurzname: 'CRM',
+      rolle: 'Ziel',
+      beschreibung: 'Ein Eintrag pro Anschluss mit Kontaktperson. Enthält bereits Einträge, die die Shops von Hand erfasst haben.',
+      felder: [
+        { id: 'abo_nr', name: 'Abo-Nr. (Billing)', typ: 'Text', beschreibung: 'Verweis auf das Billing; leer, wenn der Shop sie nicht kannte.' },
+        { id: 'kundennummer', name: 'Kundennummer', typ: 'Text', beschreibung: 'Nummer, nach der die Hotline fragt: «Ihre Kundennummer, bitte.»' },
+        { id: 'kontakt', name: 'Kontaktperson', typ: 'Text', beschreibung: 'Person, mit der der Kundendienst spricht. Pflichtfeld.' },
+        { id: 'msisdn', name: 'Rufnummer', typ: 'Text (+41…)', beschreibung: 'Internationales Format (E.164). Die Hotline findet Anrufende automatisch über die Nummer.' },
+        { id: 'produkt', name: 'Produkt', typ: 'Auswahl', beschreibung: 'Aktuelles Portfolio: Mobile S, Mobile M, Mobile L, Daten-Abo. Steuert Upgrade-Angebote.' },
+        { id: 'aktivierungsdatum', name: 'Aktivierungsdatum', typ: 'Datum (TT.MM.JJJJ)', beschreibung: 'Vertragsbeginn. Daraus berechnet das CRM Treuerabatte und den Zeitpunkt für Verlängerungsangebote.' },
+        { id: 'mlz_bis', name: 'Mindestlaufzeit bis', typ: 'Datum (TT.MM.JJJJ)', beschreibung: 'Bis wann eine Kündigung Gebühren auslöst.' },
+        { id: 'email', name: 'E-Mail', typ: 'Text', beschreibung: 'Für Auftragsbestätigungen und Angebote.' },
+        { id: 'sprache', name: 'Sprache', typ: 'Code', beschreibung: 'DE, FR, IT.' },
+        { id: 'notiz', name: 'Notiz', typ: 'Freitext', beschreibung: 'Sichtbar für alle Mitarbeitenden in Shops, Hotline und Marketing.' },
+      ],
+      datensaetze: [
+        { _id: 'B1', abo_nr: 'AB-4471203', kundennummer: '7001-2231', kontakt: 'Markus Huber', msisdn: '+41794123308', produkt: 'Mobile M', aktivierungsdatum: '01.04.2023', mlz_bis: '31.03.2025', email: 'markus.huber@gmx.ch', sprache: 'DE', notiz: 'Interesse an Internet zu Hause' },
+        { _id: 'B2', abo_nr: '', kundennummer: '7001-2231', kontakt: 'Markus Huber', msisdn: '+41786559012', produkt: 'Mobile S', aktivierungsdatum: '01.04.2023', mlz_bis: '31.03.2025', email: 'markus.huber@gmx.ch', sprache: 'DE', notiz: 'Zweitabo Familie' },
+        { _id: 'B3', abo_nr: 'AB-3908815', kundennummer: '7002-0458', kontakt: 'D. Frei', msisdn: '+41763312044', produkt: 'Mobile L', aktivierungsdatum: '01.09.2022', mlz_bis: '31.08.2024', email: 'd.frei@garage-frei.ch', sprache: 'DE', notiz: '' },
+        { _id: 'B4', abo_nr: 'AB-1102937', kundennummer: '7003-1187', kontakt: 'Rosa Bianchi', msisdn: '+41798224175', produkt: 'Mobile S', aktivierungsdatum: '01.03.2008', mlz_bis: '', email: '', sprache: 'IT', notiz: 'Hat noch ein altes Abo, will nichts ändern' },
+        { _id: 'B5', abo_nr: 'AB-5530412', kundennummer: '7004-3320', kontakt: 'Stefan Keller', msisdn: '+41774091863', produkt: 'Mobile M', aktivierungsdatum: '14.02.2022', mlz_bis: '13.02.2024', email: 'stefan.keller@gmail.com', sprache: 'DE', notiz: '' },
+      ],
+    },
+    matchAufgabe: {
+      frage: 'Welcher CRM-Eintrag beschreibt denselben Anschluss wie das Abo im Billing?',
+      loesung: { A1: 'B1', A2: 'B2', A3: 'B3', A5: 'B4', A6: 'B5', A7: 'B5', A8: 'keins' },
+      erklaerungen: {
+        A1: 'Gleiche Abo-Nr., gleiche Rufnummer, nur anders geschrieben (079 412 33 08 vs. +41794123308). Der einfache Fall.',
+        A2: 'Erkennbar nur über die Rufnummer, die Abo-Nr. fehlt im CRM. Und: Das CRM nennt Markus Huber als Kontaktperson, das Billing Lea Huber als Nutzerin. Beides stimmt, je nachdem, wen man «Kunde» nennt.',
+        A3: 'Gleiche Abo-Nr. und Rufnummer, der Shop hat «D. Frei» erfasst statt «Daniel Frei» oder «Garage Frei AG». Übrigens: Die Nummer wurde von einem anderen Anbieter portiert. Seit es die Nummernportabilität gibt, sagt die Vorwahl 076 nichts mehr über den Anbieter.',
+        A5: 'Gleiche Abo-Nr. und Rufnummer. Aber der Shop hat beim Erfassen «Mobile S» gewählt, weil es «Plus 2007» im CRM nicht gibt. Hier hat schon jemand von Hand gemappt, und zwar falsch.',
+        A6: 'Gleiche Abo-Nr., gleiche Rufnummer. Das CRM kennt das alte Abo.',
+        A7: 'Auch dieser Datensatz gehört zu B5: Beim Tarifwechsel hat der Shop ein neues Abo eröffnet, das alte läuft bis Monatsende. Ein CRM-Eintrag passt also korrekt zu zwei Billing-Zeilen, und dieselbe Rufnummer kommt im Export zweimal vor.',
+        A8: 'Jasmin Okafor ist Neukundin und hat noch keinen Eintrag im CRM. Die Nachtladung legt ihn an.',
+      },
+    },
+    zielfelder: [
+      { id: 'abo_nr', label: 'Abo-Nr. (Billing)', quellen: ['abo_nr'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1. Über die Abo-Nr. bleiben Billing und CRM verbunden. Wo der Shop sie nicht erfasst hat (B2), kann die Nachtladung nur über die Rufnummer zuordnen, und eine Rufnummer kann im Lauf der Zeit verschiedenen Abos gehören.',
+        transform: (r) => r.abo_nr },
+      { id: 'kundennummer', label: 'Kundennummer', quellen: ['konto_nr'], regel: 'uebernehmen', alternativ: [],
+        hinweis: 'Suchen Sie im Billing die Nummer, die mehrere Abos zusammenhält. Die Beispielwerte helfen.',
+        erklaerung: '1:1, die Werte sind identisch. Aber beachten Sie: Was die Hotline «Kundennummer» nennt, ist im Billing ein Rechnungskonto. Damit hat das CRM stillschweigend entschieden, dass «Kunde» heisst: wer die Rechnung bezahlt.',
+        transform: (r) => r.konto_nr },
+      { id: 'kontakt', label: 'Kontaktperson', quellen: ['nutzer', 'konto_inhaber'], regel: 'zusammenfuehren', alternativ: [],
+        teilweise: 'Die Richtung stimmt. Aber das Billing kennt zwei Personen pro Abo. Welche Regel kombiniert zwei Felder zu einem?',
+        erklaerung: 'Zwei Quellfelder ergeben ein Zielfeld: Nutzer/in, falls erfasst, sonst Kontoinhaber. Damit spricht die Hotline mit Lea Huber über ihr Abo, darf ihr aber Rechnungsfragen ihres Vaters nicht beantworten. Bei der Data Box der Garage gibt es keine Person, nur eine Firma. Die Regel ist schnell gebaut, die Frage «Wer ist der Kunde?» beantwortet sie nicht.',
+        transform: (r) => r.nutzer || r.konto_inhaber },
+      { id: 'msisdn', label: 'Rufnummer', quellen: ['rufnummer'], regel: 'umwandeln', alternativ: [],
+        teilweise: 'Richtiges Feld, aber das CRM will das internationale Format.',
+        erklaerung: '079 412 33 08 wird zu +41794123308 (E.164: Landesvorwahl, dann die Nummer ohne führende Null). Die Regel funktioniert, weil das Billing nur Schweizer Nummern führt. Sobald jemand eine Nummer schon international erfasst, braucht es eine Regel für diesen Fall.',
+        transform: (r) => telE164(r.rufnummer) },
+      { id: 'produkt', label: 'Produkt', quellen: ['tarif'], regel: 'wertetabelle', alternativ: [],
+        teilweise: 'Richtiges Feld, aber die Werte sind verschieden (S10/S40/… vs. Mobile S/M/…). Welche Regel übersetzt Codes?',
+        erklaerung: 'Tarifcodes werden über eine Wertetabelle ins aktuelle Portfolio übersetzt. Die Tabelle unten zeigt, was mit Alttarifen passiert, die es im neuen Portfolio nicht mehr gibt.',
+        transform: (r) => PRODUKT[r.tarif] || 'Mobile S' },
+      { id: 'aktivierungsdatum', label: 'Aktivierungsdatum', quellen: ['aktivierungsdatum'], regel: 'entscheid', alternativ: [],
+        hinweis: 'Gleicher Feldname, aber lesen Sie die Beschreibungen beider Felder und vergleichen Sie die Werte von Rosa Bianchi.',
+        teilweise: 'Gleicher Feldname, aber lesen Sie die Beschreibungen beider Felder und vergleichen Sie die Werte von Rosa Bianchi.',
+        erklaerung: 'Gleicher Name, andere Bedeutung: Im Billing ist es die Aktivierung der aktuellen SIM, im CRM der Vertragsbeginn. Rosa Bianchi ist seit 2008 Kundin, hat aber 2020 die SIM getauscht. Mit dem Billing-Datum verliert sie im CRM zwölf Jahre Treue und damit den Treuerabatt. Den Vertragsbeginn liefert das Billing in diesem Export gar nicht. Ein Fachentscheid ist nötig: Woher kommt der Vertragsbeginn, und was gilt nach einem Tarifwechsel wie bei Stefan Keller?' },
+      { id: 'mlz_bis', label: 'Mindestlaufzeit bis', quellen: ['mlz_bis'], regel: 'umwandeln', alternativ: [],
+        teilweise: 'Richtiges Feld, aber die Formate unterscheiden sich (JJJJ-MM-TT vs. TT.MM.JJJJ).',
+        erklaerung: 'Gleicher Inhalt, anderes Format: 2025-03-31 wird zu 31.03.2025. Leer bleibt leer: Bei Rosa Bianchi und beim neuen Abo von Stefan Keller gilt keine Mindestlaufzeit.',
+        transform: (r) => datumCH(r.mlz_bis) },
+      { id: 'email', label: 'E-Mail', quellen: ['email'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1. Aber: Im Billing ist es die Rechnungsadresse des Kontoinhabers. Die Bestätigung für Lea Hubers Abo landet so bei ihrem Vater, bei der Garage in der Buchhaltung statt bei Daniel Frei. Ob das gewollt ist, hängt wieder an der Frage, wer der Kunde ist.',
+        transform: (r) => r.email },
+      { id: 'sprache', label: 'Sprache', quellen: ['sprache'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1, gleiche Codes (DE, FR, IT) in beiden Systemen. Ein seltener Glücksfall.',
+        transform: (r) => r.sprache },
+      { id: 'notiz', label: 'Notiz', quellen: ['notiz_inkasso'], regel: 'entscheid', alternativ: [],
+        hinweis: 'Technisch passt es. Lesen Sie die Beispielwerte und wer die Notiz im CRM sieht.',
+        teilweise: 'Technisch passt es. Lesen Sie die Beispielwerte und wer die Notiz im CRM sieht.',
+        erklaerung: 'Nicht übertragen, bis Datenschutz und Compliance entschieden haben. Im CRM sieht die Notiz jede Person in Shop, Hotline und Marketing. Darin stehen eine hängige Betreibung und, bei Lea Huber, welche Nummern von ihrem Anschluss aus angerufen wurden. Solche Angaben über den Fernmeldeverkehr fallen unter das Fernmeldegeheimnis. Daneben stehen harmlose Hinweise zum Tarifwechsel. Genau diese Mischung macht Freitext so schwierig.' },
+    ],
+    wertetabelle: {
+      quellFeld: 'tarif',
+      zielFeld: 'produkt',
+      titel: 'Tarifcodes ins aktuelle Portfolio übersetzen',
+      quellwerte: [
+        { code: 'S10', label: 'Smart 10 GB' },
+        { code: 'S40', label: 'Smart 40 GB' },
+        { code: 'SUN', label: 'Smart Unlimited' },
+        { code: 'DX', label: 'Data Box (nur Daten)' },
+        { code: 'P07', label: 'Plus 2007 (Alttarif)' },
+      ],
+      zielwerte: ['Mobile S', 'Mobile M', 'Mobile L', 'Daten-Abo'],
+      loesung: { S10: 'Mobile S', S40: 'Mobile M', SUN: 'Mobile L', DX: 'Daten-Abo', P07: 'entscheid' },
+      erklaerungen: {
+        S10: 'Eindeutig: der kleinste Tarif.',
+        S40: 'Eindeutig: der mittlere Tarif.',
+        SUN: 'Eindeutig: der Tarif ohne Datenlimite.',
+        DX: 'Eindeutig: Abo ohne Telefonie, etwa für Tablet oder Router. Wichtig, damit niemand dem Router ein Handy-Upgrade anbietet.',
+        P07: 'Kein Zielwert passt. «Plus 2007» hat Konditionen, die es heute nicht mehr gibt, und Kundinnen wie Rosa Bianchi behalten ihn bewusst. «Mobile S» würde der Hotline falsche Konditionen anzeigen und ein Upgrade-Angebot auslösen. Ob Alttarife als eigener Wert ins CRM kommen oder die Kundschaft migriert wird, entscheidet das Produktmanagement, nicht das Integrationsteam.',
+      },
+      standardHinweis: 'Das Integrationsteam hat programmiert: Unbekannte Tarifcodes werden zu «Mobile S», «dem günstigsten, damit niemandem zu viel versprochen wird». Ein gut gemeinter Standardwert.',
+    },
+    synonyme: [['tarif', 'produkt'], ['notizinkasso', 'notiz'], ['rechnungskonto', 'kundennummer']],
+    qualitaetsregeln: [
+      { id: 'kontakt', text: 'Keine Kontaktperson, Pflichtfeld leer', verletzt: (z) => !z.kontakt },
+      { id: 'dublette', text: 'Rufnummer kommt mehrfach vor, die Hotline findet zwei Einträge',
+        verletzt: (z, alle) => !!z.msisdn && alle.filter((x) => x.msisdn === z.msisdn).length > 1 },
+      { id: 'offen', text: 'Produkt nicht übersetzbar, Entscheid offen', verletzt: (z) => String(z.produkt).indexOf('Entscheid') >= 0 },
+    ],
+    aenderung: {
+      titel: 'Neuer Tarif «YNG» – Young Unlimited',
+      beschreibung:
+        'Vier Monate nach dem Start lanciert Marketing den Tarif <strong>YNG = Young Unlimited</strong>: unbegrenzte Daten für Kundinnen und Kunden unter 26, zum günstigeren Preis. ' +
+        'Billing Operations legt den Code im Billing an, die Shops verkaufen ihn ab dem ersten Tag. Jasmin Okafor (24) wechselt sofort, und es kommen Neukunden dazu. ' +
+        'Die Lancierung steht im Produkt-Newsletter. An das CRM-Team denkt niemand, und das Integrationsteam liest den Newsletter nicht.',
+      datensaetze: datensaetzeA.map((d) => (d._id === 'A8' ? { ...d, tarif: 'YNG' } : d))
+        .concat([{ _id: 'A9', abo_nr: 'AB-6034471', konto_nr: '7006-1405', konto_inhaber: 'Luca Steiner', nutzer: '', rufnummer: '078 902 14 56', tarif: 'YNG', aktivierungsdatum: '2024-08-05', mlz_bis: '2026-08-04', email: 'luca.steiner@gmail.com', sprache: 'DE', notiz_inkasso: '' }]),
+      betroffen: ['A8', 'A9'],
+      wirkung:
+        'Der neue Code «YNG» steht in keiner Wertetabelle. Die Integration setzt ihn still auf den Standardwert «Mobile S». ' +
+        'Im CRM haben die jungen Unlimited-Kunden plötzlich den kleinsten Tarif: Die Hotline erklärt ihnen eine Datenlimite, die es nicht gibt, und die nächste Upgrade-Kampagne bietet ihnen «Mobile L» an, teurer als das, was sie schon haben. ' +
+        'Die Auswertung «Abos pro Produkt» zeigt einen Boom bei «Mobile S». Kein Job bricht ab, kein Alarm geht los.',
+    },
+    zustaendigkeit: [
+      { id: 'z1', entscheid: 'Festlegen, wie der neue Tarif «YNG» im CRM heissen soll, und alle betroffenen Systeme vor der Lancierung informieren',
+        hinweis: 'Typisch: das Produktmanagement als Owner des Produktkatalogs, also eher Fachbereich A. Billing setzt den Code nur um. Wichtig ist eine Lancierungs-Checkliste, auf der «alle Systeme, die Tarifcodes lesen» steht.' },
+      { id: 'z2', entscheid: 'Sicherstellen, dass unbekannte Tarifcodes einen Alarm auslösen statt still «Mobile S» zu werden',
+        hinweis: 'Geteilt: Der Data Steward definiert die Regel («unbekannter Code = Fehler»), die IT baut die Prüfung, und jemand im Kundendienst muss den Alarm auch lesen und handeln.' },
+      { id: 'z3', entscheid: 'Entscheiden, ob Notizen aus Billing und Inkasso ins CRM dürfen',
+        hinweis: 'Datenschutz / Compliance, auf Antrag des Fachbereichs. Angaben über den Fernmeldeverkehr unterstehen dem Fernmeldegeheimnis, Inkassoangaben gehören nicht in ein Feld, das auch Marketing sieht.' },
+      { id: 'z4', entscheid: 'Verbindlich definieren, wer «Kunde» ist: Kontoinhaber, Nutzer/in oder beide in verschiedenen Rollen',
+        hinweis: 'Data Governance Office mit beiden Fachbereichen, festgehalten im Glossar. Ohne diesen Entscheid baut jedes System seine eigene Antwort, und das Mapping übersetzt zwischen Antworten, die nicht zusammenpassen.' },
+    ],
+    bemerkt: {
+      frage: 'Wer hätte bemerkt, dass Young-Unlimited-Kunden im CRM als «Mobile S» geführt werden?',
+      optionen: [
+        { id: 'kunde', text: 'Die Hotline, wenn sich junge Kunden über falsche Auskünfte beschweren',
+          einordnung: 'So passiert es in der Praxis oft: Wochen später, verteilt auf viele einzelne Anrufe, die niemand zusammenzählt. Vielleicht zuerst in den sozialen Medien.' },
+        { id: 'controlling', text: 'Das Produktcontrolling, weil die Abozahlen im CRM nicht zum Billing passen',
+          einordnung: 'Möglich, wenn jemand die beiden Zahlen regelmässig abgleicht. Meist berichtet aber jedes System seine eigenen Zahlen, und der Boom bei «Mobile S» wird als Markterfolg gelesen.' },
+        { id: 'monitoring', text: 'Eine automatische Prüfung: «unbekannter Tarifcode → Fehler statt Standardwert»',
+          einordnung: 'Richtig, wenn es sie gibt. Sie entsteht nur, wenn jemand die Qualitätsregel definiert hat und der Alarm jemandem gehört.' },
+        { id: 'vertrag', text: 'Der Lancierungsprozess, weil neue Tarifcodes allen abhängigen Systemen gemeldet werden müssen',
+          einordnung: 'Der beste Weg: Der Bruch entsteht gar nicht erst. Das setzt einen Datenvertrag zwischen Billing und CRM voraus, mit Owner, Codeliste und Meldepflicht.' },
+        { id: 'niemand', text: 'Ehrlich gesagt: niemand',
+          einordnung: 'Die ehrlichste Antwort in vielen Organisationen. Genau das ist «Mapping-Schuld»: Die Übersetzung lebt weiter, aber niemand pflegt sie.' },
+      ],
+    },
+    standard: {
+      name: 'Gemeinsames Informationsmodell der Branche: TM Forum SID',
+      text: 'Das TM Forum, ein internationaler Branchenverband der Telekommunikation, pflegt mit dem Information Framework (SID) ein gemeinsames Datenmodell. Es trennt, was in diesem Fall durcheinandergeht: Eine Person oder Firma («Party») kann verschiedene Rollen einnehmen, etwa Kunde oder Nutzer. Rechnungskonto, Produktangebot aus dem Katalog und das konkret gelieferte Produkt sind eigene Objekte. Wer sich daran orientiert, muss die Frage «Wer ist der Kunde?» trotzdem beantworten, aber einmal und mit Begriffen, die auch andere Systeme und Partner kennen.',
+    },
+    notizImpulse: [
+      'Gehören zwei Abos auf demselben Rechnungskonto zum selben Kunden? Woran haben Sie das entschieden, und würde ein Computer gleich entscheiden?',
+      'Wer ist bei Ihnen «der Kunde»: wer bezahlt, wer nutzt oder wer unterschreibt? Steht das irgendwo geschrieben?',
+      'Der Algorithmus hielt «Aktivierungsdatum» und «Notiz» für sichere Treffer. Wie hätten Sie den Fehler ohne die Feldbeschreibungen bemerkt?',
+      'Wer erfährt bei Ihnen von einem neuen Tarif oder Produktcode, bevor er verkauft wird? Und wer nicht?',
+      'Würde ein Branchenmodell wie SID Ihr Mapping-Problem lösen oder nur verschieben? Wer müsste sich bewegen?',
+    ],
+  });
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* Fall 7 – Versicherung: Schadensystem (UVG) → Data Warehouse für Aktuariat und Reporting (fiktive Brückenstein Versicherungen AG) */
+(function (root) {
+  const FAELLE = (root.FAELLE = root.FAELLE || []);
+
+  const KATEGORIE = { BU: 'Berufsunfall', NBU: 'Freizeitunfall', BK: 'Berufskrankheit', RF: '⚠ Entscheid offen' };
+  const datumIso = (ch) => {
+    const m = String(ch || '').match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+    return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+  };
+  const betrag = (s) => {
+    const n = parseFloat(String(s || '').replace(/['\s]/g, ''));
+    return isNaN(n) ? '' : n.toFixed(2);
+  };
+  const alterBei = (geb, ereignis) => {
+    const g = String(geb || '').match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+    const e = String(ereignis || '').match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+    if (!g || !e) return '';
+    let a = Number(e[3]) - Number(g[3]);
+    if (Number(e[2]) < Number(g[2]) || (e[2] === g[2] && Number(e[1]) < Number(g[1]))) a -= 1;
+    return String(a);
+  };
+  const inRappen = (s) => {
+    const n = parseFloat(String(s || '').replace(/['\s]/g, ''));
+    return isNaN(n) ? '' : String(Math.round(n * 100));
+  };
+
+  const datensaetzeA = [
+    { _id: 'A1', fall_nr: '2026-10431', name: 'Bühler, Martin', geb_dat: '14.05.1979', betrieb_nr: '48812', unfalldatum: '03.02.2026', fallart: 'BU', kanton: 'LU', meldedatum: '05.02.2026', status: 'offen', vers_verdienst: "78'000.00", schadenaufwand: "12'450.00", diagnose: 'Fraktur Mittelhandknochen links, operativ versorgt. Arbeitsunfähig 100 % bis voraussichtlich Ende März.' },
+    { _id: 'A2', fall_nr: '2026-10457', name: 'Gashi, Arben', geb_dat: '22.08.1990', betrieb_nr: '51207', unfalldatum: '11.02.2026', fallart: 'NBU', kanton: 'BE', meldedatum: '20.02.2026', status: 'offen', vers_verdienst: "92'300.00", schadenaufwand: "4'180.50", diagnose: 'Kreuzbandriss rechts beim Fussball. MRI ausstehend, Operation geplant.' },
+    { _id: 'A3', fall_nr: '2026-10502', name: 'Steiner, Ruth', geb_dat: '30.03.1988', betrieb_nr: '33015', unfalldatum: '16.02.2026', fallart: 'BK', kanton: 'ZH', meldedatum: '24.02.2026', status: 'offen', vers_verdienst: "64'350.00", schadenaufwand: "1'920.00", diagnose: 'Kontaktekzem beider Hände, Abklärung durch Dermatologin. Berufswechsel wird erwogen.' },
+    { _id: 'A4', fall_nr: '2026-10518', name: 'Bühler, Martin', geb_dat: '14.05.1979', betrieb_nr: '48812', unfalldatum: '03.02.2026', fallart: 'BU', kanton: 'LU', meldedatum: '09.02.2026', status: 'offen', vers_verdienst: "78'000.00", schadenaufwand: '0.00', diagnose: 'Meldung über das Online-Portal durch den Versicherten selbst: Hand in der Werkstatt verletzt.' },
+    { _id: 'A5', fall_nr: '2026-10533', name: 'Odermatt, Silvia', geb_dat: '09.11.1971', betrieb_nr: '27740', unfalldatum: '17.01.2026', fallart: 'NBU', kanton: 'NW', meldedatum: '19.01.2026', status: 'abgeschlossen', vers_verdienst: "105'600.00", schadenaufwand: "8'730.00", diagnose: 'Commotio cerebri nach Skiunfall. Danach Schlafstörungen und depressive Verstimmung, Überweisung an Psychiater.' },
+    { _id: 'A6', fall_nr: '2026-10560', name: 'Frei, Thomas', geb_dat: '02.06.1965', betrieb_nr: '40219', unfalldatum: '12.09.2019', fallart: 'RF', kanton: 'SG', meldedatum: '02.03.2026', status: 'offen', vers_verdienst: "71'500.00", schadenaufwand: "2'310.00", diagnose: 'Rückfall: erneute Beschwerden rechtes Knie nach Meniskusoperation 2019 (ursprünglicher Fall 2019-08812).' },
+  ];
+
+  FAELLE.push({
+    id: 'versicherung',
+    nr: 7,
+    titel: 'Versicherung',
+    branche: 'Versicherung · Unfall · Kranken',
+    kurz: 'Schadenfälle aus dem Schadensystem sollen jede Nacht ins Data Warehouse von Aktuariat und Management.',
+    firma: 'Brückenstein Versicherungen AG (fiktiv)',
+    story:
+      '<p>Die <strong>Brückenstein Versicherungen AG</strong> versichert rund 9000 Betriebe in der obligatorischen <strong>Unfallversicherung nach UVG</strong>. ' +
+      'Jeder gemeldete Unfall wird im <strong>Schadensystem</strong> als Fall eröffnet. Dort arbeiten die Schadenspezialistinnen und das Case Management: Sie prüfen die Leistungspflicht, zahlen Heilkosten und Taggelder und führen das Dossier.</p>' +
+      '<p>Neu baut die Firma ein <strong>Data Warehouse</strong> auf. Das Aktuariat will daraus Rückstellungen und Prämien berechnen, die Geschäftsleitung ein Cockpit mit Fallzahlen und Schadenaufwand, und auch Vertrieb und Prävention erhalten Zugriff. ' +
+      'Im Pilot hat das Aktuariat die Fälle des ersten Quartals von Hand aus Excel-Auszügen ins Warehouse geladen. Jetzt soll das jede Nacht automatisch passieren. Das Integrationsteam fragt: ' +
+      '<em>«Schickt uns einfach die Mapping-Tabelle.»</em> Sie sollen diese Tabelle erstellen.</p>' +
+      '<p class="muted small">Alle Firmen, Betriebe und Personen sind erfunden. Gleich gelagert bei Krankenversicherern (Leistungssystem ↔ Data Warehouse) und in der Sachversicherung (Schadensystem ↔ Reporting).</p>',
+    systemA: {
+      name: 'Schadensystem',
+      kurzname: 'Schadensystem',
+      rolle: 'Quelle',
+      beschreibung: 'Ein Datensatz pro Fall. Gepflegt von der Abteilung Leistungen (Schadenbearbeitung und Case Management).',
+      felder: [
+        { id: 'fall_nr', name: 'Fall-Nr.', typ: 'Text', beschreibung: 'Eindeutige Nummer des Schadenfalls, vergeben bei der Eröffnung.' },
+        { id: 'name', name: 'Versicherte Person', typ: 'Text', beschreibung: 'Format «Nachname, Vorname».' },
+        { id: 'geb_dat', name: 'Geb.-Datum', typ: 'Datum (TT.MM.JJJJ)', beschreibung: 'Geburtsdatum der versicherten Person.' },
+        { id: 'betrieb_nr', name: 'Betriebs-Nr.', typ: 'Zahl', beschreibung: 'Nummer des versicherten Betriebs (Arbeitgeber).' },
+        { id: 'unfalldatum', name: 'Unfalldatum', typ: 'Datum (TT.MM.JJJJ)', beschreibung: 'Tag des Unfalls bzw. des Ereignisses.' },
+        { id: 'fallart', name: 'Fallart', typ: 'Code', beschreibung: 'BU = Berufsunfall, NBU = Nichtberufsunfall, BK = Berufskrankheit, RF = Rückfall / Spätfolge eines früheren Unfalls.' },
+        { id: 'kanton', name: 'Kanton', typ: 'Code', beschreibung: 'Kanton des Betriebsstandorts.' },
+        { id: 'meldedatum', name: 'Meldedatum', typ: 'Datum (TT.MM.JJJJ)', beschreibung: 'Tag, an dem die Unfallmeldung bei der Versicherung eingegangen ist.' },
+        { id: 'status', name: 'Status', typ: 'Text', beschreibung: '«offen» oder «abgeschlossen».' },
+        { id: 'vers_verdienst', name: 'Versicherter Verdienst', typ: "Betrag (CHF, 1'234.50)", beschreibung: 'Jahresverdienst, auf dem die Taggelder berechnet werden.' },
+        { id: 'schadenaufwand', name: 'Schadenaufwand', typ: "Betrag (CHF, 1'234.50)", beschreibung: 'Summe der bisher ausbezahlten Leistungen (Heilkosten, Taggelder).' },
+        { id: 'diagnose', name: 'Diagnose / Befund', typ: 'Freitext', beschreibung: 'Medizinische Angaben und Notizen der Schadenspezialistin oder des Case Managements.' },
+      ],
+      datensaetze: datensaetzeA,
+    },
+    systemB: {
+      name: 'Data Warehouse Reporting',
+      kurzname: 'DWH',
+      rolle: 'Ziel',
+      beschreibung: 'Auswertungen für Aktuariat, Geschäftsleitung, Vertrieb und Prävention. Enthält bereits die von Hand geladenen Fälle aus dem Pilot.',
+      felder: [
+        { id: 'fall_nr', name: 'Fall-Nr.', typ: 'Text', beschreibung: 'Verweis auf den Fall im Schadensystem.' },
+        { id: 'betrieb_nr', name: 'Betriebs-Nr.', typ: 'Zahl', beschreibung: 'Für Auswertungen pro Betrieb und Branche.' },
+        { id: 'unfalldatum', name: 'Unfalldatum', typ: 'Datum (JJJJ-MM-TT)', beschreibung: 'Bestimmt das Anfalljahr, nach dem das Aktuariat die Fälle gruppiert.' },
+        { id: 'alter', name: 'Alter bei Unfall', typ: 'Zahl (Jahre)', beschreibung: 'Für Altersgruppen. Das DWH speichert bewusst weder Namen noch Geburtsdatum.' },
+        { id: 'fallart', name: 'Fallart', typ: 'Auswahl', beschreibung: 'Reporting-Kategorie: Berufsunfall, Freizeitunfall oder Berufskrankheit.' },
+        { id: 'kanton', name: 'Kanton', typ: 'Code', beschreibung: 'Kanton des Betriebs.' },
+        { id: 'meldedatum', name: 'Meldedatum', typ: 'Datum (JJJJ-MM-TT)', beschreibung: 'Eingang der Meldung. Für die Auswertung der Meldeverzögerung.' },
+        { id: 'status', name: 'Status', typ: 'Text', beschreibung: '«offen» oder «abgeschlossen».' },
+        { id: 'versicherter_verdienst', name: 'Versicherter Verdienst', typ: 'Zahl (CHF, 1234.50)', beschreibung: 'Numerisch, ohne Tausendertrennzeichen, damit gerechnet werden kann.' },
+        { id: 'schadenaufwand', name: 'Schadenaufwand', typ: 'Zahl (CHF, 1234.50)', beschreibung: 'Gesamtaufwand des Falls: bisherige Zahlungen plus Rückstellung für erwartete künftige Leistungen. Grundlage für Schadenquote und Reservierung.' },
+        { id: 'verletzung', name: 'Verletzung', typ: 'Text', beschreibung: 'Art der Verletzung für die Schadenstatistik. Für alle DWH-Nutzerinnen und -Nutzer sichtbar.' },
+      ],
+      datensaetze: [
+        { _id: 'B1', fall_nr: '2026-10431', betrieb_nr: '48812', unfalldatum: '2026-02-03', alter: '46', fallart: 'Berufsunfall', kanton: 'LU', meldedatum: '2026-02-05', status: 'offen', versicherter_verdienst: '78000.00', schadenaufwand: '38450.00', verletzung: 'Fraktur' },
+        { _id: 'B2', fall_nr: '2026-10475', betrieb_nr: '51207', unfalldatum: '2026-02-11', alter: '35', fallart: 'Freizeitunfall', kanton: 'BE', meldedatum: '2026-02-20', status: 'offen', versicherter_verdienst: '92300.00', schadenaufwand: '24180.50', verletzung: 'Bänderverletzung' },
+        { _id: 'B3', fall_nr: '2026-10502', betrieb_nr: '33015', unfalldatum: '2026-02-16', alter: '37', fallart: 'Berufskrankheit', kanton: 'ZH', meldedatum: '2026-02-24', status: 'offen', versicherter_verdienst: '64350.00', schadenaufwand: '6920.00', verletzung: 'Hauterkrankung' },
+        { _id: 'B4', fall_nr: '2026-10388', betrieb_nr: '48812', unfalldatum: '2026-01-28', alter: '29', fallart: 'Berufsunfall', kanton: 'LU', meldedatum: '2026-01-29', status: 'abgeschlossen', versicherter_verdienst: '58500.00', schadenaufwand: '1240.00', verletzung: 'Prellung' },
+        { _id: 'B5', fall_nr: '2026-10533', betrieb_nr: '27740', unfalldatum: '2026-01-17', alter: '54', fallart: 'Freizeitunfall', kanton: 'NW', meldedatum: '2026-01-19', status: 'abgeschlossen', versicherter_verdienst: '105600.00', schadenaufwand: '8730.00', verletzung: 'Gehirnerschütterung' },
+      ],
+    },
+    matchAufgabe: {
+      frage: 'Welcher DWH-Eintrag beschreibt denselben Unfall wie der Fall im Schadensystem?',
+      loesung: { A1: 'B1', A2: 'B2', A3: 'B3', A4: 'B1', A5: 'B5', A6: 'keins' },
+      erklaerungen: {
+        A1: 'Gleiche Fall-Nr., gleicher Betrieb, gleiches Unfalldatum. Das Alter (46) passt zum Geburtsdatum.',
+        A2: 'Die Fall-Nr. im DWH lautet 2026-10475 statt 2026-10457: ein Zahlendreher beim Abtippen im Pilot. Betrieb, Unfalldatum, Alter und Fallart stimmen. Wer nur über die Fall-Nr. verknüpft, lädt diesen Unfall ein zweites Mal.',
+        A3: 'Gleiche Fall-Nr. und gleiche Eckdaten. Beachten Sie aber den Schadenaufwand: 1920.00 im Schadensystem, 6920.00 im DWH. Das ist kein Tippfehler (siehe Schritt 2).',
+        A4: 'Auch das ist der Unfall von Martin Bühler: Der Betrieb hat ihn gemeldet, und er selbst noch einmal über das Online-Portal. So entstand eine zweite Fall-Nr. für denselben Unfall. Zwei Fälle im Schadensystem gehören zu einem Eintrag im DWH. Die Dublette liegt in der Quelle und würde im Cockpit die Fallzahl erhöhen.',
+        A5: 'Gleiche Fall-Nr., gleiche Eckdaten. Hier stimmt sogar der Schadenaufwand überein: Der Fall ist abgeschlossen, es gibt keine Rückstellung mehr.',
+        A6: 'Kein Eintrag. Der Rückfall wurde 2026 gemeldet, der Unfall geschah aber 2019 unter einer anderen Fall-Nr. Ob er zum alten Fall gehört oder als neuer Fall zählt, ist eine fachliche Frage, keine technische.',
+      },
+    },
+    zielfelder: [
+      { id: 'fall_nr', label: 'Fall-Nr.', quellen: ['fall_nr'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1. Die Fall-Nr. ist der Schlüssel zwischen beiden Systemen. Aber: Sie ist selbst ein Personenbezug, denn wer Zugriff aufs Schadensystem hat, findet damit die Person. Für ein breit genutztes DWH ist eine pseudonymisierte Fall-ID eine Überlegung wert.',
+        transform: (r) => r.fall_nr },
+      { id: 'betrieb_nr', label: 'Betriebs-Nr.', quellen: ['betrieb_nr'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1, gleiche Bedeutung, gleiches Format. Bei kleinen Betrieben mit wenigen Angestellten kann man allerdings über Betrieb, Unfalldatum und Alter auf die Person schliessen.',
+        transform: (r) => r.betrieb_nr },
+      { id: 'unfalldatum', label: 'Unfalldatum', quellen: ['unfalldatum'], regel: 'umwandeln', alternativ: [],
+        teilweise: 'Richtiges Feld, aber die Formate unterscheiden sich (TT.MM.JJJJ vs. JJJJ-MM-TT).',
+        erklaerung: 'Gleicher Inhalt, anderes Format: 03.02.2026 wird zu 2026-02-03. Eine einfache, sichere Umwandlung. Fachlich wichtig: Beim Rückfall steht hier ein Datum von 2019.',
+        transform: (r) => datumIso(r.unfalldatum) },
+      { id: 'alter', label: 'Alter bei Unfall', quellen: ['geb_dat', 'unfalldatum'], regel: 'zusammenfuehren', alternativ: [],
+        teilweise: 'Ein Quellfeld allein reicht nicht. Das Alter beim Unfall entsteht aus zwei Feldern.',
+        erklaerung: 'Das Alter wird aus Geburtsdatum und Unfalldatum berechnet. So erhält das DWH weder Namen noch Geburtsdatum: Datenminimierung direkt im Mapping. Trotzdem braucht es eine Regel: vollendete Jahre? Und beim Rückfall das Alter beim ursprünglichen Unfall oder heute?',
+        transform: (r) => alterBei(r.geb_dat, r.unfalldatum) },
+      { id: 'fallart', label: 'Fallart', quellen: ['fallart'], regel: 'wertetabelle', alternativ: [],
+        teilweise: 'Richtiges Feld, aber die Codes sind verschieden (BU/NBU/BK/RF vs. Reporting-Kategorien). Welche Regel übersetzt Codes?',
+        erklaerung: 'Die Codes des Schadensystems werden über eine Wertetabelle den Reporting-Kategorien zugeordnet. Die Tabelle unten zeigt, wo das keine reine Technikfrage ist.',
+        transform: (r) => KATEGORIE[r.fallart] || 'Berufsunfall' },
+      { id: 'kanton', label: 'Kanton', quellen: ['kanton'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1, gleiche Bedeutung, gleiche Kürzel.',
+        transform: (r) => r.kanton },
+      { id: 'meldedatum', label: 'Meldedatum', quellen: ['meldedatum'], regel: 'umwandeln', alternativ: [],
+        teilweise: 'Richtiges Feld, aber die Formate unterscheiden sich (TT.MM.JJJJ vs. JJJJ-MM-TT).',
+        erklaerung: 'Gleiche Umwandlung wie beim Unfalldatum: 05.02.2026 wird zu 2026-02-05.',
+        transform: (r) => datumIso(r.meldedatum) },
+      { id: 'status', label: 'Status', quellen: ['status'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1, gleiche Werte. Ein abgeschlossener Fall kann bei einem Rückfall wieder aufleben. Ob das DWH das erfährt, hängt am Umgang mit der Fallart «RF».',
+        transform: (r) => r.status },
+      { id: 'versicherter_verdienst', label: 'Versicherter Verdienst', quellen: ['vers_verdienst'], regel: 'umwandeln', alternativ: [],
+        teilweise: "Richtiges Feld, aber das DWH will Zahlen ohne Apostroph (78'000.00 vs. 78000.00).",
+        erklaerung: "78'000.00 wird zu 78000.00. Die Umwandlung ist einfach, solange beide Seiten dieselbe Einheit meinen: Franken mit zwei Nachkommastellen.",
+        transform: (r) => betrag(r.vers_verdienst) },
+      { id: 'schadenaufwand', label: 'Schadenaufwand', quellen: ['schadenaufwand'], regel: 'entscheid', alternativ: [],
+        hinweis: 'Gleicher Feldname, aber lesen Sie die Beschreibungen beider Felder.',
+        teilweise: 'Gleicher Feldname, aber lesen Sie die Beschreibungen beider Felder.',
+        erklaerung: 'Gleicher Name, andere Bedeutung: Im Schadensystem ist der Schadenaufwand das bisher Bezahlte, im DWH das Bezahlte plus die Rückstellung für künftige Leistungen. Wer 1:1 lädt, zeigt im Cockpit eine viel zu tiefe Schadenquote, und das Aktuariat rechnet mit falschen Reserven. Die Rückstellung steht gar nicht im Export. Aktuariat und Leistungen müssen festlegen, welche Grösse gemeint ist, und sie in einem Glossar getrennt benennen.' },
+      { id: 'verletzung', label: 'Verletzung', quellen: ['diagnose'], regel: 'entscheid', alternativ: [],
+        hinweis: 'Technisch passt es. Lesen Sie die Beispielwerte und wer das DWH nutzt.',
+        teilweise: 'Technisch passt es. Lesen Sie die Beispielwerte und wer das DWH nutzt.',
+        erklaerung: 'Nicht übertragen. Im Feld stehen Diagnosen und Notizen zur psychischen Gesundheit und zur beruflichen Zukunft. Das sind besonders schützenswerte Personendaten nach nDSG. Ins DWH schauen auch Vertrieb und Prävention, und für eine Statistik braucht niemand den Freitext. Besser: eine grobe Verletzungskategorie, die im Schadensystem codiert erfasst wird, und Zugriff auf Personenbezug nur für die, die ihn brauchen. Das müssen Datenschutz und Leistungen entscheiden.' },
+    ],
+    wertetabelle: {
+      quellFeld: 'fallart',
+      zielFeld: 'fallart',
+      titel: 'Fallarten den Reporting-Kategorien zuordnen',
+      quellwerte: [
+        { code: 'BU', label: 'Berufsunfall' },
+        { code: 'NBU', label: 'Nichtberufsunfall' },
+        { code: 'BK', label: 'Berufskrankheit' },
+        { code: 'RF', label: 'Rückfall / Spätfolge' },
+      ],
+      zielwerte: ['Berufsunfall', 'Freizeitunfall', 'Berufskrankheit'],
+      loesung: { BU: 'Berufsunfall', NBU: 'Freizeitunfall', BK: 'Berufskrankheit', RF: 'entscheid' },
+      erklaerungen: {
+        BU: 'Eindeutig.',
+        NBU: 'Nichtberufsunfall heisst im Reporting «Freizeitunfall». Gleiche Sache, anderer Begriff. Genau solche Paare gehören in ein Glossar.',
+        BK: 'Eigene Kategorie. Leistungsrechtlich stellt das UVG Berufskrankheiten einem Berufsunfall gleich, aber Aktuariat und Prävention werten sie getrennt aus. Wer sie zu «Berufsunfall» schlägt, verliert diese Information.',
+        RF: 'Kein Zielwert passt. Ein Rückfall gehört zu einem früheren Unfall, hier von 2019, dessen Fallart im Code nicht steht. Zählt er als neuer Fall, steigen die Fallzahlen 2026. Wird er dem alten Fall zugeordnet, ändert sich nachträglich das Anfalljahr 2019. Das müssen Aktuariat und Leistungen entscheiden, nicht das Integrationsteam.',
+      },
+      standardHinweis: 'Das Integrationsteam hat programmiert: Unbekannte Codes werden zu «Berufsunfall», weil das in der alten Excel-Vorlage die erste Auswahl war. Das ist ein gut gemeinter Standardwert.',
+    },
+    synonyme: [['diagnose', 'verletzung'], ['gebdat', 'geburtsdatum']],
+    qualitaetsregeln: [
+      { id: 'datum', text: 'Meldedatum liegt vor dem Unfalldatum', verletzt: (z) => !!z.meldedatum && !!z.unfalldatum && z.meldedatum < z.unfalldatum },
+      { id: 'dublette', text: 'Mögliche Doppelmeldung: gleicher Betrieb, gleiches Unfalldatum, gleiches Alter unter anderer Fall-Nr.',
+        verletzt: (z, alle) => alle.some((x) => x.fall_nr !== z.fall_nr && x.betrieb_nr === z.betrieb_nr && x.unfalldatum === z.unfalldatum && x.alter === z.alter) },
+      { id: 'offen', text: 'Fallart nicht übersetzbar, Entscheid offen', verletzt: (z) => String(z.fallart).indexOf('Entscheid') >= 0 },
+    ],
+    aenderung: {
+      titel: 'Beträge neu in Rappen',
+      zeigeQuelle: 'vers_verdienst',
+      zeigeZiel: 'versicherter_verdienst',
+      beschreibung:
+        'Drei Monate nach dem Start: Der Hersteller des Schadensystems liefert ein Release aus. Um Rundungsfehler zu vermeiden, exportiert die Schnittstelle alle Beträge neu als <strong>ganze Zahl in Rappen</strong>, ohne Apostroph und ohne Dezimalpunkt. ' +
+        'Aus <strong>78\'000.00</strong> wird <strong>7800000</strong>. Die Änderung steht auf Seite 14 der Release Notes. Das Data-Warehouse-Team erhält sie nicht.',
+      datensaetze: datensaetzeA.map((d) => ({ ...d, vers_verdienst: inRappen(d.vers_verdienst), schadenaufwand: inRappen(d.schadenaufwand) }))
+        .concat([{ _id: 'A7', fall_nr: '2026-11204', name: 'Imhof, Daniela', geb_dat: '18.12.1983', betrieb_nr: '51207', unfalldatum: '04.05.2026', fallart: 'BU', kanton: 'BE', meldedatum: '06.05.2026', status: 'offen', vers_verdienst: '8850000', schadenaufwand: '96000', diagnose: 'Schnittverletzung rechter Unterarm, genäht.' }]),
+      betroffen: ['A1', 'A5', 'A7'],
+      wirkung:
+        'Die Umwandlung entfernt weiterhin nur Apostrophe und liest die Zahl als Franken. Jeder versicherte Verdienst ist im DWH plötzlich hundertmal zu hoch: 7800000.00 statt 78000.00. ' +
+        'Kein Job bricht ab, kein Alarm geht los, denn keine Qualitätsregel prüft, ob ein Betrag plausibel ist. Die Kennzahlen im Cockpit springen, und die Modelle des Aktuariats rechnen mit falschen Taggeld-Grundlagen, bis es jemand merkt.',
+    },
+    zustaendigkeit: [
+      { id: 'z1', entscheid: 'Sicherstellen, dass eine Änderung der Einheit (Franken → Rappen) vor dem Release an alle Abnehmer gemeldet wird',
+        hinweis: 'Typisch: der Data Owner des Schadensystems (Leiterin Leistungen) zusammen mit dem Applikationsverantwortlichen. Der Hersteller liefert, aber wer die Daten weitergibt, muss die Abnehmer kennen.' },
+      { id: 'z2', entscheid: 'Plausibilitätsregeln für Beträge definieren, die bei Ausreissern Alarm schlagen',
+        hinweis: 'Geteilt: Der Data Steward und das Aktuariat definieren, was plausibel ist. Die IT baut die Prüfung, und jemand muss den Alarm auch lesen.' },
+      { id: 'z3', entscheid: 'Entscheiden, ob und in welcher Form Angaben zur Verletzung ins DWH gehen',
+        hinweis: 'Datenschutz, zusammen mit Leistungen als Data Owner. Gesundheitsdaten sind keine Frage der Technik. Hilfreich ist eine Zugriffsregel: Personenbezug nur für die, die ihn brauchen.' },
+      { id: 'z4', entscheid: 'Festlegen, was «Schadenaufwand» bedeutet, und die Begriffe in einem Glossar trennen',
+        hinweis: 'Aktuariat (Ziel) und Leistungen (Quelle) gemeinsam, mit dem Data Governance Office als Moderation. Gleiche Namen mit verschiedener Bedeutung entstehen dort, wo niemand die Begriffe verantwortet.' },
+      { id: 'z5', entscheid: 'Festlegen, wie lange Falldaten im DWH aufbewahrt und wann sie gelöscht oder anonymisiert werden',
+        hinweis: 'Records Management und Datenschutz, zusammen mit dem Fachbereich. Kopien in einem DWH überleben die Akte im Quellsystem oft, wenn niemand die Aufbewahrung für die Kopie regelt.' },
+    ],
+    bemerkt: {
+      frage: 'Wer hätte bemerkt, dass der versicherte Verdienst im DWH hundertmal zu hoch ist?',
+      optionen: [
+        { id: 'aktuariat', text: 'Das Aktuariat, wenn die Modelle unplausible Werte liefern',
+          einordnung: 'Wahrscheinlich, aber erst beim nächsten Rechenlauf, oft Wochen später. Und dann beginnt die Suche: liegt der Fehler im Modell, in den Daten oder im Mapping?' },
+        { id: 'cockpit', text: 'Ein Mitglied der Geschäftsleitung, dem der Durchschnittsverdienst im Cockpit seltsam vorkommt',
+          einordnung: 'Möglich. Aber dann hat das Cockpit schon falsche Zahlen gezeigt, und das Vertrauen in das neue DWH leidet.' },
+        { id: 'monitoring', text: 'Eine automatische Prüfung: «Betrag ausserhalb des plausiblen Bereichs → Fehler»',
+          einordnung: 'Richtig, wenn es sie gibt. Sie entsteht nur, wenn jemand die Qualitätsregel definiert hat und der Alarm jemandem gehört.' },
+        { id: 'vertrag', text: 'Der Change-Prozess, weil Änderungen an Formaten und Einheiten vorher gemeldet werden müssen',
+          einordnung: 'Der beste Weg: Der Bruch entsteht gar nicht erst. Das setzt einen Datenvertrag zwischen Schadensystem und DWH voraus, mit Owner, Einheiten, Codelisten und Meldepflicht.' },
+        { id: 'niemand', text: 'Ehrlich gesagt: niemand',
+          einordnung: 'Die ehrlichste Antwort in vielen Organisationen. Genau das ist «Mapping-Schuld»: Die Übersetzung lebt weiter, aber niemand pflegt sie.' },
+      ],
+    },
+    standard: {
+      name: 'Gemeinsames Schadendatenmodell mit verbindlichen Codelisten, Einheiten und Begriffen',
+      text: 'Schadensystem und DWH richten sich nach einem gemeinsamen Datenmodell: eine Codeliste für Fallarten (inklusive Regel für Rückfälle), eine festgelegte Einheit für Beträge und getrennte, eindeutig benannte Grössen für Zahlungen, Rückstellung und Gesamtaufwand. Das Modell gehört einem Owner und wird über einen Change-Prozess geändert. Dieselben Definitionen braucht die Versicherung ohnehin für Lieferungen an Branchenstatistiken und für die Berichterstattung an die Aufsicht.',
+    },
+    notizImpulse: [
+      'Woran haben Sie erkannt, dass zwei Fälle denselben Unfall beschreiben? Hätte die Fall-Nr. allein gereicht?',
+      'Welches Feld hat Sie am längsten beschäftigt, und war das Problem technisch, fachlich oder rechtlich?',
+      'Welchem Vorschlag des Algorithmus hätten Sie blind vertraut? Was hätte danach im Cockpit der Geschäftsleitung gestanden?',
+      'Wer würde bei Ihnen merken, dass Beträge plötzlich in einer anderen Einheit kommen, und wer würde es beheben?',
+      'Wer müsste sich bewegen: Leistungen, Aktuariat, IT oder ein gemeinsames Datenmodell? Und wer hat bei Ihnen die Kompetenz dazu?',
+    ],
+  });
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* Fall 8 – Immobilien: Bewirtschaftungssoftware → Portfolio-Reporting der Eigentümerin (fiktive Sonnhalde Immobilien AG) */
+(function (root) {
+  const FAELLE = (root.FAELLE = root.FAELLE || []);
+
+  const NUTZUNG = { BU: 'Büro', VK: 'Verkauf', WO: 'Wohnen', LA: 'Lager / Gewerbe', PP: 'Parkierung', SN: '⚠ Entscheid offen' };
+  const datumCH = (iso) => {
+    const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? `${m[3]}.${m[2]}.${m[1]}` : '';
+  };
+  // Die Schnittstelle rechnet fest: Monatsmiete × 12 = Jahresmiete
+  const jahresmiete = (s) => {
+    const n = parseFloat(String(s || '').replace(/'/g, ''));
+    return isNaN(n) ? '' : (n * 12).toFixed(2);
+  };
+
+  const datensaetzeA = [
+    { _id: 'A1', objekt_nr: '4102.01.001', mieter: 'Treuhand Wyss & Iten AG', strasse: 'Baarerstrasse', hausnr: '57', plz: '6300', ort: 'Zug', egid: '502318', ewid: '', nutzungsart: 'BU', flaeche: '245.0', nettomiete_mt: "6'125.00", vertragsbeginn: '2019-04-01', bemerkung: '' },
+    { _id: 'A2', objekt_nr: '4102.01.002', mieter: 'Velo Gisler GmbH', strasse: 'Baarerstrasse', hausnr: '57', plz: '6300', ort: 'Zug', egid: '502318', ewid: '', nutzungsart: 'VK', flaeche: '180.0', nettomiete_mt: "7'500.00", vertragsbeginn: '2021-10-01', bemerkung: 'Reduktion 20 % während Strassenbaustelle, mündlich zugesagt' },
+    { _id: 'A3', objekt_nr: '5310.01.001', mieter: 'Montana Logistik AG', strasse: 'Allmendstrasse', hausnr: '40', plz: '6010', ort: 'Kriens', egid: '1504221', ewid: '', nutzungsart: 'LA', flaeche: '620.0', nettomiete_mt: "5'425.00", vertragsbeginn: '2016-01-01', bemerkung: '' },
+    { _id: 'A4', objekt_nr: '5310.02.001', mieter: 'Montana Logistik AG', strasse: 'Allmendstrasse', hausnr: '40a', plz: '6010', ort: 'Kriens', egid: '1504236', ewid: '', nutzungsart: 'BU', flaeche: '140.0', nettomiete_mt: "2'800.00", vertragsbeginn: '2016-01-01', bemerkung: '' },
+    { _id: 'A5', objekt_nr: '6120.01.011', mieter: 'Lehmann, Corinne', strasse: 'Rebhaldenweg', hausnr: '3', plz: '6340', ort: 'Baar', egid: '2203348', ewid: '11', nutzungsart: 'WO', flaeche: '78.5', nettomiete_mt: "1'890.00", vertragsbeginn: '2020-07-01', bemerkung: 'Ratenzahlung für Mietzinsausstand vereinbart, Sozialdienst Baar übernimmt die Miete ab Mai' },
+    { _id: 'A6', objekt_nr: '6120.01.012', mieter: 'Brunner, Erika', strasse: 'Rebhaldenweg', hausnr: '3', plz: '6340', ort: 'Baar', egid: '2203348', ewid: '12', nutzungsart: 'WO', flaeche: '101.0', nettomiete_mt: "2'240.00", vertragsbeginn: '2009-03-01', bemerkung: 'Gekündigt per 31.03.2026, Wohnungsabnahme erfolgt' },
+    { _id: 'A7', objekt_nr: '6120.01.012', mieter: 'Huber-Stalder, Marco', strasse: 'Rebhaldenweg', hausnr: '3', plz: '6340', ort: 'Baar', egid: '2203348', ewid: '12', nutzungsart: 'WO', flaeche: '101.0', nettomiete_mt: "2'350.00", vertragsbeginn: '2026-04-01', bemerkung: 'Anfechtung Anfangsmietzins, Verfahren vor der Schlichtungsbehörde hängig' },
+    { _id: 'A8', objekt_nr: '6120.90.105', mieter: 'Lehmann, Corinne', strasse: 'Rebhaldenweg', hausnr: '3', plz: '6340', ort: 'Baar', egid: '', ewid: '', nutzungsart: 'PP', flaeche: '12.5', nettomiete_mt: '140.00', vertragsbeginn: '2020-07-01', bemerkung: '' },
+  ];
+
+  FAELLE.push({
+    id: 'immobilien',
+    nr: 8,
+    titel: 'Immobilien',
+    branche: 'Immobilien · Facility Management',
+    kurz: 'Mieteinheiten aus der Bewirtschaftungssoftware sollen quartalsweise ins Portfolio-Reporting der Eigentümerin.',
+    firma: 'Sonnhalde Immobilien AG (fiktiv)',
+    story:
+      '<p>Die <strong>Sonnhalde Immobilien AG</strong> bewirtschaftet in der Zentralschweiz Büro-, Gewerbe- und Wohnliegenschaften für mehrere Eigentümer. ' +
+      'Die grösste Kundin ist die <strong>Anlagestiftung Rigiblick</strong> (ebenfalls fiktiv). Massgeblich für Mietverträge, Mieten und Flächen ist die <strong>Bewirtschaftungssoftware</strong>: ' +
+      'Dort erfassen die Bewirtschafterinnen und Bewirtschafter jede Mieteinheit und jedes Mietverhältnis.</p>' +
+      '<p>Die Anlagestiftung führt ein eigenes <strong>Portfolio-Reporting</strong>. Daraus entstehen Sollmietertrag, Leerstand, Flächenkennzahlen und der Bericht an den Stiftungsrat. ' +
+      'Bisher hat das Portfolio-Management die Zahlen jedes Quartal aus Excel-Exporten zusammengesetzt, teils nur pro Gebäude statt pro Mieteinheit. Neu sollen die Daten automatisch fliessen. ' +
+      'Die Eigentümerin schreibt: <em>«Bitte liefern Sie uns die Mapping-Tabelle bis Ende Monat.»</em> Sie sollen diese Tabelle erstellen.</p>' +
+      '<p>Achten Sie auf die Ebenen: Eine <strong>Liegenschaft</strong> (Grundstück) kann mehrere <strong>Gebäude</strong> haben, jedes mit eigenem EGID aus dem eidgenössischen Gebäude- und Wohnungsregister (GWR). ' +
+      'Ein Gebäude hat viele <strong>Mieteinheiten</strong>; Wohnungen tragen zusätzlich einen EWID. Und das Wort «Objekt» meint je nach System etwas anderes.</p>' +
+      '<p class="muted small">Gleich gelagert bei Bewirtschaftung ↔ CAFM-System, Bewirtschaftung ↔ Bewertung oder Portfolio ↔ Energie-Monitoring.</p>',
+    systemA: {
+      name: 'Bewirtschaftungssoftware',
+      kurzname: 'Bewirtschaftung',
+      rolle: 'Quelle',
+      beschreibung: 'Mieteinheiten und Mietverhältnisse, gepflegt von der Bewirtschaftung. Eine Zeile pro Mietverhältnis.',
+      felder: [
+        { id: 'objekt_nr', name: 'Objekt-Nr.', typ: 'Text', beschreibung: 'Nummer der Mieteinheit: Liegenschaft.Gebäude.Einheit, z. B. 4102.01.001.' },
+        { id: 'mieter', name: 'Mieter', typ: 'Text', beschreibung: 'Mietpartei laut Vertrag.' },
+        { id: 'strasse', name: 'Strasse', typ: 'Text', beschreibung: 'Strassenname der Gebäudeadresse.' },
+        { id: 'hausnr', name: 'Haus-Nr.', typ: 'Text', beschreibung: 'Hausnummer, inkl. Zusatz (z. B. 40a).' },
+        { id: 'plz', name: 'PLZ', typ: 'Text', beschreibung: 'Postleitzahl.' },
+        { id: 'ort', name: 'Ort', typ: 'Text', beschreibung: 'Ort.' },
+        { id: 'egid', name: 'EGID', typ: 'Zahl', beschreibung: 'Eidgenössischer Gebäudeidentifikator aus dem GWR, pro Gebäude.' },
+        { id: 'ewid', name: 'EWID', typ: 'Zahl', beschreibung: 'Eidgenössischer Wohnungsidentifikator aus dem GWR, nur bei Wohnungen. Eindeutig innerhalb eines Gebäudes.' },
+        { id: 'nutzungsart', name: 'Nutzungsart', typ: 'Code', beschreibung: 'BU = Büro, VK = Verkauf, WO = Wohnen, LA = Lager, PP = Parkplatz, SN = Sondernutzung (Antenne, Werbefläche, Dachfläche).' },
+        { id: 'flaeche', name: 'Fläche m²', typ: 'Zahl', beschreibung: 'Mietfläche laut Mietvertrag. Bei Geschäftsflächen je nach Vertrag inkl. Anteil an Allgemeinflächen.' },
+        { id: 'nettomiete_mt', name: 'Nettomiete mtl.', typ: 'Betrag (CHF)', beschreibung: 'Monatliche Nettomiete ohne Nebenkosten.' },
+        { id: 'vertragsbeginn', name: 'Vertragsbeginn', typ: 'Datum (JJJJ-MM-TT)', beschreibung: 'Beginn des Mietverhältnisses.' },
+        { id: 'bemerkung', name: 'Bemerkung', typ: 'Freitext', beschreibung: 'Interne Notiz der Bewirtschaftung zum Mietverhältnis.' },
+      ],
+      datensaetze: datensaetzeA,
+    },
+    systemB: {
+      name: 'Portfolio-Reporting Anlagestiftung',
+      kurzname: 'Portfolio-Reporting',
+      rolle: 'Ziel',
+      beschreibung: 'Reporting-Plattform der Eigentümerin. Enthält bereits Einträge aus den Excel-Exporten der letzten Jahre, teils pro Gebäude statt pro Mieteinheit.',
+      felder: [
+        { id: 'objekt_ref', name: 'Objekt-Nr. (Bewirtschaftung)', typ: 'Text', beschreibung: 'Verweis auf die Bewirtschaftung; leer, wenn von Hand erfasst.' },
+        { id: 'egid', name: 'EGID', typ: 'Zahl', beschreibung: 'Gebäudeidentifikator, Pflichtfeld. Damit werden Gebäude über alle Bewirtschafter hinweg zusammengezählt.' },
+        { id: 'ewid', name: 'EWID', typ: 'Zahl', beschreibung: 'Wohnungsidentifikator, nur bei Wohnungen.' },
+        { id: 'adresse', name: 'Adresse', typ: 'Text', beschreibung: 'Strasse und Hausnummer in einem Feld.' },
+        { id: 'plz', name: 'PLZ', typ: 'Text', beschreibung: 'Postleitzahl.' },
+        { id: 'ort', name: 'Ort', typ: 'Text', beschreibung: 'Ort.' },
+        { id: 'nutzung', name: 'Nutzungskategorie', typ: 'Auswahl', beschreibung: 'Büro, Verkauf, Wohnen, Lager / Gewerbe oder Parkierung. Steuert die Aufteilung im Bericht an den Stiftungsrat.' },
+        { id: 'flaeche', name: 'Fläche m²', typ: 'Zahl', beschreibung: 'Nettogeschossfläche (NGF) nach SIA 416. Grundlage für Flächenkennzahlen und den Vergleich mit anderen Portfolios.' },
+        { id: 'miete_jahr', name: 'Soll-Nettomiete p.a.', typ: 'Betrag (CHF)', beschreibung: 'Vertraglich vereinbarte Nettomiete pro Jahr, ohne Nebenkosten.' },
+        { id: 'mietbeginn', name: 'Mietbeginn', typ: 'Datum (TT.MM.JJJJ)', beschreibung: 'Beginn des laufenden Mietverhältnisses.' },
+        { id: 'notiz', name: 'Notiz', typ: 'Freitext', beschreibung: 'Sichtbar für Portfolio-Management, externe Schätzer und Revisionsstelle.' },
+      ],
+      datensaetze: [
+        { _id: 'B1', objekt_ref: '4102', egid: '502318', ewid: '', adresse: 'Baarerstr. 57', plz: '6300', ort: 'Zug', nutzung: 'Büro', flaeche: '1240.0', miete_jahr: '163500.00', mietbeginn: '', notiz: 'Ganzes Gebäude, aus Excel übernommen' },
+        { _id: 'B2', objekt_ref: '5310.01.001', egid: '1504221', ewid: '', adresse: 'Allmendstrasse 40', plz: '6010', ort: 'Kriens', nutzung: 'Lager / Gewerbe', flaeche: '598.0', miete_jahr: '65100.00', mietbeginn: '01.01.2016', notiz: '' },
+        { _id: 'B3', objekt_ref: '', egid: '1504236', ewid: '', adresse: 'Allmendstr. 40 a', plz: '6010', ort: 'Kriens', nutzung: 'Büro', flaeche: '131.5', miete_jahr: '33600.00', mietbeginn: '01.01.2016', notiz: 'Von Hand erfasst' },
+        { _id: 'B4', objekt_ref: '6120.01.011', egid: '2203348', ewid: '11', adresse: 'Rebhaldenweg 3', plz: '6340', ort: 'Baar', nutzung: 'Wohnen', flaeche: '74.0', miete_jahr: '22680.00', mietbeginn: '01.07.2020', notiz: '' },
+        { _id: 'B5', objekt_ref: '6120.01.012', egid: '2203348', ewid: '12', adresse: 'Rebhaldenweg 3', plz: '6340', ort: 'Baar', nutzung: 'Wohnen', flaeche: '95.5', miete_jahr: '26880.00', mietbeginn: '01.03.2009', notiz: '' },
+        { _id: 'B6', objekt_ref: '7004.01.001', egid: '1290457', ewid: '', adresse: 'Gotthardstrasse 8', plz: '6460', ort: 'Altdorf', nutzung: 'Verkauf', flaeche: '310.0', miete_jahr: '48000.00', mietbeginn: '01.02.2018', notiz: 'Anderer Bewirtschafter' },
+      ],
+    },
+    matchAufgabe: {
+      frage: 'Welcher Eintrag im Portfolio-Reporting beschreibt dieselbe Mieteinheit (oder das Gebäude, in dem sie liegt)?',
+      loesung: { A1: 'B1', A2: 'B1', A3: 'B2', A4: 'B3', A6: 'B5', A7: 'B5', A8: 'keins' },
+      erklaerungen: {
+        A1: 'Gleicher EGID, gleiche Adresse («Baarerstr.» statt «Baarerstrasse»). Aber B1 ist das ganze Gebäude, nicht die Büroeinheit: Die Objekt-Nr. 4102 bezeichnet in der Bewirtschaftung die Liegenschaft. Gleiches Wort «Objekt», andere Ebene.',
+        A2: 'Auch der Veloladen gehört zu B1. Hier passt ein Eintrag im Reporting zu zwei Mieteinheiten, und das ist richtig so. Für die Integration heisst das: Entweder wird B1 aufgelöst, oder die Einheiten werden zusammengezählt. Beides muss jemand entscheiden.',
+        A3: 'B2 hat dieselbe Objekt-Nr. und denselben EGID. Der einfachste Fall.',
+        A4: 'B3 hat keine Objekt-Nr. und eine andere Schreibweise («Allmendstr. 40 a»). Der EGID 1504236 verbindet die beiden trotzdem eindeutig. Genau dafür gibt es amtliche Identifikatoren. Achtung: 40 und 40a sind zwei Gebäude auf derselben Liegenschaft.',
+        A6: 'Erika Brunner hat per Ende März 2026 gekündigt. Ihr Mietverhältnis steht aber noch in der Bewirtschaftung, deshalb gibt es die Wohnung dort zweimal. B5 zeigt sogar noch ihre Miete und ihren Mietbeginn.',
+        A7: 'Marco Huber-Stalder ist der aktuelle Mieter derselben Wohnung (gleiche Objekt-Nr., gleicher EWID 12). Zwei Datensätze in der Quelle, ein Eintrag im Ziel. Welcher gewinnt? Das entscheidet heute der Zufall der Ladereihenfolge.',
+        A8: 'Den Einstellhallenplatz gibt es im Reporting nicht, und er hat in der Bewirtschaftung keinen EGID. Gehört er überhaupt hinein? Für den Sollmietertrag schon, für die Flächenkennzahlen eher nicht.',
+      },
+    },
+    zielfelder: [
+      { id: 'objekt_ref', label: 'Objekt-Nr. (Bewirtschaftung)', quellen: ['objekt_nr'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1. Über diese Nummer findet die nächste Lieferung wieder, was schon da ist. Sie identifiziert aber eine Mieteinheit, nicht ein Mietverhältnis: Bei zwei Mietverhältnissen auf derselben Einheit ist sie nicht mehr eindeutig.',
+        transform: (r) => r.objekt_nr },
+      { id: 'egid', label: 'EGID', quellen: ['egid'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1. Der EGID ist ein amtlicher Identifikator und für beide Seiten gleich definiert. Das ist der seltene Fall, in dem ein Mapping wirklich trivial ist, weil sich beide an denselben Standard halten.',
+        transform: (r) => r.egid },
+      { id: 'ewid', label: 'EWID', quellen: ['ewid'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1. Der EWID ist nur zusammen mit dem EGID eindeutig: Wohnung 12 gibt es in vielen Gebäuden. Geschäftsflächen haben keinen EWID, leer ist dort korrekt.',
+        transform: (r) => r.ewid },
+      { id: 'adresse', label: 'Adresse', quellen: ['strasse', 'hausnr'], regel: 'zusammenfuehren', alternativ: [],
+        teilweise: 'Ein Quellfeld allein reicht nicht. Das Reporting will Strasse und Hausnummer in einem Feld.',
+        erklaerung: 'Strasse und Haus-Nr. werden mit einem Leerzeichen zusammengesetzt. Das ist einfach, aber nur in diese Richtung: Aus «Allmendstr. 40 a» wieder Strasse und Hausnummer zu gewinnen, ist fehleranfällig. Die Bewirtschaftung hält die Adresse strukturiert, so wie es amtliche Register tun.',
+        transform: (r) => [r.strasse, r.hausnr].filter(Boolean).join(' ') },
+      { id: 'plz', label: 'PLZ', quellen: ['plz'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1, gleiche Bedeutung, gleiches Format.', transform: (r) => r.plz },
+      { id: 'ort', label: 'Ort', quellen: ['ort'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1, gleiche Bedeutung, gleiches Format.', transform: (r) => r.ort },
+      { id: 'nutzung', label: 'Nutzungskategorie', quellen: ['nutzungsart'], regel: 'wertetabelle', alternativ: [],
+        teilweise: 'Richtiges Feld, aber die Codes sind verschieden (BU/VK/WO … vs. Büro/Verkauf/Wohnen …). Welche Regel übersetzt Codes?',
+        erklaerung: 'Codes werden über eine Wertetabelle übersetzt. Die Tabelle unten zeigt, dass nicht jeder Code ein Gegenstück hat.',
+        transform: (r) => NUTZUNG[r.nutzungsart] || 'Büro' },
+      { id: 'flaeche', label: 'Fläche m²', quellen: ['flaeche'], regel: 'entscheid', alternativ: [],
+        hinweis: 'Gleicher Feldname, gleiche Einheit. Lesen Sie die Beschreibungen beider Felder.',
+        teilweise: 'Gleicher Feldname, gleiche Einheit. Lesen Sie die Beschreibungen beider Felder.',
+        erklaerung: 'Gleicher Name, andere Bedeutung: In der Bewirtschaftung steht die Mietfläche laut Vertrag, im Reporting die Nettogeschossfläche nach SIA 416. Die beiden Werte unterscheiden sich je nach Einheit um einige Prozent, und es gibt keine Formel dafür. Übernimmt man sie trotzdem, vergleicht das Reporting Flächenkennzahlen, die nicht vergleichbar sind. Ein Fachentscheid ist nötig: Welche Fläche meint das Reporting, und wer misst sie?' },
+      { id: 'miete_jahr', label: 'Soll-Nettomiete p.a.', quellen: ['nettomiete_mt'], regel: 'umwandeln', alternativ: [],
+        teilweise: 'Richtiges Feld, aber Monat und Jahr sind nicht dasselbe.',
+        erklaerung: 'Monatsmiete × 12 ergibt die Jahresmiete: 6 125.00 wird zu 73 500.00. Eine einfache Umrechnung, die stillschweigend voraussetzt, dass in der Quelle immer ein Monatsbetrag steht.',
+        transform: (r) => jahresmiete(r.nettomiete_mt) },
+      { id: 'mietbeginn', label: 'Mietbeginn', quellen: ['vertragsbeginn'], regel: 'umwandeln', alternativ: [],
+        teilweise: 'Richtiges Feld, aber die Formate unterscheiden sich (JJJJ-MM-TT vs. TT.MM.JJJJ).',
+        erklaerung: 'Gleicher Inhalt, anderes Format: 2019-04-01 wird zu 01.04.2019. Bei zwei Mietverhältnissen auf derselben Wohnung stellt sich aber die Frage, welches das «laufende» ist.',
+        transform: (r) => datumCH(r.vertragsbeginn) },
+      { id: 'notiz', label: 'Notiz', quellen: ['bemerkung'], regel: 'entscheid', alternativ: [],
+        hinweis: 'Technisch passt es. Lesen Sie die Beispielwerte und wer die Notiz im Reporting sieht.',
+        teilweise: 'Technisch passt es. Lesen Sie die Beispielwerte und wer die Notiz im Reporting sieht.',
+        erklaerung: 'Nicht migrieren, bis Datenschutz und Fachbereich entschieden haben. In den Bemerkungen stehen Zahlungsrückstände, ein hängiges Verfahren vor der Schlichtungsbehörde und der Hinweis auf den Sozialdienst. Angaben über Massnahmen der sozialen Hilfe gelten nach Datenschutzgesetz als besonders schützenswert. Im Reporting sehen das externe Schätzer und die Revisionsstelle, und die Eigentümerin braucht dafür nur eine Kennzahl (z. B. Mietzinsausstände), nicht die Geschichte dahinter.' },
+    ],
+    wertetabelle: {
+      quellFeld: 'nutzungsart',
+      zielFeld: 'nutzung',
+      titel: 'Nutzungsarten übersetzen',
+      quellwerte: [
+        { code: 'BU', label: 'Büro' },
+        { code: 'VK', label: 'Verkauf' },
+        { code: 'WO', label: 'Wohnen' },
+        { code: 'LA', label: 'Lager' },
+        { code: 'PP', label: 'Parkplatz' },
+        { code: 'SN', label: 'Sondernutzung (Antenne, Werbefläche, Dachfläche)' },
+      ],
+      zielwerte: ['Büro', 'Verkauf', 'Wohnen', 'Lager / Gewerbe', 'Parkierung'],
+      loesung: { BU: 'Büro', VK: 'Verkauf', WO: 'Wohnen', LA: 'Lager / Gewerbe', PP: 'Parkierung', SN: 'entscheid' },
+      erklaerungen: {
+        BU: 'Eindeutig.',
+        VK: 'Eindeutig.',
+        WO: 'Eindeutig.',
+        LA: 'Passt. Das Reporting fasst Lager und Gewerbe zusammen; die Unterscheidung geht verloren, stört aber im Bericht nicht.',
+        PP: '«Parkierung». Ob Parkplätze im Reporting überhaupt als Fläche zählen, ist eine eigene Frage: Ein Einstellhallenplatz mit 12.5 m² verzerrt die Miete pro m² stark.',
+        SN: 'Kein Zielwert passt. Eine Mobilfunkantenne oder eine Werbefläche bringt Ertrag, aber kaum nutzbare Fläche. Als «Büro» würde sie die Büromiete pro m² verfälschen, als «Verkauf» ebenso. Das Portfolio-Management muss entscheiden, ob es eine eigene Kategorie braucht.',
+      },
+      standardHinweis: 'Das Integrationsteam hat programmiert: Unbekannte Codes werden zu «Büro», weil das die grösste Kategorie ist.',
+    },
+    synonyme: [['bemerkung', 'notiz'], ['nutzungsart', 'nutzungskategorie'], ['vertragsbeginn', 'mietbeginn'], ['objektnr', 'objektref']],
+    qualitaetsregeln: [
+      { id: 'egid', text: 'EGID fehlt oder ist keine Zahl, das Gebäude kann nicht zugeordnet werden', verletzt: (z) => !/^\d{1,9}$/.test(String(z.egid || '')) },
+      { id: 'dublette', text: 'Dublette: gleiche Objekt-Nr. wie ein anderer Datensatz',
+        verletzt: (z, alle) => alle.filter((x) => x.objekt_ref === z.objekt_ref).length > 1 },
+      { id: 'offen', text: 'Nutzungsart nicht übersetzbar, Entscheid offen', verletzt: (z) => String(z.nutzung).indexOf('Entscheid') >= 0 },
+    ],
+    aenderung: {
+      titel: 'Geschäftsmieten neu als Jahresbetrag',
+      zeigeQuelle: 'nettomiete_mt',
+      zeigeZiel: 'miete_jahr',
+      beschreibung:
+        'Ein halbes Jahr nach dem Start: Die Leiterin Bewirtschaftung entscheidet, dass bei <strong>Geschäftsflächen</strong> die Nettomiete künftig als <strong>Jahresbetrag</strong> erfasst wird, ' +
+        'so wie sie in den Geschäftsmietverträgen steht. Das spart Rundungsdifferenzen und Rückfragen. In der Oberfläche heisst das Feld neu «Nettomiete (gem. Vertrag)». ' +
+        'Technisch bleibt es dieselbe Spalte, die Schnittstelle liest sie weiter wie bisher. Die Anlagestiftung erfährt davon nichts.',
+      datensaetze: datensaetzeA.map((d) => {
+        const jahr = { A1: "73'500.00", A2: "90'000.00", A3: "65'100.00", A4: "33'600.00" }[d._id];
+        return jahr ? { ...d, nettomiete_mt: jahr } : d;
+      }),
+      betroffen: ['A1', 'A2', 'A3', 'A4'],
+      wirkung:
+        'Die Schnittstelle rechnet weiterhin «× 12». Die Büroeinheit an der Baarerstrasse erscheint im Reporting mit 882 000 statt 73 500 Franken Jahresmiete, das Lager in Kriens mit 781 200 statt 65 100. ' +
+        'Der Sollmietertrag des Portfolios steigt im Bericht an den Stiftungsrat auf ein Vielfaches, die Rendite sieht hervorragend aus. Kein Feld ist leer, kein EGID fehlt, keine Regel schlägt an.',
+    },
+    zustaendigkeit: [
+      { id: 'z1', entscheid: 'Festlegen, ob «Nettomiete» ein Monats- oder Jahresbetrag ist, und eine Änderung der Eigentümerin melden',
+        hinweis: 'Die Definition gehört dem Data Owner in der Bewirtschaftung (Fachbereich A). Die Meldepflicht gehört in einen Datenvertrag zwischen Bewirtschafterin und Eigentümerin, mit Feldbedeutung, Einheit und Ansprechperson. Das Integrationsteam kann eine Änderung nicht bemerken, die nur in der Oberfläche sichtbar ist.' },
+      { id: 'z2', entscheid: 'Entscheiden, welche Fläche das Reporting meint (Mietfläche oder NGF nach SIA 416) und woher sie kommt',
+        hinweis: 'Das Portfolio-Management der Eigentümerin (Fachbereich B) als Nutzer der Kennzahl, unterstützt vom Data Steward, der die Definition ins Glossar schreibt. Wenn die NGF gemeint ist, muss jemand sie erheben, denn in der Bewirtschaftung gibt es sie nicht.' },
+      { id: 'z3', entscheid: 'Entscheiden, ob Bemerkungen zu Mietparteien ins Reporting dürfen',
+        hinweis: 'Datenschutz, auf Antrag des Fachbereichs. Angaben zu Sozialhilfe sind besonders schützenswert, und die Bewirtschafterin gibt sie an eine Dritte (die Eigentümerin) weiter. Die Antwort ist fast immer: Kennzahl ja, Freitext nein.' },
+      { id: 'z4', entscheid: 'Das doppelte Mietverhältnis auf Wohnung 12 (Rebhaldenweg 3) bereinigen',
+        hinweis: 'An der Quelle: die zuständige Bewirtschafterin. Das Reporting kann nicht wissen, welches der beiden Mietverhältnisse gilt.' },
+    ],
+    bemerkt: {
+      frage: 'Wer hätte bemerkt, dass der Sollmietertrag plötzlich zwölfmal zu hoch ist?',
+      optionen: [
+        { id: 'stiftungsrat', text: 'Ein Mitglied des Stiftungsrats, dem die Rendite zu schön vorkommt',
+          einordnung: 'Möglich, aber dann liegt der Bericht schon auf dem Tisch. Der teuerste Weg, mit Glaubwürdigkeitsschaden für Bewirtschafterin und Eigentümerin.' },
+        { id: 'plausibilitaet', text: 'Eine automatische Plausibilitätsprüfung: «Miete pro m² ausserhalb der üblichen Bandbreite»',
+          einordnung: 'Richtig, wenn es sie gibt. Sie entsteht nur, wenn jemand die Bandbreite pro Nutzungskategorie definiert hat und der Alarm jemandem gehört. Hier gab es nur Regeln zu Pflichtfeldern, und die waren alle erfüllt.' },
+        { id: 'vertrag', text: 'Die Eigentümerin, weil die Bewirtschafterin Änderungen an gelieferten Feldern vorher melden muss',
+          einordnung: 'Der beste Weg: Der Bruch entsteht gar nicht erst. Das setzt einen Datenvertrag voraus, mit Feldbedeutung, Einheit, Owner und Meldepflicht.' },
+        { id: 'revision', text: 'Die Revisionsstelle oder der externe Schätzer beim Abgleich mit den Mietverträgen',
+          einordnung: 'Wahrscheinlich, aber spät: einmal im Jahr, und dann als Feststellung.' },
+        { id: 'niemand', text: 'Ehrlich gesagt: niemand, solange die Zahlen gut aussehen',
+          einordnung: 'Fehler, die das Ergebnis verbessern, werden seltener hinterfragt als solche, die es verschlechtern. Genau das ist «Mapping-Schuld»: Die Übersetzung läuft weiter, aber niemand prüft, ob ihre Annahmen noch stimmen.' },
+      ],
+    },
+    standard: {
+      name: 'Amtliche Identifikatoren und gemeinsame Flächendefinition',
+      text: 'Als Schlüssel dienen EGID und EWID aus dem eidgenössischen Gebäude- und Wohnungsregister (GWR, geführt vom Bundesamt für Statistik) statt interner Objektnummern. Für Gebäudeflächen gibt die Norm SIA 416 die Begriffe vor (z. B. Geschossfläche, Nettogeschossfläche, Hauptnutzfläche). Für Mietflächen verwenden Verträge und Firmen unterschiedliche Definitionen; ein portfolioweites Glossar und ein Datenvertrag zwischen Bewirtschafterin und Eigentümerin legen fest, welche Fläche, welcher Betrag und welche Ebene gemeint ist.',
+    },
+    notizImpulse: [
+      'Liegenschaft, Gebäude, Mieteinheit, Mietverhältnis: Auf welcher Ebene haben Sie zugeordnet, und war das immer eindeutig?',
+      'Woran hätten Sie ohne die Feldbeschreibung gemerkt, dass «Fläche» nicht gleich «Fläche» ist?',
+      'Der Algorithmus war bei der Fläche sehr sicher. Welche Signale hätte er gebraucht, um den Unterschied zu erkennen?',
+      'Ein Fehler, der die Rendite verbessert: Wer würde ihn bei Ihnen bemerken, und wer würde ihn melden?',
+      'EGID und EWID gibt es schon. Warum arbeiten trotzdem so viele Systeme mit eigenen Objektnummern, und wer müsste das ändern?',
+    ],
+  });
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* Fall 9 – Forschung und Archiv: Projektablage → Langzeitrepositorium (fiktive Hochschule Lindenberg) */
+(function (root) {
+  const FAELLE = (root.FAELLE = root.FAELLE || []);
+
+  const ZUGANG = { O: 'offen', R: 'eingeschränkt', S: 'gesperrt', K: '⚠ Entscheid offen' };
+  const SPRACHE = { deutsch: 'de', mundart: 'de', französisch: 'fr', italienisch: 'it', englisch: 'en', rätoromanisch: 'rm' };
+  const datumISO = (ch) => {
+    const m = String(ch || '').match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+    return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+  };
+  // Schutzfrist endet am 31.12. des Jahres «Abschlussjahr + Jahre». Leere Frist = 0 Jahre, «damit nichts abbricht».
+  const schutzfristBis = (r) => {
+    const m = String(r.abschluss || '').match(/(\d{4})$/);
+    if (!m) return '';
+    return `${Number(m[1]) + (Number(r.schutzfrist) || 0)}-12-31`;
+  };
+
+  const datensaetzeA = [
+    { _id: 'A1', dossier_nr: 'IRG-2019-014-01', titel: 'Interview mit Rosa Steiner, Uhrmacherin', autoren: 'Brunner, Lea; Okafor, Daniel', orcid: '0000-0002-4817-3256', sprache: 'Deutsch', datum: '04.11.2024', abschluss: '30.06.2021', schutzfrist: '50', freigabe: 'S', beschreibung: 'Lebensgeschichtliches Interview (2 h 10 min) über Lehre und Arbeit in einer Uhrenfabrik. Ab Min. 85 spricht sie über die psychische Erkrankung ihres Ehemanns.' },
+    { _id: 'A2', dossier_nr: 'IRG-2019-014-02', titel: 'Interview mit einem Werkmeister (anonymisiert)', autoren: 'Brunner, Lea', orcid: '0000-0002-4817-3256', sprache: 'Französisch', datum: '04.11.2024', abschluss: '30.06.2021', schutzfrist: '50', freigabe: 'K', beschreibung: 'Einwilligung nur für das Transkript, nicht für das Audio. Wünscht Anonymisierung. Klarname und Adresse in der Teilnehmendenliste (Ordner 99).' },
+    { _id: 'A3', dossier_nr: 'IRG-2019-014-03', titel: 'Transkripte und Codierung, Projekt Uhrenindustrie', autoren: 'Okafor, Daniel; Brunner, Lea', orcid: '0000-0003-0592-1186', sprache: 'Deutsch', datum: '04.11.2024', abschluss: '15.09.2021', schutzfrist: '30', freigabe: 'R', beschreibung: 'Transkripte aller 24 Interviews, pseudonymisiert, mit Codierschema.' },
+    { _id: 'A4', dossier_nr: 'IRG-2019-014-03a', titel: 'Transkripte und Codierung, Projekt Uhrenindustrie (korrigierte Fassung)', autoren: 'Okafor, Daniel; Brunner, Lea', orcid: '0000-0003-0592-1186', sprache: 'Deutsch', datum: '06.11.2024', abschluss: '15.09.2021', schutzfrist: '30', freigabe: 'R', beschreibung: 'Korrigierte Fassung: In drei Transkripten waren Namen von Drittpersonen nicht ersetzt.' },
+    { _id: 'A5', dossier_nr: 'IRG-2020-007-01', titel: 'Projektbericht «Uhrenindustrie im Wandel»', autoren: 'Brunner, Lea; Okafor, Daniel; Haller, Sophie', orcid: '0000-0002-4817-3256', sprache: 'Deutsch', datum: '04.11.2024', abschluss: '28.02.2022', schutzfrist: '0', freigabe: 'O', beschreibung: 'Schlussbericht an den Geldgeber, 84 Seiten, PDF/A.' },
+    { _id: 'A6', dossier_nr: 'IRG-2020-007-02', titel: 'Gruppengespräch ehemalige Lehrlinge', autoren: 'Haller, Sophie', orcid: '0000-0001-7730-2646', sprache: 'Mundart', datum: '12.10.2024', abschluss: '31.03.2022', schutzfrist: '30', freigabe: 'R', beschreibung: 'Gruppengespräch auf Berndeutsch mit fünf ehemaligen Lehrlingen. Namen im Transkript ersetzt.' },
+    { _id: 'A7', dossier_nr: 'IRG-2021-003-01', titel: 'Interview mit Marco Ferrari, Gewerkschaftssekretär', autoren: 'Okafor, Daniel', orcid: '0000-0003-0592-118', sprache: 'Italienisch', datum: '07.11.2024', abschluss: '30.11.2023', schutzfrist: '50', freigabe: 'S', beschreibung: 'Erwähnt ein laufendes Strafverfahren gegen seinen früheren Arbeitgeber. Audio erst nach Rücksprache freigeben.' },
+  ];
+
+  FAELLE.push({
+    id: 'archiv',
+    nr: 9,
+    titel: 'Forschung und Archiv',
+    branche: 'Forschung · Records Management · Archiv',
+    kurz: 'Abgeschlossene Forschungsdossiers sollen mit ihren Metadaten aus der Projektablage ins Langzeitrepositorium.',
+    firma: 'Hochschule Lindenberg, Institut für Regionalgeschichte (fiktiv)',
+    story:
+      '<p>Das <strong>Institut für Regionalgeschichte</strong> der Hochschule Lindenberg hat ein Oral-History-Projekt zur Uhrenindustrie abgeschlossen. ' +
+      'Interviews, Transkripte und Berichte liegen in der <strong>Projektablage</strong> des Instituts. Dort hat das Projektteam jahrelang gearbeitet, dort stehen auch Freigaben und Schutzfristen.</p>' +
+      '<p>Der Geldgeber verlangt, dass die Forschungsdaten langfristig erhalten und nach den <strong>FAIR-Prinzipien</strong> auffindbar sind. Sie gehen darum ins <strong>Langzeitrepositorium</strong> der Hochschule. ' +
+      'Ein paar Dossiers hat eine Kuratorin dort schon während eines Pilots von Hand erfasst. Jetzt soll der Rest automatisch übergeben werden, danach wird die Projektablage gemäss Aufbewahrungsregeln bereinigt. ' +
+      'Das Repositorium fragt: <em>«Schicken Sie uns die Feldzuordnung, dann laden wir alles.»</em> Sie sollen diese Zuordnung erstellen.</p>' +
+      '<p class="muted small">Gleich gelagert bei der Ablieferung abgeschlossener Dossiers aus einem GEVER- oder Records-Management-System an ein Archiv, etwa bei einer öffentlich-rechtlichen Versicherung.</p>',
+    systemA: {
+      name: 'Projektablage Institut',
+      kurzname: 'Projektablage',
+      rolle: 'Quelle',
+      beschreibung: 'Ablage des Projektteams. Massgeblich für Inhalt, Einwilligungen, Freigabe und Schutzfrist.',
+      felder: [
+        { id: 'dossier_nr', name: 'Dossier-Nr.', typ: 'Text', beschreibung: 'Eindeutige Nummer des Dossiers im Ordnungssystem des Instituts.' },
+        { id: 'titel', name: 'Titel', typ: 'Text', beschreibung: 'Titel des Dossiers.' },
+        { id: 'autoren', name: 'Autor/innen', typ: 'Text', beschreibung: 'Format «Nachname, Vorname», mehrere Personen durch Semikolon getrennt.' },
+        { id: 'orcid', name: 'ORCID', typ: 'Text', beschreibung: 'ORCID iD der erstgenannten Person, 16 Zeichen in vier Vierergruppen (0000-0000-0000-000X). Die letzte Stelle ist eine Prüfziffer und kann «X» sein.' },
+        { id: 'sprache', name: 'Sprache', typ: 'Auswahl', beschreibung: 'Sprache des Inhalts, ausgeschrieben (Deutsch, Mundart, Französisch …).' },
+        { id: 'datum', name: 'Datum', typ: 'Datum (TT.MM.JJJJ)', beschreibung: 'Letzte Änderung am Dossier. Wird vom System bei jedem Speichern gesetzt.' },
+        { id: 'abschluss', name: 'Abschluss', typ: 'Datum (TT.MM.JJJJ)', beschreibung: 'Tag, an dem das Dossier geschlossen wurde.' },
+        { id: 'schutzfrist', name: 'Schutzfrist (Jahre)', typ: 'Zahl', beschreibung: 'Anzahl Jahre ab Abschluss, während denen der Zugang beschränkt ist. Reglement des Instituts: 30 Jahre, bei Personendaten 50 Jahre.' },
+        { id: 'freigabe', name: 'Freigabe', typ: 'Code', beschreibung: 'O = öffentlich, R = nach Registrierung, S = gesperrt bis Ende Schutzfrist, K = Klärung ausstehend (Einwilligung unvollständig).' },
+        { id: 'beschreibung', name: 'Beschreibung', typ: 'Freitext', beschreibung: 'Freie Notiz des Projektteams zu Inhalt und Umgang mit dem Dossier.' },
+      ],
+      datensaetze: datensaetzeA,
+    },
+    systemB: {
+      name: 'Langzeitrepositorium der Hochschule',
+      kurzname: 'Repositorium',
+      rolle: 'Ziel',
+      beschreibung: 'Langfristige Erhaltung und Nachweis. Metadaten sind öffentlich und werden von Suchportalen eingesammelt (Harvesting).',
+      felder: [
+        { id: 'quell_id', name: 'Dossier-Nr. (Quelle)', typ: 'Text', beschreibung: 'Nummer im abliefernden System, für die Provenienz. Leer bei Piloterfassungen.' },
+        { id: 'titel', name: 'Titel', typ: 'Text', beschreibung: 'Pflichtfeld. Öffentlich sichtbar.' },
+        { id: 'urheber', name: 'Urheber/innen', typ: 'Text', beschreibung: 'Pflichtfeld. Format «Nachname, Vorname», mehrere durch Semikolon getrennt.' },
+        { id: 'orcid', name: 'ORCID iD', typ: 'Text (URL)', beschreibung: 'Als vollständige URL: https://orcid.org/0000-0000-0000-000X.' },
+        { id: 'sprache', name: 'Sprache', typ: 'Code (ISO 639-1)', beschreibung: 'Zweistelliger Sprachcode: de, fr, it, en, rm.' },
+        { id: 'datum', name: 'Datum', typ: 'Datum (JJJJ-MM-TT)', beschreibung: 'Entstehung des Inhalts, z. B. Tag des Interviews. Erscheint in der Zitierempfehlung.' },
+        { id: 'abschlussdatum', name: 'Abschlussdatum', typ: 'Datum (JJJJ-MM-TT)', beschreibung: 'Abschluss des Dossiers in der Quelle. Beginn der Schutzfrist.' },
+        { id: 'schutzfrist_bis', name: 'Schutzfrist bis', typ: 'Datum (JJJJ-MM-TT)', beschreibung: 'An diesem Tag hebt das Repositorium die Zugangsbeschränkung automatisch auf.' },
+        { id: 'zugang', name: 'Zugang', typ: 'Auswahl', beschreibung: 'offen = frei herunterladbar · eingeschränkt = nur nach Antrag und Nutzungsvereinbarung · gesperrt = kein Zugang bis Ende Schutzfrist.' },
+        { id: 'beschreibung', name: 'Beschreibung', typ: 'Freitext', beschreibung: 'Öffentliches Abstract. Wird an Suchportale weitergegeben.' },
+      ],
+      datensaetze: [
+        { _id: 'B1', quell_id: 'IRG-2019-014-01', titel: 'Interview mit Rosa Steiner, Uhrmacherin', urheber: 'Brunner, Lea; Okafor, Daniel', orcid: 'https://orcid.org/0000-0002-4817-3256', sprache: 'de', datum: '2019-05-14', abschlussdatum: '2021-06-30', schutzfrist_bis: '2071-12-31', zugang: 'gesperrt', beschreibung: 'Lebensgeschichtliches Interview über Lehre und Arbeit in einer Uhrenfabrik.' },
+        { _id: 'B2', quell_id: '', titel: 'Transkripte Uhrenindustrie', urheber: 'Okafor, D.; Brunner, L.', orcid: 'https://orcid.org/0000-0003-0592-1186', sprache: 'de', datum: '2020-11-30', abschlussdatum: '2021-09-15', schutzfrist_bis: '2051-12-31', zugang: 'eingeschränkt', beschreibung: 'Pseudonymisierte Transkripte von 24 Interviews.' },
+        { _id: 'B3', quell_id: 'IRG-2020-007-01', titel: 'Projektbericht «Uhrenindustrie im Wandel»', urheber: 'Brunner, Lea; Okafor, Daniel; Haller, Sophie', orcid: 'https://orcid.org/0000-0002-4817-3256', sprache: 'de', datum: '2022-02-15', abschlussdatum: '2022-02-28', schutzfrist_bis: '2022-12-31', zugang: 'offen', beschreibung: 'Schlussbericht des Projekts, 84 Seiten.' },
+        { _id: 'B4', quell_id: '', titel: 'Ferrari, Marco: Interview (Gewerkschaft)', urheber: 'Okafor, Daniel', orcid: '', sprache: 'it', datum: '2021-03-09', abschlussdatum: '', schutzfrist_bis: '', zugang: 'gesperrt', beschreibung: '' },
+        { _id: 'B5', quell_id: '', titel: 'Lehrlinge in der Uhrenindustrie – Gruppengespräch', urheber: 'Haller, Sophie', orcid: 'https://orcid.org/0000-0001-7730-2646', sprache: 'de', datum: '2021-10-02', abschlussdatum: '2022-03-31', schutzfrist_bis: '2052-12-31', zugang: 'eingeschränkt', beschreibung: 'Gruppengespräch mit ehemaligen Lehrlingen.' },
+        { _id: 'B6', quell_id: 'KGS-2017-002', titel: 'Fotosammlung Uhrenatelier Jeanneret', urheber: 'Imhof, Ruth', orcid: '', sprache: 'fr', datum: '1972-01-01', abschlussdatum: '2018-12-31', schutzfrist_bis: '2018-12-31', zugang: 'offen', beschreibung: 'Digitalisierte Werkstattfotografien 1955–1980.' },
+      ],
+    },
+    matchAufgabe: {
+      frage: 'Welcher Eintrag im Repositorium beschreibt dasselbe Dossier wie der Eintrag in der Projektablage?',
+      loesung: { A1: 'B1', A2: 'keins', A3: 'B2', A4: 'B2', A5: 'B3', A6: 'B5', A7: 'B4' },
+      erklaerungen: {
+        A1: 'Gleiche Dossier-Nr., gleicher Titel. Eindeutig, weil der Pilot die Nummer aus der Quelle mitgeführt hat.',
+        A2: 'Kein Gegenstück. Das Dossier hat die Freigabe «K»: Die Einwilligung ist nicht geklärt, darum wurde es im Pilot bewusst nicht erfasst.',
+        A3: 'Die «Transkripte Uhrenindustrie» ohne Dossier-Nr. Erkennbar an Abschlussdatum und Inhalt. Die Urheber sind abgekürzt erfasst (Okafor, D.), ein exakter Vergleich würde scheitern.',
+        A4: 'Ebenfalls B2: Das ist eine korrigierte Fassung desselben Datensatzes. Ein Eintrag im Repositorium passt hier richtigerweise zu zwei Dossiers der Quelle. Aber: Soll die korrigierte Fassung die alte ersetzen oder als neue Version daneben stehen? Die alte enthält ungeschwärzte Namen von Drittpersonen.',
+        A5: 'Gleiche Dossier-Nr., gleicher Titel.',
+        A6: 'Gleiche Urheberin, gleiches Abschlussdatum, gleiche ORCID iD, aber anderer Titel und keine Dossier-Nr. Dass «Mundart» und «de» dasselbe meinen, erkennt nur, wer die Übersetzung kennt.',
+        A7: 'Marco Ferrari, erfasst als «Ferrari, Marco: Interview». Titel umgestellt, ohne Nummer, ohne Abschlussdatum. Für einen Menschen klar, für einen Algorithmus schwierig.',
+      },
+    },
+    zielfelder: [
+      { id: 'quell_id', label: 'Dossier-Nr. (Quelle)', quellen: ['dossier_nr'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1. Die Nummer aus der Quelle hält die Provenienz fest: Woher kommt das Dossier, in welchem Zusammenhang ist es entstanden? Fehlt sie wie bei den Piloterfassungen, lässt sich das später kaum mehr rekonstruieren.',
+        transform: (r) => r.dossier_nr },
+      { id: 'titel', label: 'Titel', quellen: ['titel'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1, gleiche Bedeutung, gleiches Format. Aber der Titel ist im Repositorium öffentlich: Darf der Name einer interviewten Person im Titel stehen?',
+        transform: (r) => r.titel },
+      { id: 'urheber', label: 'Urheber/innen', quellen: ['autoren'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1, beide Systeme verwenden «Nachname, Vorname; Nachname, Vorname». Diesmal haben sich die Systeme auf dasselbe Format geeinigt, darum ist nichts zu tun.',
+        transform: (r) => r.autoren },
+      { id: 'orcid', label: 'ORCID iD', quellen: ['orcid'], regel: 'umwandeln', alternativ: [],
+        teilweise: 'Richtiges Feld, aber das Repositorium will die ORCID iD als vollständige URL.',
+        erklaerung: '0000-0002-4817-3256 wird zu https://orcid.org/0000-0002-4817-3256. Eine sichere Umwandlung, solange die Quelle gültig ist. Bei A7 fehlt eine Ziffer: Die Umwandlung macht daraus eine URL, die auf nichts zeigt.',
+        transform: (r) => (r.orcid ? 'https://orcid.org/' + r.orcid : '') },
+      { id: 'sprache', label: 'Sprache', quellen: ['sprache'], regel: 'umwandeln', alternativ: [{ quellen: ['sprache'], regel: 'wertetabelle' }],
+        teilweise: 'Richtiges Feld, aber «Deutsch» und «de» sind nicht dasselbe Format.',
+        erklaerung: '«Deutsch» wird zum Code «de» nach ISO 639-1 (als Wertetabelle ebenfalls richtig). Heikel ist «Mundart»: ISO 639-1 kennt keinen Code für Schweizerdeutsch, er wird zu «de» und die Information geht verloren. ISO 639-2 und 639-3 hätten dafür «gsw», aber das Repositorium akzeptiert nur zweistellige Codes.',
+        transform: (r) => SPRACHE[String(r.sprache || '').toLowerCase()] || '' },
+      { id: 'datum', label: 'Datum', quellen: ['datum'], regel: 'entscheid', alternativ: [],
+        hinweis: 'Gleicher Feldname, aber lesen Sie die Beschreibungen beider Felder.',
+        teilweise: 'Gleicher Feldname, aber lesen Sie die Beschreibungen beider Felder.',
+        erklaerung: 'Gleicher Name, andere Bedeutung: In der Projektablage ist «Datum» die letzte Änderung (fast alle Dossiers: November 2024, als das Team vor der Übergabe aufgeräumt hat). Das Repositorium meint die Entstehung des Inhalts, etwa den Interviewtag. Übernommen würde jede Zitierempfehlung falsch. Die Projektablage hat das gesuchte Datum gar nicht, es muss beim Projektteam erfragt werden.' },
+      { id: 'abschlussdatum', label: 'Abschlussdatum', quellen: ['abschluss'], regel: 'umwandeln', alternativ: [],
+        teilweise: 'Richtiges Feld, aber die Formate unterscheiden sich (TT.MM.JJJJ vs. JJJJ-MM-TT).',
+        erklaerung: 'Gleicher Inhalt, anderes Format: 30.06.2021 wird zu 2021-06-30 (ISO 8601). Eine einfache, sichere Umwandlung.',
+        transform: (r) => datumISO(r.abschluss) },
+      { id: 'schutzfrist_bis', label: 'Schutzfrist bis', quellen: ['abschluss', 'schutzfrist'], regel: 'zusammenfuehren', alternativ: [],
+        teilweise: 'Ein Teil stimmt. Das Repositorium will ein Enddatum, die Quelle liefert eine Dauer. Was braucht es noch, um das Datum zu berechnen?',
+        erklaerung: 'Aus zwei Feldern wird eines: Abschlussjahr plus Schutzfrist in Jahren, Ende am 31.12. (so die Regel des Repositoriums). 2021 + 50 ergibt 2071-12-31. Die Rechnung ist einfach, aber sie hängt davon ab, dass beide Felder immer gefüllt und gleich gemeint sind.',
+        transform: schutzfristBis },
+      { id: 'zugang', label: 'Zugang', quellen: ['freigabe'], regel: 'wertetabelle', alternativ: [],
+        teilweise: 'Richtiges Feld, aber die Codes sind verschieden (O/R/S/K vs. offen/eingeschränkt/gesperrt). Welche Regel übersetzt Codes?',
+        erklaerung: 'Codes werden über eine Wertetabelle übersetzt. Die Tabelle unten zeigt, dass nicht jeder Code ein Gegenstück hat.',
+        transform: (r) => ZUGANG[r.freigabe] || 'gesperrt' },
+      { id: 'beschreibung', label: 'Beschreibung', quellen: ['beschreibung'], regel: 'entscheid', alternativ: [],
+        hinweis: 'Technisch passt es. Lesen Sie die Beispielwerte und wer die Beschreibung im Repositorium sieht.',
+        teilweise: 'Technisch passt es. Lesen Sie die Beispielwerte und wer die Beschreibung im Repositorium sieht.',
+        erklaerung: 'Nicht migrieren, bis Projektleitung und Datenschutz entschieden haben. Die Notizen mischen Inhaltsbeschreibung mit Gesundheitsangaben (psychische Erkrankung), einem Strafverfahren und dem Hinweis, wo der Klarname einer anonymisierten Person liegt. Im Repositorium ist die Beschreibung öffentlich und wird von Suchportalen eingesammelt: Ein Zurückholen ist danach praktisch unmöglich. Es braucht ein eigens geschriebenes Abstract.' },
+    ],
+    wertetabelle: {
+      quellFeld: 'freigabe',
+      zielFeld: 'zugang',
+      titel: 'Freigabe-Codes übersetzen',
+      quellwerte: [
+        { code: 'O', label: 'öffentlich' },
+        { code: 'R', label: 'nach Registrierung' },
+        { code: 'S', label: 'gesperrt bis Ende Schutzfrist' },
+        { code: 'K', label: 'Klärung ausstehend' },
+      ],
+      zielwerte: ['offen', 'eingeschränkt', 'gesperrt'],
+      loesung: { O: 'offen', R: 'eingeschränkt', S: 'gesperrt', K: 'entscheid' },
+      erklaerungen: {
+        O: 'Eindeutig.',
+        R: '«Eingeschränkt» ist die nächste Stufe, aber nicht dasselbe: Registrierung heisst Login, «eingeschränkt» heisst Antrag und Nutzungsvereinbarung. Die strengere Stufe ist die sichere Wahl. Ob das Projektteam das so will, sollte es bestätigen.',
+        S: 'Eindeutig, solange «Schutzfrist bis» korrekt berechnet ist. Danach hebt das Repositorium die Sperre automatisch auf.',
+        K: 'Kein Zielwert passt. Die Einwilligung der interviewten Person ist nicht geklärt, also ist offen, ob das Dossier überhaupt aufbewahrt und weitergegeben werden darf. «Gesperrt» klingt sicher, ist aber auch eine Bearbeitung von Personendaten. Das entscheiden Projektleitung und Datenschutz, nicht das Integrationsteam.',
+      },
+      standardHinweis: 'Das Integrationsteam hat programmiert: Unbekannte Freigabe-Codes werden zu «gesperrt». Und: Ist die Schutzfrist leer, rechnet die Übergabe mit 0 Jahren, damit die Berechnung nie abbricht. Beides ist gut gemeint.',
+    },
+    synonyme: [['autoren', 'urheber'], ['autorinnen', 'urheberinnen'], ['freigabe', 'zugang']],
+    qualitaetsregeln: [
+      { id: 'pflicht', text: 'Pflichtfeld leer (Titel oder Urheber/innen)', verletzt: (z) => !z.titel || !z.urheber },
+      { id: 'orcid', text: 'ORCID iD ungültig (nicht https://orcid.org/ plus 16 Zeichen)',
+        verletzt: (z) => !!z.orcid && !/^https:\/\/orcid\.org\/\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/.test(z.orcid) },
+      { id: 'offen', text: 'Zugang nicht übersetzbar, Entscheid offen', verletzt: (z) => String(z.zugang).indexOf('Entscheid') >= 0 },
+    ],
+    aenderung: {
+      titel: 'Release 5.0: leere Schutzfrist heisst neu «Standardfrist»',
+      beschreibung:
+        'Kurz vor der Übergabe erhält die Projektablage ein Update. Neu wird die <strong>Schutzfrist nur noch exportiert, wenn sie vom Reglement abweicht</strong>. ' +
+        'Leer bedeutet jetzt: Standardfrist von 30 Jahren. Für das Projektteam ändert sich nichts, die Maske zeigt weiterhin «30». ' +
+        'Die Änderung steht in den Release Notes der Projektablage. Das Repositorium und das Integrationsteam lesen sie nicht. Gleichzeitig kommt ein weiteres gesperrtes Interview dazu.',
+      datensaetze: datensaetzeA.map((d) => (d.schutzfrist === '30' ? { ...d, schutzfrist: '' } : d))
+        .concat([{ _id: 'A8', dossier_nr: 'IRG-2021-003-02', titel: 'Interview mit Hedwig Sutter, Heimarbeiterin', autoren: 'Okafor, Daniel', orcid: '0000-0003-0592-1186', sprache: 'Deutsch', datum: '08.11.2024', abschluss: '31.10.2024', schutzfrist: '', freigabe: 'S', beschreibung: 'Spricht über Schulden und eine Betreibung in den 1970er-Jahren.' }]),
+      betroffen: ['A3', 'A4', 'A6', 'A8'],
+      zeigeQuelle: 'schutzfrist',
+      zeigeZiel: 'schutzfrist_bis',
+      wirkung:
+        'Die leere Schutzfrist wird still als 0 Jahre gerechnet. «Schutzfrist bis» liegt damit für alle vier Dossiers in der Vergangenheit, und das Repositorium hebt die Beschränkung sofort auf: ' +
+        'Zwei Fassungen der Transkripte, ein Gruppengespräch und ein gesperrtes Interview mit Angaben zu Schulden sind frei herunterladbar. ' +
+        'Jedes Datum ist gültig, jedes Pflichtfeld gefüllt. Kein Job bricht ab, kein Alarm geht los.',
+    },
+    zustaendigkeit: [
+      { id: 'z1', entscheid: 'Festlegen, was eine leere Schutzfrist bedeutet und wie das Repositorium sie zu lesen hat',
+        hinweis: 'Die Bedeutung legt die Quelle fest: Institutsleitung bzw. Records Management als Data Owner, gestützt auf das Reglement. Das Repositorium muss sie kennen. Die IT setzt um, entscheidet aber nicht über eine Schutzfrist.' },
+      { id: 'z2', entscheid: 'Entscheiden, ob Dossiers mit Freigabe «K» übergeben, gesperrt oder gelöscht werden',
+        hinweis: 'Datenschutz / Compliance zusammen mit der Projektleitung. Je nach Projekt auch die Ethikkommission, die es begutachtet hat. Eine reine Technikfrage ist das nie.' },
+      { id: 'z3', entscheid: 'Klären, welches «Datum» das Repositorium erwartet und woher es kommen soll',
+        hinweis: 'Das Repositorium (Fachbereich Ziel) definiert sein Feld. Der Data Steward sorgt dafür, dass die Definition in einem gemeinsamen Glossar steht und beide Seiten sie gleich verstehen.' },
+      { id: 'z4', entscheid: 'Festlegen, was nach der Übergabe in der Projektablage gelöscht wird',
+        hinweis: 'Records Management bzw. der Data Owner der Quelle, gestützt auf Aufbewahrungsregeln und Datenschutz. Die Teilnehmendenliste mit Klarnamen ist der heikelste Kandidat: Wer sie löscht, verliert den Schlüssel zur Pseudonymisierung. Die IT löscht, entscheidet aber nicht.' },
+    ],
+    bemerkt: {
+      frage: 'Wer hätte bemerkt, dass gesperrte Interviews plötzlich frei herunterladbar sind?',
+      optionen: [
+        { id: 'betroffen', text: 'Eine interviewte Person oder ihre Familie, die sich im Netz findet',
+          einordnung: 'Der schlimmste Weg: Der Schaden ist da, bevor jemand reagieren kann. Bei Forschungsdaten steht damit auch das Vertrauen künftiger Interviewpartner auf dem Spiel.' },
+        { id: 'pruefung', text: 'Eine automatische Prüfung: «Schutzfrist leer = Fehler» oder «Sperre endet vor der Übergabe»',
+          einordnung: 'Richtig, wenn es sie gibt. Sie entsteht nur, wenn jemand die Regel definiert hat und der Alarm jemandem gehört.' },
+        { id: 'kuration', text: 'Die Kuratorin des Repositoriums bei der Stichprobe nach der Übergabe',
+          einordnung: 'Möglich, wenn die Übergabe eine Kontrolle mit Stichproben vorsieht. Bei hunderten Dossiers fällt ein falsches Datum aber kaum auf.' },
+        { id: 'vertrag', text: 'Niemand muss es bemerken: Die Übergabevereinbarung verlangt, dass Formatänderungen vorher gemeldet werden',
+          einordnung: 'Der beste Weg: Der Bruch entsteht gar nicht erst. Das setzt eine Übergabevereinbarung mit Owner, Feldbedeutungen und Meldepflicht voraus.' },
+        { id: 'niemand', text: 'Ehrlich gesagt: niemand',
+          einordnung: 'Die ehrlichste Antwort in vielen Organisationen. Genau das ist «Mapping-Schuld»: Die Übersetzung lebt weiter, aber niemand pflegt sie.' },
+      ],
+    },
+    standard: {
+      name: 'Gemeinsames Metadatenprofil auf Basis eines Metadatenstandards',
+      text: 'Projektablage und Repositorium verwenden dasselbe Metadatenprofil, gestützt auf einen anerkannten Standard: das DataCite Metadata Schema oder Dublin Core für Forschungsdaten, ISAD(G) des Internationalen Archivrats für die archivische Verzeichnung. DataCite verlangt zum Beispiel beim Datum ausdrücklich die Angabe, welche Art gemeint ist (erstellt, aktualisiert …), genau der Konflikt aus diesem Fall. Zugang und Schutzfristen gehören als eigene, verbindliche Felder ins Profil. FAIR heisst nicht «offen», sondern: klar beschriebene Zugangsbedingungen.',
+    },
+    notizImpulse: [
+      'Welche Dossiers waren schwer zuzuordnen? Würde eine persistente Kennung (Dossier-Nr., DOI) das Problem lösen?',
+      'Beim «Datum» und bei der «Beschreibung» passt technisch alles. Woran haben Sie gemerkt, dass es fachlich nicht passt?',
+      'Der Algorithmus war bei «Datum» und «Beschreibung» sicher. Was würden Sie vor dem Laden eines Archivbestands zwingend von Hand prüfen?',
+      'Wer hätte bei Ihnen die Release Notes der Quelle lesen müssen? Und wer trägt die Folgen, wenn Gesperrtes öffentlich wird?',
+      'Ist die Übergabe an Archiv oder Repositorium bei Ihnen ein einmaliges Projekt oder eine Daueraufgabe? Wer müsste sich auf einen Standard einigen?',
+    ],
+  });
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
 /* Mapping-Übung – Oberfläche. Nutzt globalThis.Engine und globalThis.FAELLE. */
 (function () {
   'use strict';
   const E = window.Engine;
   const FAELLE = (window.FAELLE || []).slice().sort((a, b) => a.nr - b.nr);
   const GEPLANT = [
-    { nr: 1, id: 'kunden', titel: 'Kundenstamm', branche: 'Bank · Versicherung · Telekom' },
+    { nr: 1, id: 'kunden', titel: 'Kundenstamm', branche: 'Bank · Finanzen' },
     { nr: 2, id: 'material', titel: 'Produkt- und Materialstamm', branche: 'Industrie · Pharma · Lebensmittel' },
     { nr: 3, id: 'gesundheit', titel: 'Spitex und Krankenversicherer', branche: 'Gesundheit' },
     { nr: 4, id: 'gemeinde', titel: 'Gemeindefusion', branche: 'Öffentliche Verwaltung' },
     { nr: 5, id: 'kmu', titel: 'Baufirma', branche: 'KMU · Bau · Immobilien' },
+    { nr: 6, id: 'telekom', titel: 'Telekom', branche: 'Telekommunikation' },
+    { nr: 7, id: 'versicherung', titel: 'Versicherung', branche: 'Versicherung · Unfall · Kranken' },
+    { nr: 8, id: 'immobilien', titel: 'Immobilien', branche: 'Immobilien · Facility Management' },
+    { nr: 9, id: 'archiv', titel: 'Forschung und Archiv', branche: 'Forschung · Records Management · Archiv' },
   ];
 
   /* ---------- Speicher ---------- */

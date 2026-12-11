@@ -26,7 +26,7 @@
     id: 'kunden',
     nr: 1,
     titel: 'Kundenstamm',
-    branche: 'Bank · Versicherung · Telekom',
+    branche: 'Bank · Finanzen',
     kurz: 'Kundendaten aus dem Kernbankensystem sollen täglich ins neue CRM der Kundenberatung.',
     firma: 'Bank Rosenau AG (fiktiv)',
     story:

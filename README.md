@@ -7,8 +7,8 @@ unterschiedlichen Feldern, Formaten und Codes – und merken dabei, dass die sch
 Live-Site (GitHub Pages): https://kevinkuhn.github.io/cas_data_governance_exercise/
 
 - 45–60 Minuten, allein, ohne Dozent. Sofortige Rückmeldung bei jeder Aufgabe.
-- Fünf Fälle zur Auswahl: Kundenstamm (Bank/Versicherung/Telko), Produkt- und Materialstamm (Industrie/Pharma/Lebensmittel),
-  Spitex und Krankenversicherer, Gemeindefusion, Baufirma (KMU).
+- Neun Fälle zur Auswahl: Kundenstamm (Bank), Produkt- und Materialstamm (Industrie/Pharma/Lebensmittel),
+  Spitex und Krankenversicherer, Gemeindefusion, Baufirma (KMU), Telekom, Versicherung, Immobilien, Forschung und Archiv.
 - Fünf Schritte: Ausgangslage → von Hand mappen → automatisch mappen → der Preis des Mappings → mappen oder standardisieren?
 - «Meine Erkenntnisse» fasst Ergebnisse und Notizen zusammen (kopieren, drucken, herunterladen) – mit der Frage für den
   Call: «Was hat Sie am meisten überrascht?»
