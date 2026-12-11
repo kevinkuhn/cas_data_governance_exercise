@@ -1,0 +1,1298 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%232743d6%22/%3E%3Cpath d=%22M8 10h6M8 16h6M8 22h6M18 10h6M18 16h6M18 22h6M14 10l4 6M14 16l4 -6%22 stroke=%22white%22 stroke-width=%222%22/%3E%3C/svg%3E">
+<title>Zwei Systeme, ein Mapping · CAS Data Governance</title>
+<meta name="description" content="Selbstlern-Übung: zwei Systeme mappen – und die Governance-Frage dahinter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Mapping-Übung – Gestaltung wie «Forecasting verstehen». Nur helles Design. */
+:root {
+  color-scheme: light;
+  --bg: #f5f6f8; --surface: #ffffff; --surface-2: #eceef2;
+  --ink: #12151c; --ink-2: #4f5561; --ink-3: #868b96;
+  --line: #d6d9e0; --line-soft: #e6e8ed;
+  --accent: #2743d6; --accent-ink: #ffffff; --accent-soft: #dfe4fb; --accent-soft-2: #f0f2fd;
+  --warm: #c2410c; --warm-soft: #fde4d3;
+  --ok: #1b7a50; --ok-soft: #d9f2e5;
+  --bad: #b42318; --bad-soft: #fde3e1;
+  --mid: #8a5a00; --mid-soft: #fdf0cf;
+  --shadow: 0 1px 2px rgba(18, 21, 28, 0.06), 0 8px 24px rgba(18, 21, 28, 0.06);
+  --display: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --body: "IBM Plex Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --measure: 40rem; --wide: 76rem; --gutter: clamp(1.25rem, 4vw, 3rem);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 1rem; line-height: 1.55; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 0.15em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+button, select, input, textarea { font: inherit; color: inherit; }
+strong { font-weight: 600; }
+code, .mono { font-family: var(--mono); font-size: 0.9em; }
+.muted { color: var(--ink-3); } .small { font-size: 0.85rem; }
+
+/* top bar */
+.top { position: sticky; top: 0; z-index: 20; background: rgba(245, 246, 248, 0.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line-soft); }
+.top-row { max-width: var(--wide); margin: 0 auto; padding: 0.6rem var(--gutter); display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.home { font-family: var(--display); font-weight: 600; color: var(--ink); white-space: nowrap; }
+.home:hover { color: var(--accent); text-decoration: none; }
+.crumb { font-size: 0.78rem; color: var(--ink-3); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top-left { display: flex; align-items: baseline; gap: 1rem; min-width: 0; }
+.top-right { display: flex; gap: 0.5rem; flex-shrink: 0; }
+.steps { max-width: var(--wide); margin: 0 auto; padding: 0 var(--gutter) 0.6rem; display: flex; gap: 0.35rem; flex-wrap: wrap; }
+.steps a { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.2rem 0.7rem 0.2rem 0.25rem; border-radius: 999px; font-size: 0.82rem; color: var(--ink-2); border: 1px solid var(--line); background: var(--surface); }
+.steps a .n { display: inline-grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 999px; background: var(--surface-2); font-family: var(--mono); font-size: 0.75rem; }
+.steps a.done .n { background: var(--ok-soft); color: var(--ok); }
+.steps a[aria-current="step"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.steps a[aria-current="step"] .n { background: var(--accent); color: var(--accent-ink); }
+.steps a:hover { text-decoration: none; border-color: var(--ink-3); }
+
+/* buttons */
+.btn { border: 1px solid var(--ink); background: var(--ink); color: var(--bg); border-radius: 999px; padding: 0.45rem 1.1rem; font-size: 0.9rem; font-weight: 600; cursor: pointer; line-height: 1.3; display: inline-flex; align-items: center; gap: 0.4rem; }
+.btn:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); text-decoration: none; }
+.btn.secondary { background: var(--surface); color: var(--ink); border-color: var(--line); }
+.btn.secondary:hover { border-color: var(--ink); background: var(--surface); color: var(--ink); }
+.btn.accent { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.small { padding: 0.25rem 0.75rem; font-size: 0.8rem; }
+.btn-ghost { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 0.3rem 0.85rem; font-size: 0.82rem; font-weight: 500; cursor: pointer; color: var(--ink-2); }
+.btn-ghost:hover { border-color: var(--ink-3); color: var(--ink); text-decoration: none; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 1rem 0; }
+
+/* page */
+main { min-height: 70vh; }
+.page { max-width: var(--wide); margin: 0 auto; padding: clamp(1.5rem, 4vw, 3rem) var(--gutter) 2rem; }
+.kicker { font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin: 0 0 0.75rem; }
+h1 { font-family: var(--display); font-weight: 600; letter-spacing: -0.025em; line-height: 1.04; font-size: clamp(2rem, 4.5vw, 3.2rem); margin: 0 0 1rem; max-width: 24ch; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.3rem; letter-spacing: -0.01em; margin: 2.25rem 0 0.75rem; }
+h3 { font-family: var(--display); font-weight: 600; font-size: 1.05rem; margin: 1.25rem 0 0.5rem; }
+.lead { font-size: clamp(1.1rem, 1.8vw, 1.3rem); line-height: 1.45; max-width: var(--measure); margin: 0 0 1.5rem; text-wrap: pretty; }
+.prose { max-width: var(--measure); }
+.prose p { margin: 0 0 0.9rem; }
+.card { background: var(--surface); border: 1px solid var(--line-soft); border-radius: 12px; padding: clamp(1rem, 2.5vw, 1.5rem); margin: 0 0 1.25rem; }
+.task { border-left: 4px solid var(--accent); }
+.task > .label { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin: 0 0 0.4rem; }
+.task > h2, .task > h3 { margin-top: 0; }
+.aside { border-left: 3px solid var(--accent); padding: 0.25rem 0 0.25rem 1rem; color: var(--ink-2); margin: 1.25rem 0; max-width: var(--measure); }
+.warn { background: var(--warm-soft); border: 1px solid #f6c3a0; border-radius: 10px; padding: 0.9rem 1.1rem; margin: 1rem 0; }
+.good { background: var(--ok-soft); border: 1px solid #a7dcc0; border-radius: 10px; padding: 0.9rem 1.1rem; margin: 1rem 0; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 1.25rem; }
+.sys-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
+.sys-head h3 { margin: 0; }
+.tag { display: inline-block; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.1rem 0.5rem; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); font-weight: 600; }
+.tag.q { background: var(--accent-soft); color: var(--accent); }
+.tag.z { background: var(--ok-soft); color: var(--ok); }
+
+/* tables */
+.table-wrap { overflow-x: auto; margin: 0.5rem 0 1rem; }
+table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+th, td { text-align: left; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+th { font-weight: 600; color: var(--ink-2); font-size: 0.74rem; letter-spacing: 0.05em; text-transform: uppercase; background: var(--bg); position: sticky; top: 0; }
+td.mono, td code { font-family: var(--mono); font-size: 0.82rem; }
+tr.hl td { background: var(--warm-soft); }
+td.chg { background: var(--warm-soft); font-weight: 600; }
+td.bad { background: var(--bad-soft); }
+.data td { white-space: nowrap; }
+.data td.wrap { white-space: normal; min-width: 14rem; }
+.leer { color: var(--ink-3); font-style: italic; }
+
+/* form */
+select, input[type="text"], textarea { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 0.35rem 0.5rem; font-size: 0.88rem; max-width: 100%; }
+select { cursor: pointer; }
+textarea { width: 100%; min-height: 5.5rem; padding: 0.6rem 0.75rem; font-size: 0.95rem; line-height: 1.5; resize: vertical; }
+select:focus, textarea:focus, input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+.map td { vertical-align: middle; }
+.map .zf strong { display: block; }
+.map .zf .muted { font-size: 0.78rem; line-height: 1.35; display: block; max-width: 18rem; }
+.map select { width: 100%; min-width: 9rem; }
+.map .q2 { margin-top: 0.3rem; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; background: var(--bg); }
+.seg button { border: 0; background: transparent; padding: 0.2rem 0.8rem; border-radius: 999px; font-size: 0.85rem; font-weight: 500; cursor: pointer; color: var(--ink-2); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.radio { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.6rem 0.75rem; border: 1px solid var(--line-soft); border-radius: 10px; margin: 0 0 0.5rem; cursor: pointer; background: var(--surface); }
+.radio:hover { border-color: var(--ink-3); }
+.radio input { margin-top: 0.3rem; accent-color: var(--accent); }
+.radio.sel { border-color: var(--accent); background: var(--accent-soft-2); }
+.radio .einordnung { display: block; color: var(--ink-2); font-size: 0.88rem; margin-top: 0.3rem; }
+
+/* status badges */
+.st { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.78rem; font-weight: 600; padding: 0.12rem 0.55rem; border-radius: 999px; white-space: nowrap; }
+.st.richtig { background: var(--ok-soft); color: var(--ok); }
+.st.teilweise { background: var(--mid-soft); color: var(--mid); }
+.st.falsch { background: var(--bad-soft); color: var(--bad); }
+.st.offen { background: var(--surface-2); color: var(--ink-3); }
+.st.hoch { background: var(--ok-soft); color: var(--ok); }
+.st.mittel { background: var(--mid-soft); color: var(--mid); }
+.st.tief { background: var(--surface-2); color: var(--ink-2); }
+.fb { font-size: 0.84rem; color: var(--ink-2); margin-top: 0.3rem; line-height: 1.4; max-width: 30rem; }
+.loesung { font-size: 0.84rem; background: var(--accent-soft-2); border-radius: 8px; padding: 0.5rem 0.7rem; margin-top: 0.4rem; max-width: 34rem; }
+.linkbtn { border: 0; background: none; color: var(--accent); cursor: pointer; padding: 0; font-size: 0.82rem; font-weight: 500; }
+.linkbtn:hover { text-decoration: underline; }
+.score { font-family: var(--display); font-size: 1.15rem; font-weight: 600; }
+.legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.4rem 1.5rem; font-size: 0.86rem; margin: 0.5rem 0 1rem; padding: 0; list-style: none; }
+.legend li strong { color: var(--ink); }
+
+/* cover */
+.cover h1 { font-size: clamp(2.6rem, 7vw, 5rem); line-height: 0.98; max-width: 14ch; }
+.meta { display: flex; flex-wrap: wrap; gap: 1.25rem; margin: 0 0 2rem; font-size: 0.88rem; color: var(--ink-3); }
+.cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 1rem; margin: 1rem 0 2rem; }
+.case { display: flex; flex-direction: column; gap: 0.5rem; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1.25rem; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
+.case:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+.case .nr { font-family: var(--display); font-weight: 600; font-size: 2rem; line-height: 1; color: var(--accent); }
+.case h3 { margin: 0; font-size: 1.2rem; }
+.case .branche { font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+.case .sys { font-family: var(--mono); font-size: 0.8rem; color: var(--ink-2); }
+.case .go { margin-top: auto; color: var(--accent); font-weight: 600; font-size: 0.9rem; }
+.case.disabled { opacity: 0.55; cursor: default; }
+.case.disabled:hover { border-color: var(--line); box-shadow: none; }
+.howto { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; }
+.howto li { counter-increment: s; font-size: 0.92rem; color: var(--ink-2); }
+.howto li::before { content: counter(s); display: block; font-family: var(--display); font-weight: 600; color: var(--accent); font-size: 1.4rem; }
+
+/* notes */
+.notes { background: var(--accent-soft-2); border: 1px solid var(--accent-soft); border-radius: 12px; padding: 1.1rem 1.25rem; margin: 2.5rem 0 1rem; }
+.notes label { display: block; font-family: var(--display); font-weight: 600; margin-bottom: 0.2rem; }
+.notes .impuls { color: var(--ink-2); font-size: 0.92rem; margin: 0 0 0.6rem; }
+.saved { font-size: 0.78rem; color: var(--ink-3); margin-top: 0.35rem; }
+.saved.err { color: var(--bad); }
+
+/* bottom nav */
+.nav { border-top: 1px solid var(--line-soft); }
+.nav-row { max-width: var(--wide); margin: 0 auto; padding: 1rem var(--gutter) 2rem; display: flex; justify-content: space-between; gap: 1rem; }
+.nav a { display: inline-flex; flex-direction: column; color: var(--ink); }
+.nav a:hover { color: var(--accent); text-decoration: none; }
+.nav a .k { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.nav a .t { font-family: var(--display); font-weight: 600; font-size: 1.05rem; }
+.nav .next { text-align: right; margin-left: auto; }
+
+/* options (step 5) */
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin: 1rem 0; }
+.opt { background: var(--surface); border: 1px solid var(--line-soft); border-radius: 12px; padding: 1rem 1.1rem; font-size: 0.9rem; }
+.opt h3 { margin: 0 0 0.4rem; }
+.opt.tendenz { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.opt dl { margin: 0.5rem 0 0; }
+.opt dt { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; margin-top: 0.5rem; }
+.opt dd { margin: 0.1rem 0 0; color: var(--ink-2); }
+.q-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.55rem 0; border-bottom: 1px solid var(--line-soft); }
+.q-row:last-child { border-bottom: 0; }
+.bars { display: grid; gap: 0.35rem; margin-top: 0.75rem; font-size: 0.85rem; }
+.bar { display: grid; grid-template-columns: 14rem 1fr 2.5rem; gap: 0.6rem; align-items: center; }
+.bar .track { display: block; height: 0.55rem; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+.bar .fill { display: block; height: 100%; background: var(--ink-3); border-radius: 999px; }
+.bar.top .fill { background: var(--accent); }
+.bar.top { font-weight: 600; }
+
+/* summary */
+.hard { background: var(--surface); border: 2px solid var(--accent); border-radius: 14px; padding: 1.25rem 1.4rem; margin: 0 0 1.5rem; }
+.hard label { font-family: var(--display); font-weight: 600; font-size: 1.3rem; display: block; margin-bottom: 0.3rem; }
+.summary { white-space: pre-wrap; font-family: var(--body); font-size: 0.95rem; background: var(--surface); border: 1px solid var(--line-soft); border-radius: 12px; padding: 1.25rem 1.4rem; margin: 0; line-height: 1.6; }
+.toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 0.6rem 1.1rem; border-radius: 999px; font-size: 0.9rem; z-index: 50; }
+
+@media (max-width: 640px) {
+  .crumb { display: none; }
+  .bar { grid-template-columns: 8rem 1fr 2rem; }
+  .grid2 { grid-template-columns: 1fr; }
+}
+@media print {
+  .top, .nav, .no-print, .notes, .actions { display: none !important; }
+  body, html { background: #fff; }
+  .page { padding: 0; }
+  .summary { border: 0; padding: 0; }
+  .hard { border: 1px solid #999; }
+  .hard textarea { border: 0; min-height: 0; }
+}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-row">
+    <div class="top-left"><a class="home" href="#">Zwei Systeme, ein Mapping</a><span class="crumb" id="crumb"></span></div>
+    <div class="top-right" id="top-right"></div>
+  </div>
+  <nav class="steps" id="steps" aria-label="Schritte" hidden></nav>
+</header>
+<main id="app"><noscript><div class="page">Diese Übung braucht JavaScript.</div></noscript></main>
+<footer class="nav" id="nav"></footer>
+<script>
+/* Mapping-Übung – reine Logik (ohne DOM). Läuft im Browser (globalThis.Engine) und in Node (module.exports). */
+(function (root) {
+  'use strict';
+
+  const REGELN = [
+    { id: 'uebernehmen', label: '1:1 übernehmen' },
+    { id: 'umwandeln', label: 'Format umwandeln' },
+    { id: 'aufteilen', label: 'Aufteilen' },
+    { id: 'zusammenfuehren', label: 'Zusammenführen' },
+    { id: 'wertetabelle', label: 'Wertetabelle' },
+    { id: 'entscheid', label: 'Nicht migrieren / Entscheid nötig' },
+  ];
+  const regelLabel = (id) => (REGELN.find((r) => r.id === id) || { label: id || '–' }).label;
+
+  const SCHRITTE = [
+    { nr: 1, titel: 'Die Ausgangslage', min: 7 },
+    { nr: 2, titel: 'Von Hand mappen', min: 15 },
+    { nr: 3, titel: 'Automatisch mappen', min: 10 },
+    { nr: 4, titel: 'Der Preis des Mappings', min: 10 },
+    { nr: 5, titel: 'Mappen oder standardisieren?', min: 10 },
+  ];
+
+  const ROLLEN = [
+    { id: 'fach_a', label: 'Fachbereich von System A (Quelle)' },
+    { id: 'fach_b', label: 'Fachbereich von System B (Ziel)' },
+    { id: 'it', label: 'IT / Integrationsteam' },
+    { id: 'dgo', label: 'Data Governance Office / Data Steward' },
+    { id: 'compliance', label: 'Datenschutz / Compliance' },
+    { id: 'niemand', label: 'Ist bei uns niemandem zugeordnet' },
+  ];
+  const rolleLabel = (id) => (ROLLEN.find((r) => r.id === id) || { label: '–' }).label;
+
+  const OPTIONEN = [
+    { id: 'mappen', label: 'Dauerhaft mappen',
+      text: 'Eine Integrationsschicht übersetzt laufend zwischen beiden Systemen. Beide Seiten bleiben, wie sie sind.',
+      pro: 'Schnell umsetzbar, niemand muss sich bewegen, kein Projekt in den Fachbereichen.',
+      contra: 'Die Übersetzung muss bei jeder Änderung nachgezogen werden («Mapping-Schuld»). Fehler entstehen still in der Mitte, wo sich niemand zuständig fühlt.',
+      verantwortung: 'Liegt faktisch beim Integrationsteam – oft ohne fachliches Mandat.' },
+    { id: 'angleichen', label: 'Eine Seite gleicht sich an',
+      text: 'Ein System wird führend; das andere übernimmt dessen Definitionen, Codes und Formate.',
+      pro: 'Danach gibt es nichts mehr zu übersetzen. Klare Führung, klarer Owner.',
+      contra: 'Braucht einen Entscheid über beiden Fachbereichen; die «verlierende» Seite trägt Aufwand und Widerstand.',
+      verantwortung: 'Beim Data Owner des führenden Systems; Entscheid durch eine Instanz über beiden Seiten.' },
+    { id: 'standard', label: 'Gemeinsamer Standard in der Mitte',
+      text: 'Beide Seiten richten sich nach einem gemeinsamen Modell oder einem Branchen- bzw. Amtsstandard.',
+      pro: 'Skaliert auf weitere Systeme und Partner; neutral, niemand «gewinnt».',
+      contra: 'Am aufwendigsten; braucht Gremium, Pflege des Standards und Geduld.',
+      verantwortung: 'Beim Data Governance Board bzw. bei den Standard-Ownern; Umsetzung in beiden Fachbereichen.' },
+    { id: 'nichts', label: 'Bewusst nichts tun',
+      text: 'Die Unterschiede bleiben. Das Risiko wird dokumentiert und akzeptiert.',
+      pro: 'Kein Aufwand jetzt; sinnvoll, wenn ein System ohnehin bald abgelöst wird.',
+      contra: 'Auswertungen bleiben widersprüchlich; Risiko wächst still weiter.',
+      verantwortung: 'Bei der Person, die das Risiko formell akzeptiert – das muss jemand unterschreiben.' },
+  ];
+  const optionLabel = (id) => (OPTIONEN.find((o) => o.id === id) || { label: '–' }).label;
+
+  const TENDENZ_FRAGEN = [
+    { id: 'systeme', frage: 'Nutzen mehr als zwei Systeme oder Partner diese Daten?',
+      ja: { standard: 2, mappen: -1 }, nein: { mappen: 1 } },
+    { id: 'aenderungen', frage: 'Ändern sich Codes, Felder oder Definitionen mehrmals pro Jahr?',
+      ja: { angleichen: 1, standard: 1, mappen: -2 }, nein: { mappen: 1 } },
+    { id: 'regulatorisch', frage: 'Gibt es eine gesetzliche oder regulatorische Pflicht zu korrekten, nachvollziehbaren Daten?',
+      ja: { nichts: -3, standard: 1, angleichen: 1 }, nein: { nichts: 1 } },
+    { id: 'standard', frage: 'Gibt es einen anerkannten Branchen- oder Amtsstandard für diese Daten?',
+      ja: { standard: 2 }, nein: { angleichen: 1 } },
+    { id: 'kompetenz', frage: 'Gibt es eine Person oder ein Gremium mit Entscheidungskompetenz über beide Systeme?',
+      ja: { angleichen: 2 }, nein: { mappen: 2, standard: -1 } },
+    { id: 'abloesung', frage: 'Wird eines der beiden Systeme in den nächsten zwei bis drei Jahren abgelöst?',
+      ja: { mappen: 2, nichts: 1, angleichen: -2 }, nein: { angleichen: 1 } },
+  ];
+
+  /* ---------- Textähnlichkeit ---------- */
+  function norm(s) {
+    return String(s == null ? '' : s).toLowerCase()
+      .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/é|è/g, 'e')
+      .replace(/[^a-z0-9]/g, '');
+  }
+  function trigramme(s) {
+    const t = '  ' + s + ' ';
+    const m = new Map();
+    for (let i = 0; i < t.length - 2; i++) { const g = t.slice(i, i + 3); m.set(g, (m.get(g) || 0) + 1); }
+    return m;
+  }
+  function aehnlichkeit(a, b, synonyme) {
+    const x = norm(a), y = norm(b);
+    if (!x || !y) return 0;
+    if (x === y) return 1;
+    for (const paar of synonyme || []) {
+      const p = paar.map(norm);
+      if (p.includes(x) && p.includes(y)) return 1;
+    }
+    const ga = trigramme(x), gb = trigramme(y);
+    let gemeinsam = 0, na = 0, nb = 0;
+    ga.forEach((v) => { na += v; });
+    gb.forEach((v) => { nb += v; });
+    ga.forEach((v, k) => { if (gb.has(k)) gemeinsam += Math.min(v, gb.get(k)); });
+    return (2 * gemeinsam) / (na + nb);
+  }
+
+  function muster(wert) {
+    const s = String(wert == null ? '' : wert).trim();
+    if (!s) return 'leer';
+    if (/^\d{1,2}\.\d{1,2}\.\d{2,4}$/.test(s) || /^\d{4}-\d{2}-\d{2}$/.test(s)) return 'datum';
+    if (/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(s)) return 'email';
+    if (/^[A-Z]{2}\d{2}(\s?[0-9A-Z]{1,4}){3,8}$/.test(s)) return 'iban';
+    if (/^(\+|0)[\d\s/().-]{8,}$/.test(s)) return 'telefon';
+    if (/^\d{4}$/.test(s)) return 'plz';
+    if (/^-?\d+([.,']\d+)*$/.test(s)) return 'zahl';
+    if (/^[A-Z0-9_-]{1,4}$/.test(s)) return 'code';
+    return 'text';
+  }
+  function haeufigstes(werte) {
+    const z = {};
+    werte.map(muster).filter((m) => m !== 'leer').forEach((m) => { z[m] = (z[m] || 0) + 1; });
+    let best = null, n = 0;
+    Object.keys(z).forEach((k) => { if (z[k] > n) { best = k; n = z[k]; } });
+    return best;
+  }
+  const werteVon = (datensaetze, feld) => (datensaetze || []).map((d) => d[feld]).filter((v) => v != null && String(v).trim() !== '');
+  function jaccard(a, b) {
+    const A = new Set(a.map((v) => norm(v))), B = new Set(b.map((v) => norm(v)));
+    if (!A.size || !B.size) return 0;
+    let i = 0; A.forEach((v) => { if (B.has(v)) i++; });
+    return i / (A.size + B.size - i);
+  }
+
+  function form(werte) {
+    const z = {};
+    werte.forEach((v) => { const f = String(v).trim().replace(/\d/g, '9').replace(/[A-Za-zÀ-ÿ]/g, 'a'); z[f] = (z[f] || 0) + 1; });
+    let best = '', n = 0;
+    Object.keys(z).forEach((k) => { if (z[k] > n) { best = k; n = z[k]; } });
+    return best;
+  }
+
+  function autoMapping(fall) {
+    const quellen = fall.systemA.felder;
+    return fall.zielfelder.map((z) => {
+      const zf = (fall.systemB.felder || []).find((f) => f.id === z.id) || { id: z.id, name: z.label };
+      const zWerte = werteVon(fall.systemB.datensaetze, z.id);
+      const zMuster = haeufigstes(zWerte);
+      let best = null;
+      quellen.forEach((q) => {
+        const name = Math.max(aehnlichkeit(q.name, zf.name, fall.synonyme), aehnlichkeit(q.id, zf.id, fall.synonyme));
+        const qWerte = werteVon(fall.systemA.datensaetze, q.id);
+        const qMuster = haeufigstes(qWerte);
+        const must = zMuster == null || qMuster == null ? 0.5 : (qMuster === zMuster ? 1 : 0);
+        const ueber = jaccard(qWerte, zWerte);
+        const score = 0.5 * name + 0.3 * must + 0.2 * ueber;
+        if (!best || score > best.score) best = { quelle: q.id, score, name, must, ueber, qMuster };
+      });
+      let regel = 'umwandeln';
+      if (best.must === 1) {
+        // gleiches Muster: bei formatierten Werten zusätzlich die «Form» vergleichen (2024-01-31 vs. 31.01.2024)
+        const formatiert = ['datum', 'telefon', 'zahl', 'plz', 'iban'].includes(best.qMuster);
+        const gleich = !formatiert || form(werteVon(fall.systemA.datensaetze, best.quelle)) === form(zWerte);
+        regel = gleich ? 'uebernehmen' : 'umwandeln';
+      } else if (best.qMuster === 'code' && best.ueber < 0.2) regel = 'wertetabelle';
+      const konfidenz = best.score >= 0.7 ? 'hoch' : best.score >= 0.45 ? 'mittel' : 'tief';
+      return { ziel: z.id, quelle: best.quelle, score: Math.round(best.score * 100) / 100, konfidenz, regel,
+        details: { name: best.name, muster: best.must, ueberlappung: best.ueber } };
+    });
+  }
+
+  /* ---------- Prüfen ---------- */
+  const setGleich = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
+  function pruefeFeld(z, a) {
+    const loesung = { status: 'offen', hinweis: '', erklaerung: z.erklaerung || '' };
+    const quellen = (a && a.quellen) || [];
+    if (!a || (!a.regel && !quellen.length)) return loesung;
+    const kandidaten = [{ quellen: z.quellen, regel: z.regel }].concat(z.alternativ || []);
+    for (const k of kandidaten) {
+      if (k.regel === 'entscheid' ? a.regel === 'entscheid' : (a.regel === k.regel && setGleich(quellen, k.quellen))) {
+        return { ...loesung, status: 'richtig' };
+      }
+    }
+    const ueberlappt = kandidaten.some((k) => k.regel !== 'entscheid' && quellen.some((q) => k.quellen.includes(q)));
+    if (ueberlappt) return { ...loesung, status: 'teilweise', hinweis: z.teilweise || 'Die Richtung stimmt – Quellfelder oder Regel sind noch nicht ganz richtig.' };
+    return { ...loesung, status: 'falsch', hinweis: z.hinweis || 'Vergleichen Sie die Beispielwerte und die Feldbeschreibungen beider Systeme.' };
+  }
+  function pruefeMapping(fall, antworten) {
+    const r = {};
+    fall.zielfelder.forEach((z) => { r[z.id] = pruefeFeld(z, (antworten || {})[z.id]); });
+    return r;
+  }
+  function pruefeWerte(fall, antworten) {
+    const r = {};
+    const wt = fall.wertetabelle;
+    wt.quellwerte.forEach((q) => {
+      const a = (antworten || {})[q.code];
+      const e = (wt.erklaerungen || {})[q.code] || '';
+      r[q.code] = !a ? { status: 'offen', erklaerung: e } : { status: a === wt.loesung[q.code] ? 'richtig' : 'falsch', erklaerung: e };
+    });
+    return r;
+  }
+  function pruefeMatches(fall, antworten) {
+    const r = {};
+    const m = fall.matchAufgabe;
+    Object.keys(m.loesung).forEach((id) => {
+      const a = (antworten || {})[id];
+      const e = (m.erklaerungen || {})[id] || '';
+      r[id] = !a ? { status: 'offen', erklaerung: e } : { status: a === m.loesung[id] ? 'richtig' : 'falsch', erklaerung: e };
+    });
+    return r;
+  }
+  function zaehle(resultate) {
+    const v = Object.values(resultate || {});
+    return { total: v.length, richtig: v.filter((x) => x.status === 'richtig').length,
+      teilweise: v.filter((x) => x.status === 'teilweise').length, offen: v.filter((x) => x.status === 'offen').length };
+  }
+
+  /* ---------- Transformation ---------- */
+  function transformiere(fall, datensaetze) {
+    const zeilen = [], verstoesse = [];
+    (datensaetze || []).forEach((rec, i) => {
+      const zeile = { _quelle: rec._id };
+      fall.zielfelder.forEach((z) => {
+        if (z.regel === 'entscheid' || typeof z.transform !== 'function') return;
+        try { zeile[z.id] = z.transform(rec); } catch (e) { zeile[z.id] = '#FEHLER'; }
+      });
+      zeilen.push(zeile);
+      (fall.qualitaetsregeln || []).forEach((q) => {
+        let v = false;
+        try { v = q.verletzt(zeile, zeilen); } catch (e) { v = true; }
+        if (v) verstoesse.push({ zeile: i + 1, quelle: rec._id, regel: q.id, text: q.text });
+      });
+    });
+    return { zeilen, verstoesse };
+  }
+
+  /* ---------- Tendenz ---------- */
+  function tendenz(antworten) {
+    const punkte = { mappen: 1, angleichen: 0, standard: 0, nichts: 0 };
+    TENDENZ_FRAGEN.forEach((f) => {
+      const a = (antworten || {})[f.id];
+      if (a !== 'ja' && a !== 'nein') return;
+      Object.entries(f[a]).forEach(([k, v]) => { punkte[k] += v; });
+    });
+    let option = 'mappen';
+    Object.keys(punkte).forEach((k) => { if (punkte[k] > punkte[option]) option = k; });
+    return { option, punkte };
+  }
+
+  /* ---------- Zustand ---------- */
+  function leererZustand() {
+    return {
+      s1: { antworten: {}, erst: null },
+      s2: { antworten: {}, werte: {}, erst: null, loesungOffen: {} },
+      s3: { berechnet: false, vertraut: [], geprueft: false },
+      s4: { rollen: {}, bemerkt: null, geprueft: false },
+      s5: { fragen: {}, haltung: null, begruendung: '', eigene: '' },
+      notizen: { 1: '', 2: '', 3: '', 4: '', 5: '' },
+      schwierigste: '',
+    };
+  }
+  const PREFIX = 'dg-mapping:';
+  function ladeZustand(storage, fallId) {
+    const leer = leererZustand();
+    try {
+      const raw = storage.getItem(PREFIX + fallId);
+      if (!raw) return leer;
+      const z = JSON.parse(raw);
+      Object.keys(leer).forEach((k) => {
+        if (z[k] == null) return;
+        leer[k] = typeof leer[k] === 'object' && !Array.isArray(leer[k]) ? { ...leer[k], ...z[k] } : z[k];
+      });
+      return leer;
+    } catch (e) { return leer; }
+  }
+  function speichereZustand(storage, fallId, z) {
+    try { storage.setItem(PREFIX + fallId, JSON.stringify(z)); return true; } catch (e) { return false; }
+  }
+
+  /* ---------- Zusammenfassung ---------- */
+  const feldLabel = (fall, id) => (fall.zielfelder.find((z) => z.id === id) || { label: id }).label;
+  function zusammenfassung(fall, z) {
+    const L = [];
+    const offen = 'noch nicht bearbeitet';
+    L.push('MEINE ERKENNTNISSE – Mapping-Übung, CAS Data Governance');
+    L.push('Fall ' + fall.nr + ': ' + fall.titel + (fall.firma ? ' – ' + fall.firma : ''));
+    L.push('');
+    L.push('Was war für mich das Schwierigste?');
+    L.push((z.schwierigste || '').trim() || '(noch offen)');
+    L.push('');
+    L.push('ERGEBNISSE');
+    // Schritt 1
+    if (z.s1.erst) {
+      const c = zaehle(z.s1.erst);
+      L.push(`- Schritt 1, Datensätze zuordnen: ${c.richtig} von ${c.total} beim ersten Prüfen richtig.`);
+    } else L.push('- Schritt 1, Datensätze zuordnen: ' + offen + '.');
+    // Schritt 2
+    if (z.s2.erst) {
+      const c = zaehle(z.s2.erst.mapping);
+      const schwer = Object.keys(z.s2.erst.mapping).filter((k) => z.s2.erst.mapping[k].status !== 'richtig').map((k) => feldLabel(fall, k));
+      const w = zaehle(z.s2.erst.werte);
+      L.push(`- Schritt 2, Mapping von Hand: ${c.richtig} von ${c.total} Feldern beim ersten Prüfen richtig, ${c.teilweise} teilweise. Wertetabelle: ${w.richtig} von ${w.total} richtig.`);
+      if (schwer.length) L.push('  Schwierig waren: ' + schwer.join(', ') + '.');
+      const codes = Object.keys(z.s2.erst.werte).filter((k) => z.s2.erst.werte[k].status !== 'richtig');
+      if (codes.length) L.push('  Nicht richtig übersetzte Codes: ' + codes.join(', ') + '.');
+    } else L.push('- Schritt 2, Mapping von Hand: ' + offen + '.');
+    // Schritt 3
+    if (z.s3.geprueft) {
+      const vorschlaege = autoMapping(fall);
+      const korrekt = pruefeMapping(fall, Object.fromEntries(vorschlaege.map((v) => [v.ziel, { quellen: [v.quelle], regel: v.regel }])));
+      const falsch = z.s3.vertraut.filter((id) => korrekt[id] && korrekt[id].status !== 'richtig').map((id) => feldLabel(fall, id));
+      L.push(`- Schritt 3, Automatisches Mapping: Ich hätte ${z.s3.vertraut.length} Vorschlägen blind vertraut, davon ${falsch.length} falsch` + (falsch.length ? ' (' + falsch.join(', ') + ').' : '.'));
+    } else L.push('- Schritt 3, Automatisches Mapping: ' + offen + '.');
+    // Schritt 4
+    const rollen = Object.keys(z.s4.rollen || {});
+    if (rollen.length || z.s4.bemerkt) {
+      L.push('- Schritt 4, Zuständigkeiten nach meiner Einschätzung:');
+      (fall.zustaendigkeit || []).forEach((e) => { if (z.s4.rollen[e.id]) L.push(`  ${e.entscheid} → ${rolleLabel(z.s4.rollen[e.id])}`); });
+      const b = (fall.bemerkt.optionen || []).find((o) => o.id === z.s4.bemerkt);
+      if (b) L.push('  Den Bruch hätte bemerkt: ' + b.text);
+    } else L.push('- Schritt 4, Zuständigkeiten: ' + offen + '.');
+    // Schritt 5
+    if (z.s5.haltung) {
+      const t = tendenz(z.s5.fragen);
+      L.push(`- Schritt 5, Meine Haltung: ${optionLabel(z.s5.haltung)} (Tendenz der Entscheidungshilfe: ${optionLabel(t.option)}).`);
+      if ((z.s5.begruendung || '').trim()) L.push('  Begründung: ' + z.s5.begruendung.trim());
+      if ((z.s5.eigene || '').trim()) L.push('  In meiner Organisation: ' + z.s5.eigene.trim());
+    } else L.push('- Schritt 5, Mappen oder standardisieren: ' + offen + '.');
+    L.push('');
+    L.push('MEINE NOTIZEN');
+    SCHRITTE.forEach((s) => {
+      const n = (z.notizen[s.nr] || '').trim();
+      L.push(`Schritt ${s.nr} – ${s.titel}: ` + (n || '–'));
+    });
+    return L.join('\n');
+  }
+
+  function csvZelle(v) {
+    const s = String(v == null ? '' : v);
+    return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function mappingCsv(fall, z) {
+    const zeilen = [['Zielfeld', 'Meine Quellfelder', 'Meine Regel', 'Status (erster Versuch)', 'Musterlösung Quellfelder', 'Musterlösung Regel', 'Begründung']];
+    const qName = (id) => (fall.systemA.felder.find((f) => f.id === id) || { name: id }).name;
+    fall.zielfelder.forEach((f) => {
+      const a = (z.s2.antworten || {})[f.id] || {};
+      const st = z.s2.erst && z.s2.erst.mapping[f.id] ? z.s2.erst.mapping[f.id].status : '';
+      zeilen.push([f.label, (a.quellen || []).map(qName).join(' + '), a.regel ? regelLabel(a.regel) : '', st,
+        f.quellen.map(qName).join(' + '), regelLabel(f.regel), f.erklaerung]);
+    });
+    return '﻿' + zeilen.map((r) => r.map(csvZelle).join(';')).join('\r\n');
+  }
+
+  const Engine = { REGELN, regelLabel, SCHRITTE, ROLLEN, rolleLabel, OPTIONEN, optionLabel, TENDENZ_FRAGEN,
+    norm, aehnlichkeit, muster, autoMapping, pruefeMapping, pruefeWerte, pruefeMatches, zaehle, transformiere,
+    tendenz, leererZustand, ladeZustand, speichereZustand, zusammenfassung, mappingCsv };
+  root.Engine = Engine;
+  if (typeof module !== 'undefined' && module.exports) module.exports = Engine;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* Fall 1 – Kundenstamm: Kernbankensystem → neues CRM (fiktive Bank Rosenau AG) */
+(function (root) {
+  const FAELLE = (root.FAELLE = root.FAELLE || []);
+
+  const STATUS = { A: 'Aktiv', S: 'Inaktiv', V: 'Inaktiv', G: '⚠ Entscheid offen' };
+  const telE164 = (t) => {
+    const d = String(t || '').replace(/\D/g, '');
+    return d ? '+41' + d.replace(/^0/, '') : '';
+  };
+  const datumCH = (iso) => {
+    const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? `${m[3]}.${m[2]}.${m[1]}` : '';
+  };
+  const teil = (s, i) => (String(s || '').split(',')[i] || '').trim();
+
+  const datensaetzeA = [
+    { _id: 'A1', partner_nr: '100234', name_vorname: 'Muster, Anna', geb_dat: '1980-03-14', plz: '8001', ort: 'Zürich', telefon: '044 123 45 67', email: 'anna.muster@bluewin.ch', status_code: 'A', segment: 'PK', bemerkung: '' },
+    { _id: 'A2', partner_nr: '100235', name_vorname: 'Meier-Keller, Hans', geb_dat: '1955-11-02', plz: '3011', ort: 'Bern', telefon: '031 765 43 21', email: '', status_code: 'V', segment: 'PK', bemerkung: 'Erbengemeinschaft, Korrespondenz an Notariat Graf, Bern' },
+    { _id: 'A3', partner_nr: '100236', name_vorname: 'Rossi, Lucia', geb_dat: '1992-07-30', plz: '6900', ort: 'Lugano', telefon: '091 234 56 78', email: 'lucia.rossi@gmail.com', status_code: 'A', segment: 'PK', bemerkung: 'Ist schwanger, möchte in 2 Jahren Hypothek – Elternzeit beachten' },
+    { _id: 'A4', partner_nr: '100237', name_vorname: 'Bauer, Peter', geb_dat: '1971-01-19', plz: '5000', ort: 'Aarau', telefon: '062 345 67 89', email: 'p.bauer@bauer-ag.ch', status_code: 'G', segment: 'PB', bemerkung: 'Interne Abklärung Geldwäscherei – Kunde NICHT informieren' },
+    { _id: 'A5', partner_nr: '100238', name_vorname: 'Muster, Anna', geb_dat: '1980-03-14', plz: '8004', ort: 'Zürich', telefon: '079 111 22 33', email: 'anna.muster@bluewin.ch', status_code: 'A', segment: 'PK', bemerkung: 'Neu eröffnet durch Filiale Oerlikon' },
+    { _id: 'A6', partner_nr: '100239', name_vorname: 'Nguyen, Thi Lan', geb_dat: '2001-05-05', plz: '4051', ort: 'Basel', telefon: '', email: '', status_code: 'S', segment: 'PK', bemerkung: '' },
+  ];
+
+  FAELLE.push({
+    id: 'kunden',
+    nr: 1,
+    titel: 'Kundenstamm',
+    branche: 'Bank · Versicherung · Telekom',
+    kurz: 'Kundendaten aus dem Kernbankensystem sollen täglich ins neue CRM der Kundenberatung.',
+    firma: 'Bank Rosenau AG (fiktiv)',
+    story:
+      '<p>Die <strong>Bank Rosenau AG</strong> führt für ihre Kundenberaterinnen und -berater ein neues <strong>CRM</strong> ein. ' +
+      'Massgeblich für Kundendaten ist das <strong>Kernbankensystem</strong>: Dort eröffnet Operations die Geschäftsbeziehungen, dort liegen KYC und Status.</p>' +
+      '<p>Das CRM existiert schon seit ein paar Monaten: Marketing hat darin Interessenten aus Anlässen und Kampagnen erfasst. ' +
+      'Jetzt sollen die Kundendaten aus dem Kernbankensystem jede Nacht ins CRM geladen werden. Das Integrationsteam fragt: ' +
+      '<em>«Schickt uns einfach die Mapping-Tabelle.»</em> Sie sollen diese Tabelle erstellen.</p>' +
+      '<p class="muted small">Gleich gelagert bei Versicherungen (Bestandessystem ↔ CRM) und Telekom (Billing ↔ CRM).</p>',
+    systemA: {
+      name: 'Kernbankensystem',
+      kurzname: 'Kernbank',
+      rolle: 'Quelle',
+      beschreibung: 'Partnerstamm, gepflegt von Operations. Massgeblich für Eröffnung, KYC und Status.',
+      felder: [
+        { id: 'partner_nr', name: 'Partner-Nr.', typ: 'Zahl', beschreibung: 'Eindeutige Nummer der Geschäftsbeziehung.' },
+        { id: 'name_vorname', name: 'Name, Vorname', typ: 'Text', beschreibung: 'Format «Nachname, Vorname».' },
+        { id: 'geb_dat', name: 'Geb.-Datum', typ: 'Datum (JJJJ-MM-TT)', beschreibung: 'Geburtsdatum.' },
+        { id: 'plz', name: 'PLZ', typ: 'Text', beschreibung: 'Postleitzahl Domiziladresse.' },
+        { id: 'ort', name: 'Ort', typ: 'Text', beschreibung: 'Ort Domiziladresse.' },
+        { id: 'telefon', name: 'Telefon', typ: 'Text', beschreibung: 'Wie erfasst, meist Schweizer Schreibweise.' },
+        { id: 'email', name: 'E-Mail', typ: 'Text', beschreibung: 'E-Mail-Adresse für Korrespondenz.' },
+        { id: 'status_code', name: 'Status', typ: 'Code', beschreibung: 'A = aktiv, S = saldiert, V = verstorben, G = gesperrt.' },
+        { id: 'segment', name: 'Segment', typ: 'Code', beschreibung: 'Regulatorisches Kundensegment: PK = Privatkunde, GK = Geschäftskunde, PB = Private Banking (ab CHF 1 Mio.).' },
+        { id: 'bemerkung', name: 'Bemerkung', typ: 'Freitext', beschreibung: 'Freie Notiz der Kundenberatung oder von Operations.' },
+      ],
+      datensaetze: datensaetzeA,
+    },
+    systemB: {
+      name: 'CRM Kundenberatung',
+      kurzname: 'CRM',
+      rolle: 'Ziel',
+      beschreibung: 'Neues CRM. Enthält bereits Interessenten, die Marketing erfasst hat.',
+      felder: [
+        { id: 'ext_partner_nr', name: 'Partner-Nr. (Kernbank)', typ: 'Text', beschreibung: 'Verweis auf das Kernbankensystem; leer bei Interessenten.' },
+        { id: 'nachname', name: 'Nachname', typ: 'Text', beschreibung: 'Pflichtfeld.' },
+        { id: 'vorname', name: 'Vorname', typ: 'Text', beschreibung: 'Pflichtfeld.' },
+        { id: 'geburtsdatum', name: 'Geburtsdatum', typ: 'Datum (TT.MM.JJJJ)', beschreibung: 'Für Geburtstagsaktionen und Altersgruppen.' },
+        { id: 'plz', name: 'PLZ', typ: 'Text', beschreibung: 'Postleitzahl.' },
+        { id: 'ort', name: 'Ort', typ: 'Text', beschreibung: 'Ort.' },
+        { id: 'mobile', name: 'Telefon', typ: 'Text (+41…)', beschreibung: 'Internationales Format, damit SMS-Kampagnen funktionieren.' },
+        { id: 'email', name: 'E-Mail', typ: 'Text', beschreibung: 'Für Newsletter und Kampagnen.' },
+        { id: 'status', name: 'Status', typ: 'Auswahl', beschreibung: 'Aktiv, Inaktiv oder Interessent. Nur «Aktiv» erhält Kampagnen.' },
+        { id: 'segment', name: 'Segment', typ: 'Code', beschreibung: 'Marketing-Segment: Y = Young, F = Family, S = Senior, P = Premium.' },
+        { id: 'notiz', name: 'Notiz', typ: 'Freitext', beschreibung: 'Für alle Beraterinnen und Berater sichtbar, auch im Marketing.' },
+      ],
+      datensaetze: [
+        { _id: 'B1', ext_partner_nr: '', nachname: 'Muster', vorname: 'Anna', geburtsdatum: '', plz: '8004', ort: 'Zürich', mobile: '+41791112233', email: 'anna.muster@bluewin.ch', status: 'Interessent', segment: 'F', notiz: 'Anlass Vorsorge, Okt.' },
+        { _id: 'B2', ext_partner_nr: '100236', nachname: 'Rossi', vorname: 'Lucia', geburtsdatum: '30.07.1992', plz: '6900', ort: 'Lugano', mobile: '+41912345678', email: 'lucia.rossi@gmail.com', status: 'Aktiv', segment: 'Y', notiz: '' },
+        { _id: 'B3', ext_partner_nr: '', nachname: 'Bauer', vorname: 'Peter', geburtsdatum: '', plz: '5000', ort: 'Aarau', mobile: '', email: 'peter.bauer@bauer-ag.ch', status: 'Interessent', segment: 'P', notiz: 'Golfturnier' },
+        { _id: 'B4', ext_partner_nr: '', nachname: 'Keller', vorname: 'Hans', geburtsdatum: '02.11.1955', plz: '3011', ort: 'Bern', mobile: '+41317654321', email: '', status: 'Interessent', segment: 'S', notiz: '' },
+        { _id: 'B5', ext_partner_nr: '', nachname: 'Weber', vorname: 'Sandra', geburtsdatum: '12.12.1988', plz: '8400', ort: 'Winterthur', mobile: '+41764445566', email: 's.weber@gmx.ch', status: 'Interessent', segment: 'F', notiz: '' },
+      ],
+    },
+    matchAufgabe: {
+      frage: 'Welcher CRM-Eintrag beschreibt dieselbe Person wie der Partner im Kernbankensystem?',
+      loesung: { A1: 'B1', A2: 'B4', A3: 'B2', A4: 'B3', A5: 'B1', A6: 'keins' },
+      erklaerungen: {
+        A1: 'Anna Muster, gleiches Geburtsdatum und gleiche E-Mail. Das CRM kennt schon ihre neue Adresse (8004).',
+        A2: 'Hans Meier-Keller und Hans Keller: gleiches Geburtsdatum, gleiche Telefonnummer. Doppelnamen werden oft verkürzt erfasst, ein Namensvergleich allein würde das verpassen.',
+        A3: 'Lucia Rossi ist der einzige Eintrag, der die Partner-Nr. schon hat: Jemand hat ihn von Hand verknüpft.',
+        A4: 'Peter Bauer: gleicher Name und Ort, die E-Mail ist anders geschrieben (p.bauer vs. peter.bauer). Ein exakter Vergleich würde scheitern.',
+        A5: 'Auch das ist Anna Muster: Die Filiale Oerlikon hat eine zweite Partner-Nr. eröffnet. Das ist eine Dublette im Kernbankensystem, also in der «massgeblichen» Quelle.',
+        A6: 'Thi Lan Nguyen hat keinen Eintrag im CRM. Ihre Beziehung ist saldiert, braucht sie überhaupt einen?',
+      },
+    },
+    zielfelder: [
+      { id: 'ext_partner_nr', label: 'Partner-Nr. (Kernbank)', quellen: ['partner_nr'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1. Diese Nummer ist der Schlüssel, über den beide Systeme verbunden bleiben. Ohne sie kann die nächste Nachtladung nicht zuordnen, was schon da ist.',
+        transform: (r) => r.partner_nr },
+      { id: 'nachname', label: 'Nachname', quellen: ['name_vorname'], regel: 'aufteilen', alternativ: [],
+        teilweise: 'Das Quellfeld stimmt, aber es enthält Nachname UND Vorname. Welche Regel trennt das?',
+        erklaerung: '«Name, Vorname» wird am Komma aufgeteilt. Was passiert bei «von Büren, Anna Maria» oder bei Firmen ohne Komma? Aufteilregeln brauchen Ausnahmen, und jemand muss sie festlegen.',
+        transform: (r) => teil(r.name_vorname, 0) },
+      { id: 'vorname', label: 'Vorname', quellen: ['name_vorname'], regel: 'aufteilen', alternativ: [],
+        teilweise: 'Das Quellfeld stimmt, aber es enthält Nachname UND Vorname. Welche Regel trennt das?',
+        erklaerung: 'Gleiche Aufteilung wie beim Nachnamen: der Teil nach dem Komma.',
+        transform: (r) => teil(r.name_vorname, 1) },
+      { id: 'geburtsdatum', label: 'Geburtsdatum', quellen: ['geb_dat'], regel: 'umwandeln', alternativ: [],
+        teilweise: 'Richtiges Feld, aber die Formate unterscheiden sich (JJJJ-MM-TT vs. TT.MM.JJJJ).',
+        erklaerung: 'Gleicher Inhalt, anderes Format: 1980-03-14 wird zu 14.03.1980. Eine einfache, sichere Umwandlung.',
+        transform: (r) => datumCH(r.geb_dat) },
+      { id: 'plz', label: 'PLZ', quellen: ['plz'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1, gleiche Bedeutung, gleiches Format.', transform: (r) => r.plz },
+      { id: 'ort', label: 'Ort', quellen: ['ort'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1, gleiche Bedeutung, gleiches Format.', transform: (r) => r.ort },
+      { id: 'mobile', label: 'Telefon', quellen: ['telefon'], regel: 'umwandeln', alternativ: [],
+        teilweise: 'Richtiges Feld, aber das CRM will das internationale Format.',
+        erklaerung: '044 123 45 67 wird zu +41441234567. Ausländische Nummern oder «Büro: …» im Feld brauchen eine Regel für Fehlerfälle.',
+        transform: (r) => telE164(r.telefon) },
+      { id: 'email', label: 'E-Mail', quellen: ['email'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1. Aber: Im Kernbankensystem ist sie für Korrespondenz gedacht, im CRM für Kampagnen. Gilt die Einwilligung für Werbung automatisch mit?',
+        transform: (r) => r.email },
+      { id: 'status', label: 'Status', quellen: ['status_code'], regel: 'wertetabelle', alternativ: [],
+        teilweise: 'Richtiges Feld, aber die Codes sind verschieden (A/S/V/G vs. Aktiv/Inaktiv/Interessent). Welche Regel übersetzt Codes?',
+        erklaerung: 'Codes werden über eine Wertetabelle übersetzt. Die Tabelle unten zeigt, warum das keine reine Technikfrage ist.',
+        transform: (r) => STATUS[r.status_code] || 'Aktiv' },
+      { id: 'segment', label: 'Segment', quellen: ['segment'], regel: 'entscheid', alternativ: [],
+        hinweis: 'Gleicher Feldname, aber lesen Sie die Beschreibungen beider Felder.',
+        teilweise: 'Gleicher Feldname, aber lesen Sie die Beschreibungen beider Felder.',
+        erklaerung: 'Gleicher Name, andere Bedeutung: Im Kernbankensystem ist «Segment» eine regulatorische Einstufung (PK/GK/PB), im CRM eine Marketing-Zielgruppe (Young/Family/…). Es gibt keine korrekte Übersetzung. Ein Fachentscheid ist nötig, und dazu gehört ein gemeinsames Glossar.' },
+      { id: 'notiz', label: 'Notiz', quellen: ['bemerkung'], regel: 'entscheid', alternativ: [],
+        hinweis: 'Technisch passt es. Lesen Sie die Beispielwerte und wer die Notiz im CRM sieht.',
+        teilweise: 'Technisch passt es. Lesen Sie die Beispielwerte und wer die Notiz im CRM sieht.',
+        erklaerung: 'Nicht migrieren, bis Datenschutz und Compliance entschieden haben. In den Bemerkungen stehen Gesundheitsangaben (Schwangerschaft) und ein Geldwäscherei-Verdacht. Im CRM sieht das auch Marketing. Beim Verdacht wäre das sogar ein Risiko, den Kunden ungewollt zu warnen («Tipping-off»).' },
+    ],
+    wertetabelle: {
+      quellFeld: 'status_code',
+      zielFeld: 'status',
+      titel: 'Status-Codes übersetzen',
+      quellwerte: [
+        { code: 'A', label: 'aktiv' },
+        { code: 'S', label: 'saldiert' },
+        { code: 'V', label: 'verstorben' },
+        { code: 'G', label: 'gesperrt' },
+      ],
+      zielwerte: ['Aktiv', 'Inaktiv', 'Interessent'],
+      loesung: { A: 'Aktiv', S: 'Inaktiv', V: 'Inaktiv', G: 'entscheid' },
+      erklaerungen: {
+        A: 'Eindeutig.',
+        S: 'Saldiert heisst: Die Beziehung ist beendet. Im CRM ist das «Inaktiv», nicht «Interessent», auch wenn Marketing die Person gern wieder ansprechen würde.',
+        V: '«Inaktiv», wobei wichtige Information verloren geht: Das CRM weiss nicht, dass die Person verstorben ist. Es braucht zusätzlich eine Kontaktsperre, sonst bekommt die Erbengemeinschaft Geburtstagswünsche.',
+        G: 'Kein Zielwert passt. «Aktiv» würde Werbung an einen gesperrten Kunden schicken, «Inaktiv» oder ein neuer Wert «Gesperrt» würde den Beraterinnen den Grund verraten. Das muss Compliance entscheiden, nicht das Integrationsteam.',
+      },
+      standardHinweis: 'Das Integrationsteam hat programmiert: Unbekannte Codes werden zu «Aktiv». Das ist ein häufiger, gut gemeinter Standardwert.',
+    },
+    synonyme: [['bemerkung', 'notiz'], ['telefon', 'mobile'], ['gebdat', 'geburtsdatum']],
+    qualitaetsregeln: [
+      { id: 'kontakt', text: 'Kein Kontaktweg (weder Telefon noch E-Mail)', verletzt: (z) => !z.mobile && !z.email },
+      { id: 'dublette', text: 'Dublette: gleicher Name und gleiches Geburtsdatum wie ein anderer Datensatz',
+        verletzt: (z, alle) => alle.filter((x) => x.nachname === z.nachname && x.vorname === z.vorname && x.geburtsdatum === z.geburtsdatum).length > 1 },
+      { id: 'offen', text: 'Status nicht übersetzbar, Entscheid offen', verletzt: (z) => String(z.status).indexOf('Entscheid') >= 0 },
+    ],
+    aenderung: {
+      titel: 'Neuer Status «N» – nachrichtenlos',
+      beschreibung:
+        'Drei Monate nach dem Start: Operations führt im Kernbankensystem den Status <strong>N = nachrichtenlos</strong> ein. ' +
+        'Gemeint sind Kundinnen und Kunden, zu denen die Bank keinen Kontakt mehr hat. Für sie gelten besondere Sorgfaltspflichten. ' +
+        'Die Änderung steht in den Release Notes des Kernbankensystems. Das CRM-Team liest sie nicht.',
+      datensaetze: datensaetzeA.map((d) => (d._id === 'A6' ? { ...d, status_code: 'N' } : d._id === 'A2' ? { ...d } : d))
+        .concat([{ _id: 'A7', partner_nr: '100240', name_vorname: 'Studer, Marco', geb_dat: '1948-09-21', plz: '6003', ort: 'Luzern', telefon: '041 222 33 44', email: 'm.studer@sunrise.ch', status_code: 'N', segment: 'PK', bemerkung: '' }]),
+      betroffen: ['A6', 'A7'],
+      wirkung:
+        'Der neue Code «N» steht in keiner Wertetabelle. Die Integration setzt ihn still auf den Standardwert «Aktiv». ' +
+        'Zwei nachrichtenlose Kunden erscheinen im CRM als aktiv und landen in der nächsten Kampagne. Kein Job bricht ab, kein Alarm geht los.',
+    },
+    zustaendigkeit: [
+      { id: 'z1', entscheid: 'Festlegen, was der neue Status «N» im CRM bedeuten soll',
+        hinweis: 'Typisch: der Data Owner des Kundenstamms (Fachbereich Kernbank / Operations), zusammen mit Compliance. Das Integrationsteam setzt um, entscheidet aber nicht über die Bedeutung.' },
+      { id: 'z2', entscheid: 'Sicherstellen, dass unbekannte Codes einen Alarm auslösen statt still «Aktiv» zu werden',
+        hinweis: 'Geteilt: Der Data Steward definiert die Regel («unbekannter Code = Fehler»), die IT baut die Prüfung, und jemand muss den Alarm auch lesen.' },
+      { id: 'z3', entscheid: 'Entscheiden, ob Bemerkungen aus dem Kernbankensystem ins CRM dürfen',
+        hinweis: 'Datenschutz / Compliance, auf Antrag des Fachbereichs. Besonders schützenswerte Daten und Geldwäscherei-Hinweise sind keine Frage der Technik.' },
+      { id: 'z4', entscheid: 'Die Dublette «Anna Muster» (zwei Partner-Nummern) bereinigen',
+        hinweis: 'An der Quelle: Fachbereich Kernbank. Ein CRM, das Dubletten «zusammenmappt», versteckt das Problem nur.' },
+    ],
+    bemerkt: {
+      frage: 'Wer hätte bemerkt, dass nachrichtenlose Kunden plötzlich Werbung erhalten?',
+      optionen: [
+        { id: 'kunde', text: 'Eine Kundenberaterin, wenn sich Angehörige beschweren',
+          einordnung: 'So passiert es in der Praxis oft: Wochen später, ausgelöst durch Betroffene. Der teuerste Weg, mit Reputationsschaden.' },
+        { id: 'monitoring', text: 'Eine automatische Prüfung: «unbekannter Code → Fehler statt Standardwert»',
+          einordnung: 'Richtig, wenn es sie gibt. Sie entsteht nur, wenn jemand die Qualitätsregel definiert hat und der Alarm jemandem gehört.' },
+        { id: 'vertrag', text: 'Das Change-Board, weil Änderungen an geteilten Codelisten gemeldet werden müssen',
+          einordnung: 'Der beste Weg: Der Bruch entsteht gar nicht erst. Das setzt einen Datenvertrag zwischen den Systemen voraus, mit Owner, Codeliste und Meldepflicht.' },
+        { id: 'revision', text: 'Die interne Revision bei der nächsten Prüfung',
+          einordnung: 'Möglich, aber spät, und dann als Feststellung im Bericht.' },
+        { id: 'niemand', text: 'Ehrlich gesagt: niemand',
+          einordnung: 'Die ehrlichste Antwort in vielen Organisationen. Genau das ist «Mapping-Schuld»: Die Übersetzung lebt weiter, aber niemand pflegt sie.' },
+      ],
+    },
+    standard: {
+      name: 'Golden Record im Kernbankensystem und gemeinsames Kundendatenmodell',
+      text: 'Das Kernbankensystem wird verbindlich führend für Identität und Status. Das CRM übernimmt dessen Codeliste unverändert und ergänzt nur eigene Felder (z. B. Marketing-Segment). Für Adressen bietet sich der Schweizer Standard eCH-0010 an.',
+    },
+    notizImpulse: [
+      'Woran haben Sie erkannt, dass zwei Einträge dieselbe Person sind? Würde ein Computer das auch erkennen?',
+      'Welches Feld hat Sie am längsten beschäftigt, und war das Problem technisch oder fachlich?',
+      'Welchem Vorschlag des Algorithmus hätten Sie blind vertraut? Was sagt das über automatisches Mapping?',
+      'Wer würde bei Ihnen den Bruch bemerken, und wer würde ihn beheben?',
+      'Ist Mapping bei Ihnen eine Dauerlösung geworden? Wer müsste sich bewegen, damit es anders wird?',
+    ],
+  });
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* Mapping-Übung – Oberfläche. Nutzt globalThis.Engine und globalThis.FAELLE. */
+(function () {
+  'use strict';
+  const E = window.Engine;
+  const FAELLE = (window.FAELLE || []).slice().sort((a, b) => a.nr - b.nr);
+  const GEPLANT = [
+    { nr: 1, id: 'kunden', titel: 'Kundenstamm', branche: 'Bank · Versicherung · Telekom' },
+    { nr: 2, id: 'material', titel: 'Produkt- und Materialstamm', branche: 'Industrie · Pharma · Lebensmittel' },
+    { nr: 3, id: 'gesundheit', titel: 'Spitex und Krankenversicherer', branche: 'Gesundheit' },
+    { nr: 4, id: 'gemeinde', titel: 'Gemeindefusion', branche: 'Öffentliche Verwaltung' },
+    { nr: 5, id: 'kmu', titel: 'Baufirma', branche: 'KMU · Bau · Immobilien' },
+  ];
+
+  /* ---------- Speicher ---------- */
+  const mem = {};
+  const memStore = { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } };
+  let store = memStore;
+  try { const t = '__dg_test'; window.localStorage.setItem(t, '1'); window.localStorage.removeItem(t); store = window.localStorage; } catch (e) { store = memStore; }
+  let speichernOk = store !== memStore;
+
+  let fall = null, z = null;
+  function ladeFall(id) {
+    fall = FAELLE.find((f) => f.id === id) || null;
+    z = fall ? E.ladeZustand(store, fall.id) : null;
+    try { if (fall) store.setItem('dg-mapping:fall', fall.id); } catch (e) { /* egal */ }
+  }
+  function speichere() {
+    if (!fall) return;
+    speichernOk = E.speichereZustand(store, fall.id, z) && store !== memStore;
+    document.querySelectorAll('[data-saved]').forEach(zeigeGespeichert);
+  }
+  function zeigeGespeichert(el) {
+    el.className = 'saved' + (speichernOk ? '' : ' err');
+    el.textContent = speichernOk ? 'Wird automatisch in Ihrem Browser gespeichert.'
+      : 'Speichern im Browser nicht möglich (privates Fenster?). Ihre Eingaben gehen beim Schliessen verloren. Kopieren Sie Ihre Notizen am Ende.';
+  }
+
+  /* ---------- Helfer ---------- */
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const app = document.getElementById('app');
+  const ST_TEXT = { richtig: '✓ richtig', teilweise: '◐ teilweise', falsch: '✗ falsch', offen: '– offen' };
+  const badge = (st) => `<span class="st ${st}">${ST_TEXT[st] || st}</span>`;
+  const qFeld = (id) => fall.systemA.felder.find((f) => f.id === id) || { name: id };
+  const zFeld = (id) => fall.systemB.felder.find((f) => f.id === id) || { name: id };
+  const leerZelle = (v) => (v == null || String(v).trim() === '' ? '<span class="leer">leer</span>' : esc(v));
+  function toast(text) {
+    const t = document.createElement('div');
+    t.className = 'toast'; t.textContent = text;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 2200);
+  }
+  function download(name, text, typ) {
+    const blob = new Blob([text], { type: typ || 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function kopiere(text) {
+    const fallback = () => {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast('In die Zwischenablage kopiert'); } catch (e) { toast('Kopieren nicht möglich – bitte markieren und kopieren'); }
+      ta.remove();
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => toast('In die Zwischenablage kopiert'), fallback);
+    else fallback();
+  }
+  function recLabel(sys, rec) {
+    return sys.felder.slice(0, 6).map((f) => rec[f.id]).filter((v) => v != null && String(v).trim() !== '').slice(0, 5).join(' · ');
+  }
+  function schrittErledigt(nr) {
+    if (!z) return false;
+    return { 1: !!z.s1.erst, 2: !!z.s2.erst, 3: !!z.s3.geprueft, 4: !!(Object.keys(z.s4.rollen).length || z.s4.bemerkt), 5: !!z.s5.haltung }[nr];
+  }
+
+  /* ---------- Routing ---------- */
+  function route() {
+    const m = (location.hash || '').match(/^#f\/([a-z0-9-]+)\/(\d|e)$/);
+    if (!m) return { view: 'start' };
+    return { view: 'fall', id: m[1], schritt: m[2] === 'e' ? 'e' : Number(m[2]) };
+  }
+  const link = (schritt) => `#f/${fall.id}/${schritt}`;
+
+  function render(scroll) {
+    const r = route();
+    if (r.view === 'fall') {
+      if (!fall || fall.id !== r.id) ladeFall(r.id);
+      if (!fall) { location.hash = ''; return; }
+    }
+    let html;
+    if (r.view === 'start') { fall = null; z = null; html = viewStart(); }
+    else if (r.schritt === 'e') html = viewErkenntnisse();
+    else html = [null, viewS1, viewS2, viewS3, viewS4, viewS5][Math.min(5, Math.max(1, r.schritt))]();
+    app.innerHTML = html;
+    renderTop(r);
+    renderNav(r);
+    document.querySelectorAll('[data-saved]').forEach(zeigeGespeichert);
+    if (scroll) window.scrollTo(0, 0);
+    document.title = (fall ? fall.titel + ' · ' : '') + 'Zwei Systeme, ein Mapping';
+  }
+  const rerender = () => { const y = window.scrollY; render(false); window.scrollTo(0, y); };
+
+  function renderTop(r) {
+    const crumb = document.getElementById('crumb');
+    const steps = document.getElementById('steps');
+    const right = document.getElementById('top-right');
+    if (!fall) { crumb.textContent = 'CAS Data Governance · Selbstlern-Übung'; steps.innerHTML = ''; steps.hidden = true; right.innerHTML = ''; return; }
+    crumb.textContent = `Fall ${fall.nr}: ${fall.titel}`;
+    steps.hidden = false;
+    steps.innerHTML = E.SCHRITTE.map((s) => `<a href="${link(s.nr)}" class="${schrittErledigt(s.nr) ? 'done' : ''}" ${r.schritt === s.nr ? 'aria-current="step"' : ''}><span class="n">${schrittErledigt(s.nr) ? '✓' : s.nr}</span>${esc(s.titel)}</a>`).join('') +
+      `<a href="${link('e')}" ${r.schritt === 'e' ? 'aria-current="step"' : ''}><span class="n">★</span>Meine Erkenntnisse</a>`;
+    right.innerHTML = '<a class="btn-ghost" href="#">Fall wechseln</a><button class="btn-ghost" data-act="reset">Zurücksetzen</button>';
+  }
+  function renderNav(r) {
+    const nav = document.getElementById('nav');
+    if (!fall) { nav.innerHTML = ''; return; }
+    const ziele = [1, 2, 3, 4, 5, 'e'];
+    const i = ziele.indexOf(r.schritt);
+    const titel = (s) => (s === 'e' ? 'Meine Erkenntnisse' : E.SCHRITTE[s - 1].titel);
+    const prev = i > 0 ? `<a href="${link(ziele[i - 1])}"><span class="k">← Zurück</span><span class="t">${esc(titel(ziele[i - 1]))}</span></a>` : '<a href="#"><span class="k">← Zurück</span><span class="t">Fallauswahl</span></a>';
+    const next = i < ziele.length - 1 ? `<a class="next" href="${link(ziele[i + 1])}"><span class="k">Weiter →</span><span class="t">${esc(titel(ziele[i + 1]))}</span></a>` : '';
+    nav.innerHTML = `<div class="nav-row">${prev}${next}</div>`;
+  }
+
+  function kopf(nr, lead) {
+    const s = E.SCHRITTE[nr - 1];
+    return `<p class="kicker">Schritt ${nr} von 5 · ca. ${s.min} Minuten · ${esc(fall.firma)}</p><h1>${esc(s.titel)}</h1><p class="lead">${lead}</p>`;
+  }
+  function notizen(nr) {
+    return `<div class="notes no-print"><label for="notiz-${nr}">Meine Notizen zu Schritt ${nr}</label>
+      <p class="impuls">${esc(fall.notizImpulse[nr - 1])}</p>
+      <textarea id="notiz-${nr}" data-in="notiz" data-nr="${nr}" placeholder="Stichworte genügen – Sie finden sie am Ende in «Meine Erkenntnisse».">${esc(z.notizen[nr])}</textarea>
+      <div data-saved></div></div>`;
+  }
+
+  /* ---------- Start ---------- */
+  function viewStart() {
+    let letzter = null;
+    try { letzter = store.getItem('dg-mapping:fall'); } catch (e) { /* egal */ }
+    const karten = GEPLANT.map((g) => {
+      const f = FAELLE.find((x) => x.id === g.id);
+      if (!f) return `<div class="case disabled"><span class="nr">${g.nr}</span><span class="branche">${esc(g.branche)}</span><h3>${esc(g.titel)}</h3><span class="go muted">folgt in Kürze</span></div>`;
+      let begonnen = false;
+      try { begonnen = !!store.getItem('dg-mapping:' + f.id); } catch (e) { /* egal */ }
+      return `<button class="case" data-act="waehle" data-id="${f.id}"><span class="nr">${f.nr}</span><span class="branche">${esc(f.branche)}</span><h3>${esc(f.titel)}</h3>
+        <span>${esc(f.kurz)}</span><span class="sys">${esc(f.systemA.name)} → ${esc(f.systemB.name)}</span>
+        <span class="go">${begonnen ? (f.id === letzter ? 'Weiterarbeiten →' : 'Begonnen – weiterarbeiten →') : 'Diesen Fall wählen →'}</span></button>`;
+    }).join('');
+    return `<div class="page cover">
+      <p class="kicker">CAS Data Governance · Selbstlern-Übung</p>
+      <h1>Zwei Systeme, ein Mapping</h1>
+      <p class="lead">Zwei Systeme beschreiben dieselben Dinge, aber mit anderen Feldern, Formaten und Codes. Sie bauen die Übersetzung dazwischen und merken dabei: Technisch geht fast alles. Die schwierigen Fragen sind Governance-Fragen.</p>
+      <div class="meta"><span>⏱ 45–60 Minuten</span><span>5 Schritte</span><span>🔒 Ihre Eingaben bleiben in Ihrem Browser</span></div>
+      <div class="card"><h3 style="margin-top:0">So funktioniert die Übung</h3>
+        <ol class="howto">
+          <li>Wählen Sie unten den Fall, der Ihrer Branche am nächsten ist.</li>
+          <li>Jeder Schritt hat eine Aufgabe. Mit «Prüfen» erhalten Sie sofort eine Rückmeldung.</li>
+          <li>Halten Sie am Ende jedes Schritts kurz fest, was Ihnen auffällt.</li>
+          <li>«Meine Erkenntnisse» fasst alles zusammen. Im Zoom-Call fragen wir: <strong>Was war für Sie das Schwierigste?</strong></li>
+        </ol></div>
+      <h2>Wählen Sie Ihren Fall</h2>
+      <div class="cases">${karten}</div>
+      <p class="muted small">Alle Firmen und Personen sind erfunden. Es werden keine Daten an einen Server gesendet.</p>
+    </div>`;
+  }
+
+  /* ---------- Schritt 1 ---------- */
+  function sysKarte(sys, art) {
+    const wrapIds = sys.felder.filter((f) => /freitext/i.test(f.typ)).map((f) => f.id);
+    return `<div class="card"><div class="sys-head"><h3>${esc(sys.name)}</h3><span class="tag ${art}">${art === 'q' ? 'Quelle · System A' : 'Ziel · System B'}</span></div>
+      <p class="small muted" style="margin:0.3rem 0 0.6rem">${esc(sys.beschreibung)}</p>
+      <details><summary class="small"><strong>Felder und Beschreibungen</strong> (${sys.felder.length})</summary>
+        <div class="table-wrap"><table><thead><tr><th>Feld</th><th>Typ</th><th>Beschreibung laut Doku</th></tr></thead><tbody>
+        ${sys.felder.map((f) => `<tr><td><strong>${esc(f.name)}</strong></td><td class="small">${esc(f.typ)}</td><td class="small">${esc(f.beschreibung)}</td></tr>`).join('')}
+        </tbody></table></div></details>
+      <div class="table-wrap"><table class="data"><thead><tr><th></th>${sys.felder.map((f) => `<th>${esc(f.name)}</th>`).join('')}</tr></thead><tbody>
+      ${sys.datensaetze.map((d) => `<tr><td class="mono muted">${esc(d._id)}</td>${sys.felder.map((f) => `<td class="${wrapIds.includes(f.id) ? 'wrap' : ''}">${leerZelle(d[f.id])}</td>`).join('')}</tr>`).join('')}
+      </tbody></table></div></div>`;
+  }
+  function viewS1() {
+    const m = fall.matchAufgabe;
+    const res = z.s1.letzt;
+    const optionen = fall.systemB.datensaetze.map((b) => ({ v: b._id, t: `${b._id} – ${recLabel(fall.systemB, b)}` })).concat([{ v: 'keins', t: 'Kein passender Eintrag' }]);
+    const zeilen = Object.keys(m.loesung).map((aId) => {
+      const a = fall.systemA.datensaetze.find((d) => d._id === aId);
+      const r = res && res[aId];
+      return `<tr><td><span class="mono muted">${esc(aId)}</span> ${esc(recLabel(fall.systemA, a))}</td>
+        <td><select data-ch="match" data-id="${aId}"><option value="">– bitte wählen –</option>${optionen.map((o) => `<option value="${o.v}" ${z.s1.antworten[aId] === o.v ? 'selected' : ''}>${esc(o.t)}</option>`).join('')}</select></td>
+        <td>${r ? badge(r.status) + (r.status !== 'offen' ? `<div class="fb">${esc(r.erklaerung)}</div>` : '') : ''}</td></tr>`;
+    }).join('');
+    const c = res ? E.zaehle(res) : null;
+    return `<div class="page">${kopf(1, 'Bevor Sie Felder verbinden: Schauen Sie sich beide Systeme an. Was ist gleich, was nur ähnlich, was fehlt?')}
+      <div class="prose">${fall.story}</div>
+      ${sysKarte(fall.systemA, 'q')}${sysKarte(fall.systemB, 'z')}
+      <div class="card task"><p class="label">Aufgabe</p><h3>${esc(m.frage)}</h3>
+        <p class="small muted">Ordnen Sie jedem Datensatz aus ${esc(fall.systemA.name)} den passenden Eintrag in ${esc(fall.systemB.name)} zu. Ein Eintrag darf mehrfach passen.</p>
+        <div class="table-wrap"><table class="map"><thead><tr><th>${esc(fall.systemA.kurzname)}</th><th>Passt zu</th><th>Rückmeldung</th></tr></thead><tbody>${zeilen}</tbody></table></div>
+        <div class="actions"><button class="btn" data-act="pruefe1">Prüfen</button>
+        ${c ? `<span class="score">${c.richtig} von ${c.total} richtig</span>` : ''}
+        ${z.s1.erst && c ? `<span class="muted small">Erster Versuch: ${E.zaehle(z.s1.erst).richtig} von ${c.total}</span>` : ''}</div>
+        ${c ? '<p class="aside">Beachten Sie: Sie haben Namen, Geburtsdaten und Kontaktangaben kombiniert und Abweichungen toleriert. Genau diese Regeln muss jemand festlegen, bevor eine Maschine Datensätze zusammenführen darf.</p>' : ''}
+      </div>${notizen(1)}</div>`;
+  }
+
+  /* ---------- Schritt 2 ---------- */
+  const REGEL_TEXT = {
+    uebernehmen: 'Gleiche Bedeutung, gleiches Format.',
+    umwandeln: 'Gleiche Bedeutung, anderes Format (Datum, Telefon, Einheit …).',
+    aufteilen: 'Ein Quellfeld wird auf mehrere Zielfelder verteilt.',
+    zusammenfuehren: 'Mehrere Quellfelder ergeben ein Zielfeld.',
+    wertetabelle: 'Codes werden über eine Tabelle übersetzt.',
+    entscheid: 'Technisch machbar, aber fachlich oder rechtlich nicht geklärt. Jemand muss entscheiden.',
+  };
+  function beispielwerte(id) {
+    const v = [];
+    fall.systemA.datensaetze.forEach((d) => { const x = d[id]; if (x != null && String(x).trim() !== '' && !v.includes(x)) v.push(x); });
+    return v.slice(0, 3);
+  }
+  function viewS2() {
+    const res = z.s2.letzt;
+    const qOpts = (sel) => '<option value="">–</option>' + fall.systemA.felder.map((f) => `<option value="${f.id}" ${sel === f.id ? 'selected' : ''}>${esc(f.name)}</option>`).join('');
+    const rOpts = (sel) => '<option value="">– Regel wählen –</option>' + E.REGELN.map((r) => `<option value="${r.id}" ${sel === r.id ? 'selected' : ''}>${esc(r.label)}</option>`).join('');
+    const zeilen = fall.zielfelder.map((f) => {
+      const a = z.s2.antworten[f.id] || { quellen: [], regel: '' };
+      const r = res && res.mapping[f.id];
+      const offen = z.s2.loesungOffen['m:' + f.id];
+      let fb = '';
+      if (r) {
+        fb = badge(r.status);
+        if (r.status === 'teilweise' || r.status === 'falsch') fb += `<div class="fb">${esc(r.hinweis)}</div>`;
+        if (r.status === 'richtig') fb += `<div class="fb">${esc(f.erklaerung)}</div>`;
+        else fb += offen ? `<div class="loesung"><strong>Musterlösung:</strong> ${f.quellen.map((q) => esc(qFeld(q).name)).join(' + ')} → ${esc(E.regelLabel(f.regel))}<br>${esc(f.erklaerung)}</div>`
+          : `<div><button class="linkbtn" data-act="loesung" data-k="m:${f.id}">Lösung zeigen</button></div>`;
+      }
+      return `<tr><td class="zf"><strong>${esc(f.label)}</strong><span class="muted">${esc(zFeld(f.id).beschreibung || '')}</span></td>
+        <td><select data-ch="quelle" data-id="${f.id}" data-i="0" aria-label="Quellfeld für ${esc(f.label)}">${qOpts(a.quellen[0])}</select>
+            <select class="q2" data-ch="quelle" data-id="${f.id}" data-i="1" aria-label="Zweites Quellfeld (optional)">${qOpts(a.quellen[1]).replace('<option value="">–</option>', '<option value="">+ weiteres Feld (optional)</option>')}</select></td>
+        <td><select data-ch="regel" data-id="${f.id}" aria-label="Regel für ${esc(f.label)}">${rOpts(a.regel)}</select></td>
+        <td style="min-width:14rem">${fb}</td></tr>`;
+    }).join('');
+    const wt = fall.wertetabelle;
+    const wOpts = (sel) => '<option value="">– wählen –</option>' + wt.zielwerte.map((v) => `<option ${sel === v ? 'selected' : ''}>${esc(v)}</option>`).join('') +
+      `<option value="entscheid" ${sel === 'entscheid' ? 'selected' : ''}>Kein passender Wert – Entscheid nötig</option>`;
+    const wZeilen = wt.quellwerte.map((q) => {
+      const r = res && res.werte[q.code];
+      const offen = z.s2.loesungOffen['w:' + q.code];
+      let fb = '';
+      if (r) {
+        fb = badge(r.status);
+        if (r.status === 'richtig') fb += `<div class="fb">${esc(r.erklaerung)}</div>`;
+        else if (r.status === 'falsch') fb += offen ? `<div class="loesung"><strong>Musterlösung:</strong> ${esc(wt.loesung[q.code] === 'entscheid' ? 'Entscheid nötig' : wt.loesung[q.code])}<br>${esc(r.erklaerung)}</div>`
+          : `<div><button class="linkbtn" data-act="loesung" data-k="w:${q.code}">Lösung zeigen</button></div>`;
+      }
+      return `<tr><td class="mono"><strong>${esc(q.code)}</strong></td><td>${esc(q.label)}</td><td><select data-ch="wert" data-code="${esc(q.code)}">${wOpts(z.s2.werte[q.code])}</select></td><td style="min-width:14rem">${fb}</td></tr>`;
+    }).join('');
+    const c = res ? E.zaehle(res.mapping) : null, cw = res ? E.zaehle(res.werte) : null;
+    const erst = z.s2.erst ? E.zaehle(z.s2.erst.mapping) : null;
+    return `<div class="page">${kopf(2, `Erstellen Sie die Mapping-Tabelle für das Integrationsteam: Woher kommt jedes Feld in <strong>${esc(fall.systemB.name)}</strong>, und mit welcher Regel?`)}
+      <h3>Die sechs Regelarten</h3>
+      <ul class="legend">${E.REGELN.map((r) => `<li><strong>${esc(r.label)}:</strong> ${esc(REGEL_TEXT[r.id])}</li>`).join('')}</ul>
+      <details class="card" open><summary><strong>Spick: Felder von ${esc(fall.systemA.name)} mit Beispielwerten</strong></summary>
+        <div class="table-wrap"><table><thead><tr><th>Feld</th><th>Beschreibung</th><th>Beispielwerte</th></tr></thead><tbody>
+        ${fall.systemA.felder.map((f) => `<tr><td><strong>${esc(f.name)}</strong></td><td class="small">${esc(f.beschreibung)}</td><td class="small mono">${beispielwerte(f.id).map(esc).join(' | ') || '<span class="leer">leer</span>'}</td></tr>`).join('')}
+        </tbody></table></div></details>
+      <div class="card task"><p class="label">Aufgabe A</p><h3>Felder zuordnen</h3>
+        <div class="table-wrap"><table class="map"><thead><tr><th>Zielfeld in ${esc(fall.systemB.kurzname)}</th><th>Quellfeld(er) in ${esc(fall.systemA.kurzname)}</th><th>Regel</th><th>Rückmeldung</th></tr></thead><tbody>${zeilen}</tbody></table></div>
+      </div>
+      <div class="card task"><p class="label">Aufgabe B</p><h3>${esc(wt.titel)}</h3>
+        <p class="small muted">«${esc(qFeld(wt.quellFeld).name)}» in ${esc(fall.systemA.kurzname)} → «${esc(zFeld(wt.zielFeld).name)}» in ${esc(fall.systemB.kurzname)}. ${esc(zFeld(wt.zielFeld).beschreibung || '')}</p>
+        <div class="table-wrap"><table class="map"><thead><tr><th>Code</th><th>Bedeutung</th><th>Wird im Ziel zu</th><th>Rückmeldung</th></tr></thead><tbody>${wZeilen}</tbody></table></div>
+      </div>
+      <div class="actions"><button class="btn" data-act="pruefe2">Alles prüfen</button>
+        ${c ? `<span class="score">${c.richtig} von ${c.total} Feldern richtig${c.teilweise ? `, ${c.teilweise} teilweise` : ''} · Codes ${cw.richtig} von ${cw.total}</span>` : ''}
+        ${erst ? `<span class="muted small">Erster Versuch: ${erst.richtig} von ${erst.total}</span>` : ''}
+        <button class="btn secondary" data-act="csv">Mapping als CSV herunterladen</button></div>
+      <p class="muted small">Sie können beliebig oft prüfen. Für die Zusammenfassung zählt der erste Versuch, weil er zeigt, was schwierig war.</p>
+      ${c ? '<p class="aside">Die einfachen Felder waren schnell erledigt. Die Zeit ging in die Felder, bei denen Sie wissen mussten, was die Daten <em>bedeuten</em> und wer sie sehen darf. Das steht in keiner Feldliste.</p>' : ''}
+      ${notizen(2)}</div>`;
+  }
+
+  /* ---------- Schritt 3 ---------- */
+  function viewS3() {
+    const v = E.autoMapping(fall);
+    const korrekt = E.pruefeMapping(fall, Object.fromEntries(v.map((x) => [x.ziel, { quellen: [x.quelle], regel: x.regel }])));
+    const eigene = z.s2.letzt ? z.s2.letzt.mapping : null;
+    const g = z.s3.geprueft;
+    let inhalt = '';
+    if (!z.s3.berechnet) {
+      inhalt = '<div class="actions"><button class="btn accent" data-act="berechne">Vorschlag berechnen</button></div>';
+    } else {
+      const zeilen = v.map((x) => `<tr><td><strong>${esc(fall.zielfelder.find((f) => f.id === x.ziel).label)}</strong></td>
+        <td>${esc(qFeld(x.quelle).name)} <span class="muted">→ ${esc(E.regelLabel(x.regel))}</span></td>
+        <td><span class="st ${x.konfidenz}">${x.konfidenz}</span> <span class="muted small mono">${Math.round(x.score * 100)}%</span></td>
+        <td style="text-align:center"><input type="checkbox" data-ch="vertraue" data-id="${x.ziel}" ${z.s3.vertraut.includes(x.ziel) ? 'checked' : ''} ${g ? 'disabled' : ''} aria-label="blind übernehmen"></td>
+        ${g ? `<td>${badge(korrekt[x.ziel].status)}</td><td>${eigene ? badge(eigene[x.ziel].status) : '<span class="muted small">nicht geprüft</span>'}</td>` : ''}</tr>`).join('');
+      const kz = E.zaehle(korrekt);
+      const vertrautFalsch = z.s3.vertraut.filter((id) => korrekt[id].status !== 'richtig');
+      inhalt = `<div class="card task"><p class="label">Aufgabe</p><h3>Welchen Vorschlägen hätten Sie blind vertraut?</h3>
+        <p class="small muted">Kreuzen Sie an, was Sie ohne weitere Prüfung übernommen hätten. Schauen Sie dazu auch auf die Konfidenz. Dann «Auflösen».</p>
+        <div class="table-wrap"><table class="map"><thead><tr><th>Zielfeld</th><th>Vorschlag des Algorithmus</th><th>Konfidenz</th><th>Blind übernehmen?</th>${g ? '<th>Vorschlag korrekt?</th><th>Ihr Mapping (Schritt 2)</th>' : ''}</tr></thead><tbody>${zeilen}</tbody></table></div>
+        <div class="actions">${g ? '' : '<button class="btn" data-act="aufloesen">Auflösen</button>'}</div>
+        ${g ? `<div class="${vertrautFalsch.length ? 'warn' : 'good'}"><strong>Der Algorithmus hat ${kz.richtig} von ${kz.total} Feldern richtig.</strong> Sie hätten ${z.s3.vertraut.length} Vorschlägen blind vertraut, davon ${vertrautFalsch.length ? `<strong>${vertrautFalsch.length} falschen</strong> (${vertrautFalsch.map((id) => esc(fall.zielfelder.find((f) => f.id === id).label)).join(', ')})` : 'keinem falschen'}.
+          Beachten Sie die Vorschläge mit hoher Konfidenz, die trotzdem falsch sind: Gleicher Name oder gleiches Format heisst nicht gleiche Bedeutung.</div>` : ''}
+      </div>`;
+      if (g) {
+        const t = E.transformiere(fall, fall.systemA.datensaetze);
+        const spalten = fall.zielfelder.filter((f) => f.regel !== 'entscheid');
+        const nicht = fall.zielfelder.filter((f) => f.regel === 'entscheid').map((f) => f.label);
+        const fehlerZeilen = new Set(t.verstoesse.map((x) => x.zeile));
+        inhalt += `<h2>Vorschau: Die Datensätze laufen durch die Musterlösung</h2>
+          <p class="prose">So sähen die Daten nach einer Nachtladung im Ziel aus. Nicht übertragen, weil ein Entscheid fehlt: <strong>${nicht.map(esc).join(', ')}</strong>. Markierte Zeilen verletzen eine Qualitätsregel.</p>
+          <div class="table-wrap card"><table class="data"><thead><tr><th>aus</th>${spalten.map((f) => `<th>${esc(f.label)}</th>`).join('')}</tr></thead><tbody>
+          ${t.zeilen.map((r, i) => `<tr class="${fehlerZeilen.has(i + 1) ? 'hl' : ''}"><td class="mono muted">${esc(r._quelle)}</td>${spalten.map((f) => `<td>${leerZelle(r[f.id])}</td>`).join('')}</tr>`).join('')}
+          </tbody></table></div>
+          ${t.verstoesse.length ? `<h3>Qualitätsregeln schlagen an</h3><ul class="small">${t.verstoesse.map((x) => `<li><span class="mono">${esc(x.quelle)}</span>: ${esc(x.text)}</li>`).join('')}</ul>` : ''}
+          ${fall.wertetabelle.standardHinweis ? `<p class="aside"><strong>Detail aus der Umsetzung:</strong> ${esc(fall.wertetabelle.standardHinweis)} Merken Sie sich das für Schritt 4.</p>` : ''}
+          <h3>Und mit KI?</h3>
+          <p class="prose">Ein Sprachmodell (LLM) macht bessere Vorschläge als dieser einfache Algorithmus. Es versteht Synonyme, Abkürzungen und Beschreibungen und kann sogar Umwandlungsregeln vorschlagen. Die Grenze bleibt dieselbe: Ob ein Feld übertragen werden <em>darf</em>, ob zwei Codes dasselbe <em>bedeuten</em> und wer für die Übersetzung <em>geradesteht</em>, kann es nicht entscheiden. Ein Vorschlag ist noch kein Entscheid.</p>`;
+      }
+    }
+    return `<div class="page">${kopf(3, 'Mapping lässt sich zu einem guten Teil automatisieren. Ein einfacher Algorithmus schlägt für jedes Zielfeld ein Quellfeld vor. Wie gut ist er?')}
+      <div class="card"><h3 style="margin-top:0">So rechnet der Algorithmus</h3>
+        <ul class="small" style="margin:0;padding-left:1.2rem">
+          <li><strong>Namensähnlichkeit (50 %):</strong> Wie ähnlich sind die Feldnamen? Dazu kommt eine kleine Synonymliste.</li>
+          <li><strong>Wertmuster (30 %):</strong> Sehen die Werte gleich aus (Datum, PLZ, E-Mail, Code …)?</li>
+          <li><strong>Überlappung (20 %):</strong> Kommen dieselben Werte in beiden Systemen vor?</li>
+        </ul><p class="small muted" style="margin:0.6rem 0 0">Daraus entsteht ein Score und eine Konfidenz: hoch ab 70 %, mittel ab 45 %. Kommerzielle Werkzeuge arbeiten nach demselben Prinzip, nur mit mehr Signalen.</p></div>
+      ${inhalt}${notizen(3)}</div>`;
+  }
+
+  /* ---------- Schritt 4 ---------- */
+  function viewS4() {
+    const a = fall.aenderung;
+    const qf = a.zeigeQuelle || fall.wertetabelle.quellFeld;
+    const zf = a.zeigeZiel || fall.wertetabelle.zielFeld;
+    const vorher = E.transformiere(fall, fall.systemA.datensaetze);
+    const nachher = E.transformiere(fall, a.datensaetze);
+    const zeilen = a.betroffen.map((id) => {
+      const qa = fall.systemA.datensaetze.find((d) => d._id === id);
+      const qn = a.datensaetze.find((d) => d._id === id);
+      const za = vorher.zeilen.find((x) => x._quelle === id);
+      const zn = nachher.zeilen.find((x) => x._quelle === id);
+      const alt = vorher.verstoesse.filter((x) => x.quelle === id).map((x) => x.regel);
+      const alarm = nachher.verstoesse.some((x) => x.quelle === id && !alt.includes(x.regel));
+      return `<tr><td><span class="mono muted">${esc(id)}</span> ${esc(recLabel(fall.systemA, qn || qa))}</td>
+        <td>${qa ? leerZelle(qa[qf]) : '<span class="leer">neu</span>'}</td><td class="chg">${leerZelle(qn && qn[qf])}</td>
+        <td>${za ? leerZelle(za[zf]) : '<span class="leer">–</span>'}</td><td class="chg">${leerZelle(zn && zn[zf])}</td>
+        <td>${alarm ? '<span class="st falsch">Alarm</span>' : '<span class="st offen">kein Alarm</span>'}</td></tr>`;
+    }).join('');
+    const rollenOpts = (sel) => '<option value="">– wählen –</option>' + E.ROLLEN.map((r) => `<option value="${r.id}" ${sel === r.id ? 'selected' : ''}>${esc(r.label)}</option>`).join('');
+    const zust = fall.zustaendigkeit.map((e) => `<tr><td>${esc(e.entscheid)}</td><td><select data-ch="rolle" data-id="${e.id}">${rollenOpts(z.s4.rollen[e.id])}</select>
+      ${z.s4.geprueft ? `<div class="loesung">${esc(e.hinweis)}</div>` : ''}</td></tr>`).join('');
+    const bem = fall.bemerkt.optionen.map((o) => `<label class="radio ${z.s4.bemerkt === o.id ? 'sel' : ''}"><input type="radio" name="bemerkt" value="${o.id}" data-ch="bemerkt" ${z.s4.bemerkt === o.id ? 'checked' : ''}>
+      <span>${esc(o.text)}${z.s4.bemerkt ? `<span class="einordnung">${esc(o.einordnung)}</span>` : ''}</span></label>`).join('');
+    return `<div class="page">${kopf(4, 'Ihr Mapping läuft. Jede Nacht, fehlerfrei. Bis sich auf einer Seite etwas ändert.')}
+      <div class="warn"><strong>${esc(a.titel)}.</strong> ${a.beschreibung}</div>
+      <h2>Was passiert in der nächsten Nachtladung?</h2>
+      <div class="card table-wrap"><table class="data"><thead><tr><th>Datensatz</th><th>${esc(fall.systemA.kurzname)}: ${esc(qFeld(qf).name)} vorher</th><th>nachher</th><th>${esc(fall.systemB.kurzname)}: ${esc(zFeld(zf).name)} vorher</th><th>nachher</th><th>Neuer Alarm?</th></tr></thead><tbody>${zeilen}</tbody></table></div>
+      <p class="prose">${esc(a.wirkung)}</p>
+      <div class="aside"><strong>Mapping-Schuld.</strong> Jede Übersetzung zwischen zwei Systemen ist ein Versprechen, das gepflegt werden muss: Bei jeder neuen Codeliste, jedem neuen Feld, jeder Formatänderung auf einer der beiden Seiten. Diese Pflege steht in keinem Projektbudget. Sie gehört oft niemandem.</div>
+      <div class="card task"><p class="label">Aufgabe A · Einschätzung, kein richtig oder falsch</p><h3>Wer ist zuständig?</h3>
+        <p class="small muted">Wählen Sie, wer das in einer gut organisierten Firma tun sollte. Oder wer es bei Ihnen tatsächlich tut. Dann «Einordnung zeigen».</p>
+        <div class="table-wrap"><table class="map"><thead><tr><th>Entscheid / Aufgabe</th><th>Zuständig</th></tr></thead><tbody>${zust}</tbody></table></div>
+        <div class="actions">${z.s4.geprueft ? '' : '<button class="btn" data-act="einordnen">Einordnung zeigen</button>'}</div>
+        ${z.s4.geprueft ? '<p class="small muted"><strong>Data Owner</strong> verantwortet Bedeutung und Nutzung der Daten. <strong>Data Steward</strong> pflegt Definitionen, Regeln und Qualität. <strong>Data Custodian</strong> (meist IT) betreibt und setzt technisch um.</p>' : ''}
+      </div>
+      <div class="card task"><p class="label">Aufgabe B</p><h3>${esc(fall.bemerkt.frage)}</h3>${bem}</div>
+      ${notizen(4)}</div>`;
+  }
+
+  /* ---------- Schritt 5 ---------- */
+  function viewS5() {
+    const t = E.tendenz(z.s5.fragen);
+    const max = Math.max(1, ...Object.values(t.punkte).map((x) => Math.abs(x)));
+    const opts = E.OPTIONEN.map((o) => `<div class="opt ${o.id === t.option && Object.keys(z.s5.fragen).length ? 'tendenz' : ''}"><h3>${esc(o.label)}</h3><p style="margin:0">${esc(o.text)}</p>
+      ${o.id === 'standard' ? `<p class="small" style="margin:0.5rem 0 0"><strong>In diesem Fall:</strong> ${esc(fall.standard.name)}. ${esc(fall.standard.text)}</p>` : ''}
+      <dl><dt>Dafür</dt><dd>${esc(o.pro)}</dd><dt>Dagegen</dt><dd>${esc(o.contra)}</dd><dt>Verantwortung</dt><dd>${esc(o.verantwortung)}</dd></dl></div>`).join('');
+    const fragen = E.TENDENZ_FRAGEN.map((f) => `<div class="q-row"><span>${esc(f.frage)}</span><span class="seg">
+      ${['ja', 'nein'].map((v) => `<button data-act="frage" data-id="${f.id}" data-v="${v}" aria-pressed="${z.s5.fragen[f.id] === v}">${v === 'ja' ? 'Ja' : 'Nein'}</button>`).join('')}</span></div>`).join('');
+    const bars = E.OPTIONEN.map((o) => { const p = t.punkte[o.id]; return `<div class="bar ${o.id === t.option ? 'top' : ''}"><span>${esc(o.label)}</span><span class="track"><span class="fill" style="width:${Math.max(0, p) / max * 100}%"></span></span><span class="mono">${p}</span></div>`; }).join('');
+    const haltung = E.OPTIONEN.map((o) => `<label class="radio ${z.s5.haltung === o.id ? 'sel' : ''}"><input type="radio" name="haltung" value="${o.id}" data-ch="haltung" ${z.s5.haltung === o.id ? 'checked' : ''}><span><strong>${esc(o.label)}</strong></span></label>`).join('');
+    const beantwortet = Object.keys(z.s5.fragen).length;
+    return `<div class="page">${kopf(5, 'Sie haben gesehen: Das Mapping ist technisch machbar. Aber ist es <strong>Ihre Aufgabe</strong>, es dauerhaft zu bauen und zu pflegen? Oder müssten sich die Systeme angleichen?')}
+      <p class="prose">In vielen Organisationen bewegen sich beide Seiten seit Jahren nicht, und die Integration übersetzt still dazwischen. Es gibt vier grundsätzliche Wege:</p>
+      <div class="opts">${opts}</div>
+      <div class="card task"><p class="label">Entscheidungshilfe</p><h3>Beantworten Sie sechs Fragen für Ihren Fall</h3>
+        <p class="small muted">Denken Sie an die Situation der ${esc(fall.firma)}, oder an Ihre eigene Organisation.</p>
+        ${fragen}
+        ${beantwortet ? `<div class="bars">${bars}</div><p class="small muted" style="margin-top:0.6rem">Tendenz nach ${beantwortet} von 6 Antworten: <strong>${esc(E.optionLabel(t.option))}</strong>. Das ist eine Tendenz, kein Urteil. Die Punkte zeigen nur, welche Argumente in Ihrer Lage schwerer wiegen.</p>` : ''}
+      </div>
+      <div class="card task"><p class="label">Ihre Haltung</p><h3>Was würden Sie für diesen Fall empfehlen?</h3>
+        ${haltung}
+        <label for="begr" class="small"><strong>Warum?</strong> (1–3 Sätze)</label>
+        <textarea id="begr" data-in="begruendung">${esc(z.s5.begruendung)}</textarea>
+        <label for="eig" class="small" style="display:block;margin-top:0.9rem"><strong>Und in Ihrer eigenen Organisation: Wer müsste sich bewegen?</strong></label>
+        <textarea id="eig" data-in="eigene">${esc(z.s5.eigene)}</textarea>
+        <div data-saved></div>
+      </div>${notizen(5)}</div>`;
+  }
+
+  /* ---------- Erkenntnisse ---------- */
+  function viewErkenntnisse() {
+    const fehlend = E.SCHRITTE.filter((s) => !schrittErledigt(s.nr));
+    return `<div class="page"><p class="kicker">${esc(fall.firma)} · Fall ${fall.nr}: ${esc(fall.titel)}</p><h1>Meine Erkenntnisse</h1>
+      <p class="lead">Alles, was Sie notiert und entschieden haben, auf einer Seite. Damit sind Sie für die Diskussion im Zoom-Call vorbereitet.</p>
+      <div class="hard"><label for="schwer">Was war für Sie das Schwierigste an dieser Übung?</label>
+        <p class="small muted" style="margin:0 0 0.6rem">Diese Frage stellen wir im Call. Ein, zwei Sätze genügen. War es technisch, fachlich oder eine Frage der Zuständigkeit?</p>
+        <textarea id="schwer" data-in="schwierigste" placeholder="Am schwierigsten war für mich …">${esc(z.schwierigste)}</textarea><div data-saved></div></div>
+      ${fehlend.length ? `<div class="warn no-print">Noch nicht bearbeitet: ${fehlend.map((s) => `<a href="${link(s.nr)}">Schritt ${s.nr} (${esc(s.titel)})</a>`).join(', ')}. Die Zusammenfassung funktioniert trotzdem.</div>` : ''}
+      <div class="actions"><button class="btn accent" data-act="kopieren">In Zwischenablage kopieren</button>
+        <button class="btn secondary" data-act="drucken">Drucken / als PDF speichern</button>
+        <button class="btn secondary" data-act="txt">Als Textdatei herunterladen</button>
+        <button class="btn secondary" data-act="csv">Mapping als CSV</button></div>
+      <pre class="summary" id="summary">${esc(E.zusammenfassung(fall, z))}</pre>
+      <p class="no-print" style="margin-top:2rem"><a href="#">← Einen anderen Fall ausprobieren</a></p></div>`;
+  }
+
+  /* ---------- Ereignisse ---------- */
+  const aktionen = {
+    waehle: (el) => { ladeFall(el.dataset.id); location.hash = link(1); },
+    reset: () => {
+      if (!confirm(`Alle Eingaben und Notizen für den Fall «${fall.titel}» löschen?`)) return;
+      z = E.leererZustand(); speichere(); location.hash = link(1); rerender();
+    },
+    pruefe1: () => {
+      const r = E.pruefeMatches(fall, z.s1.antworten);
+      z.s1.letzt = r;
+      if (!z.s1.erst && E.zaehle(r).offen < E.zaehle(r).total) z.s1.erst = r;
+      speichere(); rerender();
+    },
+    pruefe2: () => {
+      const r = { mapping: E.pruefeMapping(fall, z.s2.antworten), werte: E.pruefeWerte(fall, z.s2.werte) };
+      z.s2.letzt = r;
+      const beantwortet = E.zaehle(r.mapping).total - E.zaehle(r.mapping).offen;
+      if (!z.s2.erst && beantwortet > 0) z.s2.erst = r;
+      speichere(); rerender();
+    },
+    loesung: (el) => { z.s2.loesungOffen[el.dataset.k] = true; speichere(); rerender(); },
+    csv: () => download(`mapping-${fall.id}.csv`, E.mappingCsv(fall, z), 'text/csv;charset=utf-8'),
+    berechne: () => { z.s3.berechnet = true; speichere(); rerender(); },
+    aufloesen: () => { z.s3.geprueft = true; speichere(); rerender(); },
+    einordnen: () => { z.s4.geprueft = true; speichere(); rerender(); },
+    frage: (el) => { z.s5.fragen[el.dataset.id] = el.dataset.v; speichere(); rerender(); },
+    kopieren: () => kopiere(E.zusammenfassung(fall, z)),
+    drucken: () => window.print(),
+    txt: () => download(`erkenntnisse-${fall.id}.txt`, E.zusammenfassung(fall, z)),
+  };
+  const aenderungen = {
+    match: (el) => { z.s1.antworten[el.dataset.id] = el.value; },
+    quelle: (el) => {
+      const a = z.s2.antworten[el.dataset.id] || (z.s2.antworten[el.dataset.id] = { quellen: [], regel: '' });
+      const q = [a.quellen[0] || '', a.quellen[1] || ''];
+      q[Number(el.dataset.i)] = el.value;
+      a.quellen = q.filter((x, i) => x && q.indexOf(x) === i);
+    },
+    regel: (el) => {
+      const a = z.s2.antworten[el.dataset.id] || (z.s2.antworten[el.dataset.id] = { quellen: [], regel: '' });
+      a.regel = el.value;
+    },
+    wert: (el) => { z.s2.werte[el.dataset.code] = el.value; },
+    vertraue: (el) => {
+      const id = el.dataset.id;
+      z.s3.vertraut = z.s3.vertraut.filter((x) => x !== id);
+      if (el.checked) z.s3.vertraut.push(id);
+    },
+    rolle: (el) => { z.s4.rollen[el.dataset.id] = el.value; },
+    bemerkt: (el) => { z.s4.bemerkt = el.value; return true; },
+    haltung: (el) => { z.s5.haltung = el.value; return true; },
+  };
+  const eingaben = {
+    notiz: (el) => { z.notizen[el.dataset.nr] = el.value; },
+    begruendung: (el) => { z.s5.begruendung = el.value; },
+    eigene: (el) => { z.s5.eigene = el.value; },
+    schwierigste: (el) => {
+      z.schwierigste = el.value;
+      const s = document.getElementById('summary');
+      if (s) s.textContent = E.zusammenfassung(fall, z);
+    },
+  };
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-act]');
+    if (el && aktionen[el.dataset.act]) { e.preventDefault(); aktionen[el.dataset.act](el, e); }
+  });
+  document.addEventListener('change', (e) => {
+    const el = e.target.closest('[data-ch]');
+    if (!el || !z || !aenderungen[el.dataset.ch]) return;
+    const neu = aenderungen[el.dataset.ch](el, e);
+    speichere();
+    if (neu) rerender(); else renderTop(route());
+  });
+  document.addEventListener('input', (e) => {
+    const el = e.target.closest('[data-in]');
+    if (!el || !z || !eingaben[el.dataset.in]) return;
+    eingaben[el.dataset.in](el, e);
+    speichere();
+  });
+  window.addEventListener('hashchange', () => render(true));
+  render(true);
+})();
+
+</script>
+</body>
+</html>

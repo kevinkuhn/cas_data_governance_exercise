@@ -65,6 +65,8 @@ FAELLE.forEach((fall) => {
     const einfach = fall.zielfelder.filter((z) => z.regel === 'uebernehmen');
     const einfachRichtig = einfach.filter((z) => r[z.id].status === 'richtig').length;
     assert.ok(einfachRichtig / einfach.length >= 0.5, `nur ${einfachRichtig}/${einfach.length} einfache richtig`);
+    const gesamt = Object.values(r).filter((x) => x.status === 'richtig').length;
+    assert.ok(gesamt / fall.zielfelder.length >= 0.55, `Auto-Mapping nur ${gesamt}/${fall.zielfelder.length} richtig – Botschaft «grösstenteils automatisierbar» trägt nicht`);
     const heikel = fall.zielfelder.filter((z) => ['aufteilen', 'zusammenfuehren', 'entscheid'].includes(z.regel));
     assert.ok(heikel.every((z) => r[z.id].status !== 'richtig'), 'Auto-Mapping sollte heikle Felder verfehlen');
     const sicherFalsch = v.filter((x) => x.konfidenz !== 'tief' && r[x.ziel].status !== 'richtig');

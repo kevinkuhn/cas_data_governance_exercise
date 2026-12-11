@@ -124,6 +124,14 @@
     return i / (A.size + B.size - i);
   }
 
+  function form(werte) {
+    const z = {};
+    werte.forEach((v) => { const f = String(v).trim().replace(/\d/g, '9').replace(/[A-Za-zÀ-ÿ]/g, 'a'); z[f] = (z[f] || 0) + 1; });
+    let best = '', n = 0;
+    Object.keys(z).forEach((k) => { if (z[k] > n) { best = k; n = z[k]; } });
+    return best;
+  }
+
   function autoMapping(fall) {
     const quellen = fall.systemA.felder;
     return fall.zielfelder.map((z) => {
@@ -141,8 +149,12 @@
         if (!best || score > best.score) best = { quelle: q.id, score, name, must, ueber, qMuster };
       });
       let regel = 'umwandeln';
-      if (best.name >= 0.8 && best.must === 1) regel = 'uebernehmen';
-      else if (best.qMuster === 'code' && best.ueber < 0.2) regel = 'wertetabelle';
+      if (best.must === 1) {
+        // gleiches Muster: bei formatierten Werten zusätzlich die «Form» vergleichen (2024-01-31 vs. 31.01.2024)
+        const formatiert = ['datum', 'telefon', 'zahl', 'plz', 'iban'].includes(best.qMuster);
+        const gleich = !formatiert || form(werteVon(fall.systemA.datensaetze, best.quelle)) === form(zWerte);
+        regel = gleich ? 'uebernehmen' : 'umwandeln';
+      } else if (best.qMuster === 'code' && best.ueber < 0.2) regel = 'wertetabelle';
       const konfidenz = best.score >= 0.7 ? 'hoch' : best.score >= 0.45 ? 'mittel' : 'tief';
       return { ziel: z.id, quelle: best.quelle, score: Math.round(best.score * 100) / 100, konfidenz, regel,
         details: { name: best.name, muster: best.must, ueberlappung: best.ueber } };
@@ -264,7 +276,7 @@
     const L = [];
     const offen = 'noch nicht bearbeitet';
     L.push('MEINE ERKENNTNISSE – Mapping-Übung, CAS Data Governance');
-    L.push('Fall: ' + fall.titel);
+    L.push('Fall ' + fall.nr + ': ' + fall.titel + (fall.firma ? ' – ' + fall.firma : ''));
     L.push('');
     L.push('Was war für mich das Schwierigste?');
     L.push((z.schwierigste || '').trim() || '(noch offen)');
@@ -282,6 +294,8 @@
       const w = zaehle(z.s2.erst.werte);
       L.push(`- Schritt 2, Mapping von Hand: ${c.richtig} von ${c.total} Feldern beim ersten Prüfen richtig, ${c.teilweise} teilweise. Wertetabelle: ${w.richtig} von ${w.total} richtig.`);
       if (schwer.length) L.push('  Schwierig waren: ' + schwer.join(', ') + '.');
+      const codes = Object.keys(z.s2.erst.werte).filter((k) => z.s2.erst.werte[k].status !== 'richtig');
+      if (codes.length) L.push('  Nicht richtig übersetzte Codes: ' + codes.join(', ') + '.');
     } else L.push('- Schritt 2, Mapping von Hand: ' + offen + '.');
     // Schritt 3
     if (z.s3.geprueft) {
