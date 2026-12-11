@@ -11,7 +11,7 @@ Live-Site (GitHub Pages): https://kevinkuhn.github.io/cas_data_governance_exerci
   Spitex und Krankenversicherer, Gemeindefusion, Baufirma (KMU).
 - Fünf Schritte: Ausgangslage → von Hand mappen → automatisch mappen → der Preis des Mappings → mappen oder standardisieren?
 - «Meine Erkenntnisse» fasst Ergebnisse und Notizen zusammen (kopieren, drucken, herunterladen) – mit der Frage für den
-  Call: «Was war für Sie das Schwierigste?»
+  Call: «Was hat Sie am meisten überrascht?»
 - Eingaben bleiben im Browser (`localStorage`). Kein Server, keine Datensammlung. Alle Firmen und Personen sind fiktiv.
 
 Gleiche Gestaltung wie das Schwesterprojekt [Forecasting verstehen](https://kevinkuhn.github.io/forecasting_demo/).

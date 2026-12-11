@@ -278,7 +278,7 @@
     L.push('MEINE ERKENNTNISSE – Mapping-Übung, CAS Data Governance');
     L.push('Fall ' + fall.nr + ': ' + fall.titel + (fall.firma ? ' – ' + fall.firma : ''));
     L.push('');
-    L.push('Was war für mich das Schwierigste?');
+    L.push('Was hat mich am meisten überrascht?');
     L.push((z.schwierigste || '').trim() || '(noch offen)');
     L.push('');
     L.push('ERGEBNISSE');

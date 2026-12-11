@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0] - 2026-12-11
+### Changed
+- Schlussfrage lautet neu «Was hat Sie am meisten überrascht?»
+- Hinweis in Schritt 1 verdeutlicht, dass ein Zieleintrag mehrfach passen kann (Dubletten)
+### Added
+- Ausschluss von Suchmaschinen (`noindex`-Meta-Tag und `robots.txt`)
+
 ## [0.1.0] - 2026-12-11
 ### Added
 - Selbstlern-Übung «Zwei Systeme, ein Mapping» mit fünf Schritten und Erkenntnisse-Seite

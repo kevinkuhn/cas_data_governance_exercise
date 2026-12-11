@@ -101,7 +101,7 @@ test('tendenz summiert Punkte', () => {
 test('zusammenfassung mit leerem Zustand', () => {
   const s = E.zusammenfassung({ ...fall, titel: 'T' }, E.leererZustand());
   assert.match(s, /noch nicht bearbeitet/);
-  assert.match(s, /Schwierigste/);
+  assert.match(s, /am meisten überrascht/);
 });
 
 test('mappingCsv enthält Kopf und Musterlösung', () => {

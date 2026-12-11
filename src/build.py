@@ -31,6 +31,7 @@ def main():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%232743d6%22/%3E%3Cpath d=%22M8 10h6M8 16h6M8 22h6M18 10h6M18 16h6M18 22h6M14 10l4 6M14 16l4 -6%22 stroke=%22white%22 stroke-width=%222%22/%3E%3C/svg%3E">
 <title>Zwei Systeme, ein Mapping · CAS Data Governance</title>
 <meta name="description" content="Selbstlern-Übung: zwei Systeme mappen – und die Governance-Frage dahinter.">

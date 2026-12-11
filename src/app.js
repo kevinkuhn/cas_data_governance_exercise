@@ -157,7 +157,7 @@
           <li>Wählen Sie unten den Fall, der Ihrer Branche am nächsten ist.</li>
           <li>Jeder Schritt hat eine Aufgabe. Mit «Prüfen» erhalten Sie sofort eine Rückmeldung.</li>
           <li>Halten Sie am Ende jedes Schritts kurz fest, was Ihnen auffällt.</li>
-          <li>«Meine Erkenntnisse» fasst alles zusammen. Im Zoom-Call fragen wir: <strong>Was war für Sie das Schwierigste?</strong></li>
+          <li>«Meine Erkenntnisse» fasst alles zusammen. Im Zoom-Call fragen wir: <strong>Was hat Sie am meisten überrascht?</strong></li>
         </ol></div>
       <h2>Wählen Sie Ihren Fall</h2>
       <div class="cases">${karten}</div>
@@ -194,7 +194,7 @@
       <div class="prose">${fall.story}</div>
       ${sysKarte(fall.systemA, 'q')}${sysKarte(fall.systemB, 'z')}
       <div class="card task"><p class="label">Aufgabe</p><h3>${esc(m.frage)}</h3>
-        <p class="small muted">Ordnen Sie jedem Datensatz aus ${esc(fall.systemA.name)} den passenden Eintrag in ${esc(fall.systemB.name)} zu. Ein Eintrag darf mehrfach passen.</p>
+        <p class="small muted">Ordnen Sie jedem Datensatz aus ${esc(fall.systemA.name)} den passenden Eintrag in ${esc(fall.systemB.name)} zu. <strong>Ein Eintrag darf mehrfach passen</strong>, zum Beispiel wenn dieselbe Person in der Quelle doppelt vorkommt.</p>
         <div class="table-wrap"><table class="map"><thead><tr><th>${esc(fall.systemA.kurzname)}</th><th>Passt zu</th><th>Rückmeldung</th></tr></thead><tbody>${zeilen}</tbody></table></div>
         <div class="actions"><button class="btn" data-act="pruefe1">Prüfen</button>
         ${c ? `<span class="score">${c.richtig} von ${c.total} richtig</span>` : ''}
@@ -404,9 +404,9 @@
     const fehlend = E.SCHRITTE.filter((s) => !schrittErledigt(s.nr));
     return `<div class="page"><p class="kicker">${esc(fall.firma)} · Fall ${fall.nr}: ${esc(fall.titel)}</p><h1>Meine Erkenntnisse</h1>
       <p class="lead">Alles, was Sie notiert und entschieden haben, auf einer Seite. Damit sind Sie für die Diskussion im Zoom-Call vorbereitet.</p>
-      <div class="hard"><label for="schwer">Was war für Sie das Schwierigste an dieser Übung?</label>
-        <p class="small muted" style="margin:0 0 0.6rem">Diese Frage stellen wir im Call. Ein, zwei Sätze genügen. War es technisch, fachlich oder eine Frage der Zuständigkeit?</p>
-        <textarea id="schwer" data-in="schwierigste" placeholder="Am schwierigsten war für mich …">${esc(z.schwierigste)}</textarea><div data-saved></div></div>
+      <div class="hard"><label for="schwer">Was hat Sie an dieser Übung am meisten überrascht?</label>
+        <p class="small muted" style="margin:0 0 0.6rem">Diese Frage stellen wir im Call. Ein, zwei Sätze genügen. War es etwas Technisches, Fachliches oder eine Frage der Zuständigkeit?</p>
+        <textarea id="schwer" data-in="schwierigste" placeholder="Am meisten überrascht hat mich …">${esc(z.schwierigste)}</textarea><div data-saved></div></div>
       ${fehlend.length ? `<div class="warn no-print">Noch nicht bearbeitet: ${fehlend.map((s) => `<a href="${link(s.nr)}">Schritt ${s.nr} (${esc(s.titel)})</a>`).join(', ')}. Die Zusammenfassung funktioniert trotzdem.</div>` : ''}
       <div class="actions"><button class="btn accent" data-act="kopieren">In Zwischenablage kopieren</button>
         <button class="btn secondary" data-act="drucken">Drucken / als PDF speichern</button>
