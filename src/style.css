@@ -184,6 +184,8 @@ select:focus, textarea:focus, input:focus { outline: 2px solid var(--accent-soft
 
 @media (max-width: 640px) {
   .crumb { display: none; }
+  .top { position: static; }
+  .home { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .bar { grid-template-columns: 8rem 1fr 2rem; }
   .grid2 { grid-template-columns: 1fr; }
 }

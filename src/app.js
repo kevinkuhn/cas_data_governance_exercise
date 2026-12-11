@@ -343,7 +343,7 @@
       const zn = nachher.zeilen.find((x) => x._quelle === id);
       const alt = vorher.verstoesse.filter((x) => x.quelle === id).map((x) => x.regel);
       const alarm = nachher.verstoesse.some((x) => x.quelle === id && !alt.includes(x.regel));
-      return `<tr><td><span class="mono muted">${esc(id)}</span> ${esc(recLabel(fall.systemA, qn || qa))}</td>
+      return `<tr><td class="wrap"><span class="mono muted">${esc(id)}</span> ${esc(recLabel(fall.systemA, qn || qa))}</td>
         <td>${qa ? leerZelle(qa[qf]) : '<span class="leer">neu</span>'}</td><td class="chg">${leerZelle(qn && qn[qf])}</td>
         <td>${za ? leerZelle(za[zf]) : '<span class="leer">–</span>'}</td><td class="chg">${leerZelle(zn && zn[zf])}</td>
         <td>${alarm ? '<span class="st falsch">Alarm</span>' : '<span class="st offen">kein Alarm</span>'}</td></tr>`;

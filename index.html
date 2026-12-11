@@ -196,6 +196,8 @@ select:focus, textarea:focus, input:focus { outline: 2px solid var(--accent-soft
 
 @media (max-width: 640px) {
   .crumb { display: none; }
+  .top { position: static; }
+  .home { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .bar { grid-template-columns: 8rem 1fr 2rem; }
   .grid2 { grid-template-columns: 1fr; }
 }
@@ -792,6 +794,906 @@ select:focus, textarea:focus, input:focus { outline: 2px solid var(--accent-soft
 
 </script>
 <script>
+/* Fall 2 – Produkt- und Materialstamm: ERP Werk Moosbach → Konzern-ERP (fiktive Talgrund Gruppe AG) */
+(function (root) {
+  const FAELLE = (root.FAELLE = root.FAELLE || []);
+
+  const MATART = { R: 'Rohstoff', V: 'Verpackung', F: 'Fertigerzeugnis', K: '⚠ Entscheid offen' };
+  const EINHEIT = { kg: 'KG', Stk: 'ST' };
+  const GEBINDE = /^(.*?)\s+(\d+(?:[.,]\d+)?\s?(?:kg|g|Stk|l|ml))$/;
+  const name = (s) => { const m = String(s || '').trim().match(GEBINDE); return m ? m[1] : String(s || '').trim(); };
+  const gebinde = (s) => { const m = String(s || '').trim().match(GEBINDE); return m ? m[2] : ''; };
+  const gInKg = (g) => (String(g || '').trim() === '' ? '' : (Number(g) / 1000).toFixed(3));
+  const monateInTage = (m) => (String(m || '').trim() === '' ? '' : String(Math.round((Number(m) * 365) / 12)));
+
+  const datensaetzeA = [
+    { _id: 'A1', mat_nr: '40012', bezeichnung: 'Ascorbinsäure Pulver 25 kg', ean: '', me: 'kg', mat_art: 'R', gewicht_g: '1000', haltbarkeit_mt: '36', lagerung: '15–25 °C', status: 'freigegeben', qs_bemerkung: '' },
+    { _id: 'A2', mat_nr: '40019', bezeichnung: 'Probiotika-Kultur Pulver 5 kg', ean: '', me: 'kg', mat_art: 'R', gewicht_g: '1000', haltbarkeit_mt: '18', lagerung: '2–8 °C', status: 'in Prüfung', qs_bemerkung: 'Neuer Lieferant, Qualifizierung läuft, Audit im Mai geplant' },
+    { _id: 'A3', mat_nr: '52007', bezeichnung: 'Faltschachtel Magnesium Brause 20 Stk', ean: '', me: 'Stk', mat_art: 'V', gewicht_g: '18', haltbarkeit_mt: '', lagerung: '15–25 °C', status: 'freigegeben', qs_bemerkung: '' },
+    { _id: 'A4', mat_nr: '52011', bezeichnung: 'Alu-Röhrchen für 20 Brausetabletten', ean: '', me: 'Stk', mat_art: 'V', gewicht_g: '9', haltbarkeit_mt: '', lagerung: '15–25 °C', status: 'freigegeben', qs_bemerkung: 'Reklamation an Lieferant: Fremdpartikel in Lieferung 2411, Lieferant bestreitet. Rechtsdienst informiert.' },
+    { _id: 'A5', mat_nr: '70003', bezeichnung: 'Magnesium Brausetabletten 20 Stk', ean: '7612345000039', me: 'Stk', mat_art: 'F', gewicht_g: '95', haltbarkeit_mt: '24', lagerung: '15–25 °C', status: 'freigegeben', qs_bemerkung: '' },
+    { _id: 'A6', mat_nr: '70004', bezeichnung: 'Vitamin C Brausetabletten 20 Stk', ean: '7612345000046', me: 'Stk', mat_art: 'F', gewicht_g: '90', haltbarkeit_mt: '24', lagerung: '15–25 °C', status: 'gesperrt', qs_bemerkung: 'Abweichung DEV-25-031: Gehalt Vitamin C unter Spezifikation, CAPA offen. Nicht extern kommunizieren, bis die Untersuchung abgeschlossen ist.' },
+    { _id: 'A7', mat_nr: '80002', bezeichnung: 'Kollagenpeptid Pulver 10 kg', ean: '', me: 'kg', mat_art: 'K', gewicht_g: '1000', haltbarkeit_mt: '24', lagerung: '15–25 °C', status: 'freigegeben', qs_bemerkung: 'Eigentum Auftraggeber, nur für dessen Aufträge verwenden' },
+    { _id: 'A8', mat_nr: '70009', bezeichnung: 'Magnesium-Brausetabl. 20 Stk', ean: '7612345000039', me: 'Stk', mat_art: 'F', gewicht_g: '95', haltbarkeit_mt: '24', lagerung: '15–25 °C', status: 'freigegeben', qs_bemerkung: '' },
+  ];
+
+  FAELLE.push({
+    id: 'material',
+    nr: 2,
+    titel: 'Produkt- und Materialstamm',
+    branche: 'Industrie · Pharma · Lebensmittel',
+    kurz: 'Nach einer Übernahme soll der Materialstamm des neuen Werks ins Konzern-ERP migriert werden.',
+    firma: 'Talgrund Gruppe AG (fiktiv)',
+    story:
+      '<p>Die <strong>Talgrund Gruppe AG</strong> stellt Nahrungsergänzungsmittel her und produziert im Lohnauftrag für Pharmakunden. ' +
+      'Vor einem halben Jahr hat sie das kleinere <strong>Werk Moosbach</strong> übernommen. Moosbach arbeitet noch mit seinem <strong>alten ERP</strong>; ' +
+      'dort pflegen Einkauf und Qualitätssicherung seit Jahren den Materialstamm: Rohstoffe, Verpackungen, Fertigprodukte.</p>' +
+      '<p>Bis Ende Jahr soll Moosbach auf das <strong>Konzern-ERP</strong> umgestellt werden. Dort gibt es schon einen Materialstamm, ' +
+      'und einige Materialien kennt der Konzern bereits, weil er sie selbst einkauft oder die Produkte von Moosbach schon vertreibt. ' +
+      'Das Migrationsteam sagt: <em>«Wir brauchen nur noch die Mapping-Tabelle, dann laden wir.»</em> Sie sollen diese Tabelle erstellen.</p>' +
+      '<p class="muted small">Gleich gelagert in der Molkerei (Rohmilch, Becher, Joghurt), bei Sanitärarmaturen (Messing, Dichtungen, Ersatzteile) ' +
+      'oder im Flugzeugbau (Halbzeuge, Normteile, Baugruppen mit Zertifikatspflicht).</p>',
+    systemA: {
+      name: 'ERP Werk Moosbach',
+      kurzname: 'ERP Moosbach',
+      rolle: 'Quelle',
+      beschreibung: 'Altes ERP des übernommenen Werks. Materialstamm gepflegt von Einkauf und Qualitätssicherung (QS) Moosbach.',
+      felder: [
+        { id: 'mat_nr', name: 'Material-Nr.', typ: 'Zahl', beschreibung: 'Materialnummer im Werk Moosbach.' },
+        { id: 'bezeichnung', name: 'Bezeichnung', typ: 'Text', beschreibung: 'Materialname, meist mit Gebinde- oder Packungsgrösse am Schluss.' },
+        { id: 'ean', name: 'EAN-Code', typ: 'Zahl (13 Stellen)', beschreibung: 'Strichcode-Nummer der Verkaufseinheit; nur bei Fertigprodukten.' },
+        { id: 'me', name: 'Basismengeneinheit', typ: 'Text', beschreibung: 'Einheit, in der Bestand geführt wird: kg oder Stk.' },
+        { id: 'mat_art', name: 'Materialart', typ: 'Code', beschreibung: 'R = Rohstoff, V = Verpackung, F = Fertigprodukt, K = Kundenbeistellung (vom Auftraggeber geliefert, bleibt sein Eigentum).' },
+        { id: 'gewicht_g', name: 'Nettogewicht (g)', typ: 'Zahl', beschreibung: 'Nettogewicht pro Basismengeneinheit in Gramm.' },
+        { id: 'haltbarkeit_mt', name: 'Haltbarkeit (Monate)', typ: 'Zahl', beschreibung: 'Haltbarkeit ab Herstellung in Monaten. Leer bei Verpackungen.' },
+        { id: 'lagerung', name: 'Lagerbedingung', typ: 'Text', beschreibung: 'Temperaturbereich für die Lagerung.' },
+        { id: 'status', name: 'Status', typ: 'Auswahl', beschreibung: 'Qualitätsstatus: «freigegeben» = von der QS für die Produktion zugelassen (Spezifikation genehmigt, Lieferant qualifiziert); «in Prüfung»; «gesperrt».' },
+        { id: 'qs_bemerkung', name: 'QS-Bemerkung', typ: 'Freitext', beschreibung: 'Freie Notiz der Qualitätssicherung. Nur für QS und Einkauf Moosbach sichtbar.' },
+      ],
+      datensaetze: datensaetzeA,
+    },
+    systemB: {
+      name: 'Konzern-ERP',
+      kurzname: 'Konzern-ERP',
+      rolle: 'Ziel',
+      beschreibung: 'ERP der Talgrund Gruppe, in allen Werken, im Einkauf und im Vertrieb im Einsatz.',
+      felder: [
+        { id: 'material_nr', name: 'Materialnummer', typ: 'Text', beschreibung: 'Wird vom Konzern-ERP beim Anlegen neu vergeben.' },
+        { id: 'alt_mat_nr', name: 'Alte Materialnummer', typ: 'Text', beschreibung: 'Verweis auf die Nummer im Herkunftssystem, für Rückverfolgung und Migration.' },
+        { id: 'kurztext', name: 'Materialkurztext', typ: 'Text', beschreibung: 'Name des Materials ohne Mengenangabe.' },
+        { id: 'gebinde', name: 'Gebindegrösse', typ: 'Text', beschreibung: 'Inhalt der Liefer- oder Verkaufseinheit, z. B. «25 kg» oder «20 Stk».' },
+        { id: 'gtin', name: 'GTIN', typ: 'Zahl (13 Stellen)', beschreibung: 'Global Trade Item Number der Verkaufseinheit (GS1).' },
+        { id: 'basis_me', name: 'Basismengeneinheit', typ: 'Code', beschreibung: 'Konzern-Codeliste: KG = Kilogramm, ST = Stück.' },
+        { id: 'materialart', name: 'Materialart', typ: 'Auswahl', beschreibung: 'Rohstoff, Verpackung, Halbfabrikat oder Fertigerzeugnis. Steuert Bewertung und Buchhaltung.' },
+        { id: 'nettogewicht', name: 'Nettogewicht (kg)', typ: 'Zahl', beschreibung: 'Nettogewicht pro Basismengeneinheit in Kilogramm. Wird für Lieferscheine und Frachtplanung verwendet.' },
+        { id: 'haltbarkeit', name: 'Gesamthaltbarkeit (Tage)', typ: 'Zahl', beschreibung: 'Haltbarkeit in Tagen. Daraus rechnet das ERP das Verfalldatum jeder Charge.' },
+        { id: 'lagerbedingung', name: 'Lagerbedingung', typ: 'Text', beschreibung: 'Temperaturbereich für die Lagerung.' },
+        { id: 'status', name: 'Status', typ: 'Auswahl', beschreibung: 'Einkaufsstatus: «freigegeben» = darf bestellt werden; «gesperrt» = keine neuen Bestellungen.' },
+        { id: 'bemerkung', name: 'Bemerkung', typ: 'Freitext', beschreibung: 'Für alle Nutzerinnen und Nutzer des Konzern-ERP sichtbar, auch im Vertrieb und in den anderen Werken.' },
+      ],
+      datensaetze: [
+        { _id: 'B1', material_nr: 'M-100231', alt_mat_nr: '', kurztext: 'L-Ascorbinsäure Pulver', gebinde: '25 kg', gtin: '', basis_me: 'KG', materialart: 'Rohstoff', nettogewicht: '1.000', haltbarkeit: '1095', lagerbedingung: '15–25 °C', status: 'freigegeben', bemerkung: 'Rahmenvertrag 2026' },
+        { _id: 'B2', material_nr: 'M-300118', alt_mat_nr: '70003', kurztext: 'Magnesium Brausetabletten', gebinde: '20 Stk', gtin: '7612345000039', basis_me: 'ST', materialart: 'Fertigerzeugnis', nettogewicht: '0.095', haltbarkeit: '730', lagerbedingung: '15–25 °C', status: 'freigegeben', bemerkung: '' },
+        { _id: 'B3', material_nr: 'M-200540', alt_mat_nr: '', kurztext: 'FS Magnesium-Brause', gebinde: '20er', gtin: '', basis_me: 'ST', materialart: 'Verpackung', nettogewicht: '0.018', haltbarkeit: '', lagerbedingung: '15–25 °C', status: 'freigegeben', bemerkung: 'Druckvorlage V3' },
+        { _id: 'B4', material_nr: 'M-300121', alt_mat_nr: '', kurztext: 'Vitamin C Brausetabletten', gebinde: '20 Stk', gtin: '7612345000046', basis_me: 'ST', materialart: 'Fertigerzeugnis', nettogewicht: '0.090', haltbarkeit: '730', lagerbedingung: '15–25 °C', status: 'freigegeben', bemerkung: '' },
+        { _id: 'B5', material_nr: 'M-100377', alt_mat_nr: '', kurztext: 'Mikrokristalline Cellulose', gebinde: '25 kg', gtin: '', basis_me: 'KG', materialart: 'Rohstoff', nettogewicht: '1.000', haltbarkeit: '1095', lagerbedingung: '15–25 °C', status: 'freigegeben', bemerkung: '' },
+      ],
+    },
+    matchAufgabe: {
+      frage: 'Welcher Eintrag im Konzern-ERP beschreibt dasselbe Material wie der Eintrag im ERP Moosbach?',
+      loesung: { A1: 'B1', A3: 'B3', A5: 'B2', A6: 'B4', A7: 'keins', A8: 'B2' },
+      erklaerungen: {
+        A1: '«Ascorbinsäure» und «L-Ascorbinsäure» sind derselbe Stoff (Vitamin C), gleiches Gebinde. Ob es wirklich dasselbe Material ist, entscheidet aber die Spezifikation (Qualität, Lieferant), nicht der Name. Das muss die QS bestätigen.',
+        A3: 'Dieselbe Faltschachtel, im Konzern abgekürzt erfasst: «FS» statt «Faltschachtel», «20er» statt «20 Stk». Ein exakter Textvergleich findet das nicht.',
+        A5: 'Der einzige Eintrag, der schon mit der alten Nummer 70003 verknüpft ist. Dazu stimmt die GTIN überein.',
+        A6: 'Keine alte Nummer, aber dieselbe GTIN. Eine sauber vergebene GTIN ist der zuverlässigste Schlüssel für Fertigprodukte.',
+        A7: 'Kein Gegenstück: Das Kollagenpeptid ist eine Kundenbeistellung und gehört dem Auftraggeber. Braucht es dafür überhaupt einen Konzern-Materialstamm, und unter welcher Materialart?',
+        A8: 'Auch das ist die Magnesium-Brausetablette: gleiche GTIN wie 70003, nur anders geschrieben. Moosbach hat das Produkt zweimal angelegt. Das ist eine Dublette in der Quelle, und eine GTIN steht für zwei Materialnummern.',
+      },
+    },
+    zielfelder: [
+      { id: 'alt_mat_nr', label: 'Alte Materialnummer', quellen: ['mat_nr'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1. Die alte Nummer ist die Brücke zurück: Chargenprotokolle, Spezifikationen und Lieferantenzertifikate in Moosbach verweisen auf sie. Ohne sie ist die Rückverfolgbarkeit nach der Migration unterbrochen.',
+        transform: (r) => r.mat_nr },
+      { id: 'kurztext', label: 'Materialkurztext', quellen: ['bezeichnung'], regel: 'aufteilen', alternativ: [],
+        teilweise: 'Das Quellfeld stimmt, aber es enthält Name UND Gebindegrösse. Welche Regel trennt das?',
+        erklaerung: 'Die Bezeichnung wird aufgeteilt: Alles vor der Mengenangabe am Schluss ist der Name. Bei «Alu-Röhrchen für 20 Brausetabletten» steht keine Mengenangabe am Schluss, die Regel greift nicht. Aufteilregeln brauchen Ausnahmen, und jemand muss sie festlegen.',
+        transform: (r) => name(r.bezeichnung) },
+      { id: 'gebinde', label: 'Gebindegrösse', quellen: ['bezeichnung'], regel: 'aufteilen', alternativ: [],
+        teilweise: 'Das Quellfeld stimmt, aber es enthält Name UND Gebindegrösse. Welche Regel trennt das?',
+        erklaerung: 'Gleiche Aufteilung wie beim Kurztext: die Mengenangabe am Schluss («25 kg», «20 Stk»). Wo sie fehlt, bleibt das Feld leer, und jemand muss nacherfassen.',
+        transform: (r) => gebinde(r.bezeichnung) },
+      { id: 'gtin', label: 'GTIN', quellen: ['ean'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1. Anderer Name, gleicher Inhalt: Die frühere «EAN-13» heisst bei GS1 heute GTIN-13. Ein Algorithmus erkennt das nur, wenn jemand ihm das Synonym beibringt.',
+        transform: (r) => r.ean },
+      { id: 'basis_me', label: 'Basismengeneinheit', quellen: ['me'], regel: 'umwandeln', alternativ: [{ quellen: ['me'], regel: 'wertetabelle' }],
+        teilweise: 'Richtiges Feld, aber die Schreibweisen der Einheiten unterscheiden sich (kg/Stk vs. KG/ST).',
+        erklaerung: 'Gleiche Einheiten, andere Codes: «kg» wird «KG», «Stk» wird «ST». Eine kleine Umwandlung oder Wertetabelle. Sicher nur, solange Moosbach keine neue Einheit einführt.',
+        transform: (r) => EINHEIT[r.me] || '' },
+      { id: 'materialart', label: 'Materialart', quellen: ['mat_art'], regel: 'wertetabelle', alternativ: [],
+        teilweise: 'Richtiges Feld, aber die Codes sind verschieden (R/V/F/K vs. Rohstoff/Verpackung/…). Welche Regel übersetzt Codes?',
+        erklaerung: 'Codes werden über eine Wertetabelle übersetzt. Die Materialart steuert im Konzern-ERP Bewertung und Buchhaltung. Die Tabelle unten zeigt, warum das keine reine Technikfrage ist.',
+        transform: (r) => MATART[r.mat_art] || 'Rohstoff' },
+      { id: 'nettogewicht', label: 'Nettogewicht (kg)', quellen: ['gewicht_g'], regel: 'umwandeln', alternativ: [],
+        teilweise: 'Richtiges Feld, aber die Einheiten unterscheiden sich (Gramm vs. Kilogramm).',
+        erklaerung: 'Gramm durch 1000: 95 g werden 0.095 kg. Die Einheit steht nur im Feldnamen, nicht in den Daten. Das ist bequem, solange alle sich daran halten.',
+        transform: (r) => gInKg(r.gewicht_g) },
+      { id: 'haltbarkeit', label: 'Gesamthaltbarkeit (Tage)', quellen: ['haltbarkeit_mt'], regel: 'umwandeln', alternativ: [],
+        teilweise: 'Richtiges Feld, aber Monate und Tage müssen umgerechnet werden.',
+        erklaerung: 'Monate in Tage, aber wie? Mit 30 Tagen pro Monat werden 24 Monate zu 720 Tagen, mit 365/12 zu 730. Aus der Haltbarkeit rechnet das ERP das Verfalldatum jeder Charge. Die Umrechnungsregel muss deshalb die QS festlegen, nicht die IT.',
+        transform: (r) => monateInTage(r.haltbarkeit_mt) },
+      { id: 'lagerbedingung', label: 'Lagerbedingung', quellen: ['lagerung'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1, gleiche Bedeutung, gleiche Schreibweise. Ein seltener Glücksfall, weil beide Werke dieselbe Vorlage nutzen.',
+        transform: (r) => r.lagerung },
+      { id: 'status', label: 'Status', quellen: ['status'], regel: 'entscheid', alternativ: [],
+        hinweis: 'Gleicher Feldname, gleiche Werte. Lesen Sie die Beschreibungen beider Felder.',
+        teilweise: 'Gleicher Feldname, gleiche Werte. Lesen Sie die Beschreibungen beider Felder.',
+        erklaerung: 'Gleicher Name, gleiche Werte, andere Bedeutung: In Moosbach heisst «freigegeben», dass die QS das Material für die Produktion zugelassen hat. Im Konzern-ERP heisst es nur, dass der Einkauf bestellen darf. Wer 1:1 übernimmt, macht aus einem QS-Entscheid einen Einkaufsstatus, und umgekehrt. Es braucht einen Fachentscheid von QS und Einkauf, wo der Qualitätsstatus im Konzern-ERP lebt.' },
+      { id: 'bemerkung', label: 'Bemerkung', quellen: ['qs_bemerkung'], regel: 'entscheid', alternativ: [],
+        hinweis: 'Technisch passt es. Lesen Sie die Beispielwerte und wer die Bemerkung im Konzern-ERP sieht.',
+        teilweise: 'Technisch passt es. Lesen Sie die Beispielwerte und wer die Bemerkung im Konzern-ERP sieht.',
+        erklaerung: 'Nicht migrieren, bis die QS entschieden hat. In den QS-Bemerkungen stehen eine offene Abweichung mit dem Vermerk «nicht extern kommunizieren» und ein Streit mit einem Lieferanten, in den der Rechtsdienst involviert ist. Im Konzern-ERP sieht das auch der Vertrieb. Qualitätsinformationen gehören ins Abweichungs- und CAPA-System der QS, nicht in einen konzernweit sichtbaren Freitext.' },
+    ],
+    wertetabelle: {
+      quellFeld: 'mat_art',
+      zielFeld: 'materialart',
+      titel: 'Materialarten übersetzen',
+      quellwerte: [
+        { code: 'R', label: 'Rohstoff' },
+        { code: 'V', label: 'Verpackung' },
+        { code: 'F', label: 'Fertigprodukt' },
+        { code: 'K', label: 'Kundenbeistellung' },
+      ],
+      zielwerte: ['Rohstoff', 'Verpackung', 'Halbfabrikat', 'Fertigerzeugnis'],
+      loesung: { R: 'Rohstoff', V: 'Verpackung', F: 'Fertigerzeugnis', K: 'entscheid' },
+      erklaerungen: {
+        R: 'Eindeutig.',
+        V: 'Eindeutig.',
+        F: '«Fertigprodukt» und «Fertigerzeugnis» meinen dasselbe. Nur der Name ist anders.',
+        K: 'Kein Zielwert passt. Als «Rohstoff» würde das Material bewertet, stünde in der Bilanz und könnte für fremde Aufträge verbraucht werden. Es gehört aber dem Auftraggeber. Wie Kundenbeistellungen im Konzern geführt werden, müssen Supply Chain, Finanzen und QS gemeinsam entscheiden, nicht das Migrationsteam.',
+      },
+      standardHinweis: 'Das Migrationsteam hat programmiert: Unbekannte Materialarten werden zu «Rohstoff». Das ist ein häufiger, gut gemeinter Standardwert.',
+    },
+    synonyme: [['ean', 'gtin'], ['eancode', 'gtin'], ['qsbemerkung', 'bemerkung']],
+    qualitaetsregeln: [
+      { id: 'gtin_fehlt', text: 'Fertigerzeugnis ohne GTIN', verletzt: (z) => z.materialart === 'Fertigerzeugnis' && !z.gtin },
+      { id: 'gtin_doppelt', text: 'Dublette: dieselbe GTIN bei mehreren Materialien',
+        verletzt: (z, alle) => !!z.gtin && alle.filter((x) => x.gtin === z.gtin).length > 1 },
+      { id: 'offen', text: 'Materialart nicht übersetzbar, Entscheid offen', verletzt: (z) => String(z.materialart).indexOf('Entscheid') >= 0 },
+    ],
+    aenderung: {
+      titel: 'Neue Materialien in Kilogramm erfasst',
+      beschreibung:
+        'Die Migration läuft in Wellen; bis zur Umstellung werden neue Materialien in Moosbach erfasst und jede Nacht nachgeladen. ' +
+        'Eine neue Mitarbeiterin im Einkauf Moosbach legt zwei neue Materialien an. Sie kennt das Konzern-ERP und erfasst das Gewicht deshalb <strong>in Kilogramm</strong>, ' +
+        'obwohl das Feld in Moosbach «Nettogewicht (g)» heisst. Das alte ERP prüft nur, ob eine Zahl drinsteht. Niemand informiert das Migrationsteam.',
+      datensaetze: datensaetzeA.concat([
+        { _id: 'A9', mat_nr: '70015', bezeichnung: 'Zink Brausetabletten 20 Stk', ean: '7612345000053', me: 'Stk', mat_art: 'F', gewicht_g: '0.092', haltbarkeit_mt: '24', lagerung: '15–25 °C', status: 'in Prüfung', qs_bemerkung: '' },
+        { _id: 'A10', mat_nr: '52019', bezeichnung: 'Faltschachtel Zink Brause 20 Stk', ean: '', me: 'Stk', mat_art: 'V', gewicht_g: '0.018', haltbarkeit_mt: '', lagerung: '15–25 °C', status: 'freigegeben', qs_bemerkung: '' },
+      ]),
+      betroffen: ['A9', 'A10'],
+      zeigeQuelle: 'gewicht_g',
+      zeigeZiel: 'nettogewicht',
+      wirkung:
+        'Die Umwandlung teilt wie vereinbart durch 1000. Aus 0.092 kg werden 0.000 kg. Das Konzern-ERP übernimmt den Wert ohne Murren, alle Qualitätsregeln bleiben grün. ' +
+        'Auffallen wird es erst, wenn Lieferscheine und Frachtpapiere mit falschem Gewicht gedruckt werden oder die Palettenplanung nicht mehr aufgeht. Kein Job bricht ab, kein Alarm geht los.',
+    },
+    zustaendigkeit: [
+      { id: 'z1', entscheid: 'Festlegen, in welcher Einheit Gewichte erfasst werden, und Änderungen an die Migration melden',
+        hinweis: 'Typisch: der Data Owner des Materialstamms Moosbach (Fachbereich Quelle), unterstützt vom Data Steward. Wichtiger als die Einheit selbst: Die Einheit gehört in die Daten oder in einen Datenvertrag, nicht nur in einen Feldnamen.' },
+      { id: 'z2', entscheid: 'Plausibilitätsprüfungen einbauen (z. B. Gewicht pro Stück zwischen 1 g und 5 kg), die bei Ausreissern Alarm schlagen',
+        hinweis: 'Geteilt: Der Data Steward definiert die Regel, die IT baut die Prüfung, und jemand muss den Alarm auch lesen und darauf reagieren.' },
+      { id: 'z3', entscheid: 'Entscheiden, wo der Qualitätsstatus «freigegeben» im Konzern-ERP abgebildet wird',
+        hinweis: 'Die Qualitätssicherung, zusammen mit dem Einkauf des Konzerns. In einem GMP-Umfeld entscheidet über die Freigabe für die Produktion immer die QS. Das darf kein Nebeneffekt eines Mappings sein.' },
+      { id: 'z4', entscheid: 'Entscheiden, was mit den QS-Bemerkungen geschieht',
+        hinweis: 'Die Qualitätssicherung, bei laufenden Streitfällen mit dem Rechtsdienst (in der Rollenliste am ehesten «Datenschutz / Compliance»). Was Abweichungen und Reklamationen betrifft, gehört ins QS-System, nicht in die Migration.' },
+      { id: 'z5', entscheid: 'Die Dublette 70003 / 70009 (eine GTIN, zwei Materialnummern) bereinigen',
+        hinweis: 'An der Quelle: Fachbereich Moosbach, vor der Migration. Ein Zielsystem, das Dubletten «zusammenmappt», versteckt das Problem nur.' },
+    ],
+    bemerkt: {
+      frage: 'Wer hätte bemerkt, dass neue Materialien plötzlich praktisch nichts mehr wiegen?',
+      optionen: [
+        { id: 'logistik', text: 'Die Logistik oder ein Spediteur, wenn Frachtpapiere und tatsächliches Gewicht nicht zusammenpassen',
+          einordnung: 'So passiert es in der Praxis oft: Wochen später, ausgelöst an der Rampe. Dann sind schon Lieferscheine mit falschen Gewichten draussen.' },
+        { id: 'monitoring', text: 'Eine automatische Plausibilitätsprüfung: «Gewicht pro Stück ausserhalb des üblichen Bereichs → Alarm»',
+          einordnung: 'Richtig, wenn es sie gibt. Sie entsteht nur, wenn jemand die Qualitätsregel definiert hat und der Alarm jemandem gehört.' },
+        { id: 'vertrag', text: 'Das Migrationsteam, weil Moosbach Änderungen an der Erfassung melden muss',
+          einordnung: 'Der beste Weg: Der Bruch entsteht gar nicht erst. Das setzt einen Datenvertrag voraus, mit Feldern, Einheiten, Owner und Meldepflicht.' },
+        { id: 'audit', text: 'Ein Kunde oder eine Behörde bei der nächsten Inspektion',
+          einordnung: 'Möglich, aber spät, und dann als Feststellung im Bericht. Bei GMP-relevanten Stammdaten wiegt eine solche Feststellung schwer.' },
+        { id: 'niemand', text: 'Ehrlich gesagt: niemand',
+          einordnung: 'Die ehrlichste Antwort in vielen Organisationen. Genau das ist «Mapping-Schuld»: Die Übersetzung lebt weiter, aber niemand pflegt sie.' },
+      ],
+    },
+    standard: {
+      name: 'Konzern-Materialstamm mit verbindlichen Codelisten und GS1-Identifikation',
+      text: 'Das Konzern-ERP wird führend; Moosbach übernimmt dessen Materialarten und Einheiten, statt eigene weiterzuführen. Für Einheiten gibt es die UN/CEFACT-Empfehlung Nr. 20 (z. B. KGM für Kilogramm), für Verkaufseinheiten die GTIN nach GS1. Anforderungen an Stammdatenqualität und deren Austausch beschreibt die Normenreihe ISO 8000.',
+    },
+    notizImpulse: [
+      'Woran haben Sie erkannt, dass zwei Einträge dasselbe Material sind? Würde ein Computer das auch erkennen, und würde die QS zustimmen?',
+      'Welches Feld hat Sie am längsten beschäftigt, und war das Problem technisch oder fachlich?',
+      'Der Algorithmus war beim «Status» sehr sicher. Welchem Vorschlag hätten Sie blind vertraut?',
+      'Wer würde bei Ihnen merken, dass neue Materialien falsche Gewichte haben, und wer würde es beheben?',
+      'Ist Mapping bei Ihnen nach Übernahmen eine Dauerlösung geworden? Wer müsste sich bewegen, damit es anders wird?',
+    ],
+  });
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* Fall 3 – Gesundheit: Pflegedokumentation einer Spitex → Abrechnung an Krankenversicherer (fiktive Spitex Lärchenhof) */
+(function (root) {
+  const FAELLE = (root.FAELLE = root.FAELLE || []);
+
+  const KLV = { BAK: 'KLV a', WV: 'KLV b', MED: 'KLV b', DU: 'KLV c', HW: '⚠ Entscheid offen' };
+  const datumCH = (iso) => {
+    const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? `${m[3]}.${m[2]}.${m[1]}` : '';
+  };
+  const ahvFormat = (s) => {
+    const d = String(s || '').replace(/\D/g, '');
+    return d.length === 13 ? `${d.slice(0, 3)}.${d.slice(3, 7)}.${d.slice(7, 11)}.${d.slice(11)}` : '';
+  };
+
+  const datensaetzeA = [
+    { _id: 'A1', einsatz_nr: 'E-50311', klient_nr: '20417', nachname: 'Brunner', vorname: 'Margrit', geb_dat: '1938-04-02', ahv: '7561234567897', versicherer: 'KK Alpenrose', vers_nr: '552301', datum: '14.11.2026', leistung: 'DU', einsatzdauer: '55', pflegebericht: 'Hautrötung am Steiss, Sohn informiert. Wirkt seit dem Tod des Ehemanns niedergeschlagen.' },
+    { _id: 'A2', einsatz_nr: 'E-50318', klient_nr: '20533', nachname: 'Brunner-Graf', vorname: 'Margrit', geb_dat: '1938-04-02', ahv: '7561234567897', versicherer: 'KK Alpenrose', vers_nr: '552301', datum: '15.11.2026', leistung: 'WV', einsatzdauer: '40', pflegebericht: 'Ulcus cruris links, Wunde sauber. Trinkt abends regelmässig Alkohol, Hausarzt nicht informiert.' },
+    { _id: 'A3', einsatz_nr: 'E-50320', klient_nr: '20388', nachname: 'Rüegg', vorname: 'Walter', geb_dat: '1944-09-11', ahv: '7564418229048', versicherer: 'Mittelland Kranken', vers_nr: '778120', datum: '14.11.2026', leistung: 'BAK', einsatzdauer: '95', pflegebericht: 'Bedarfsabklärung nach Spitalaustritt. Tochter überfordert, Konflikt in der Familie.' },
+    { _id: 'A4', einsatz_nr: 'E-50334', klient_nr: '20541', nachname: 'Keller', vorname: 'Anna', geb_dat: '1952-06-23', ahv: '', versicherer: '', vers_nr: '', datum: '16.11.2026', leistung: 'BAK', einsatzdauer: '80', pflegebericht: 'Erstbesuch. Verdacht auf beginnende Demenz, Hausärztin informiert.' },
+    { _id: 'A5', einsatz_nr: 'E-50336', klient_nr: '20290', nachname: 'Bernasconi', vorname: 'Luigi', geb_dat: '1936-01-08', ahv: '7569302174633', versicherer: 'Juranova', vers_nr: '310455', datum: '15.11.2026', leistung: 'HW', einsatzdauer: '120', pflegebericht: 'Wohnung stark vernachlässigt. Gefährdungsmeldung an die KESB wird geprüft.' },
+    { _id: 'A6', einsatz_nr: 'E-50341', klient_nr: '20388', nachname: 'Rüegg', vorname: 'Walter', geb_dat: '1944-09-11', ahv: '7564418229048', versicherer: 'Mittelland Kranken', vers_nr: '778120', datum: '16.11.2026', leistung: 'MED', einsatzdauer: '25', pflegebericht: 'Medikamente gerichtet und abgegeben, Psychopharmaka nach Plan.' },
+  ];
+
+  FAELLE.push({
+    id: 'gesundheit',
+    nr: 3,
+    titel: 'Spitex und Krankenversicherer',
+    branche: 'Gesundheit',
+    kurz: 'Leistungen aus der Pflegedokumentation sollen jeden Monat automatisch in die Abrechnung an die Krankenversicherer.',
+    firma: 'Spitex Lärchenhof (fiktiv)',
+    story:
+      '<p>Die <strong>Spitex Lärchenhof</strong> pflegt rund 600 Klientinnen und Klienten zu Hause. Die Pflegefachpersonen erfassen jeden Einsatz unterwegs auf dem Tablet in der <strong>Pflegedokumentation</strong>: Klientin, Leistung, Dauer und einen kurzen Pflegebericht.</p>' +
+      '<p>Abgerechnet wird in einer separaten <strong>Abrechnungssoftware</strong>. Daraus gehen die Rechnungen elektronisch an die Krankenversicherer. Bisher hat die Administration jeden Monat Hunderte Einsätze von Hand übertragen. ' +
+      'Jetzt soll eine Schnittstelle das übernehmen. Der Softwarelieferant fragt: <em>«Welches Feld kommt wohin? Schicken Sie uns die Mapping-Tabelle.»</em> Sie sollen diese Tabelle erstellen.</p>' +
+      '<p>Beachten Sie: Auf der anderen Seite steht ein Krankenversicherer. Er prüft jede Rechnung, und er erhält genau das, was im Mapping steht.</p>' +
+      '<p class="muted small">Alle Organisationen, Versicherer und Personen sind erfunden. Gleich gelagert bei Pflegeheimen, Physiotherapie oder Spitälern (Klinikinformationssystem ↔ Abrechnung).</p>',
+    systemA: {
+      name: 'Pflegedokumentation',
+      kurzname: 'Pflegedoku',
+      rolle: 'Quelle',
+      beschreibung: 'Ein Datensatz pro Einsatz, erfasst von den Pflegefachpersonen. Gepflegt von der Pflegeleitung.',
+      felder: [
+        { id: 'einsatz_nr', name: 'Einsatz-Nr.', typ: 'Text', beschreibung: 'Eindeutige Nummer des Einsatzes.' },
+        { id: 'klient_nr', name: 'Klient-Nr.', typ: 'Zahl', beschreibung: 'Nummer der Klientin oder des Klienten, vergeben bei der Aufnahme.' },
+        { id: 'nachname', name: 'Nachname', typ: 'Text', beschreibung: 'Nachname der Klientin oder des Klienten.' },
+        { id: 'vorname', name: 'Vorname', typ: 'Text', beschreibung: 'Vorname der Klientin oder des Klienten.' },
+        { id: 'geb_dat', name: 'Geburtsdatum', typ: 'Datum (JJJJ-MM-TT)', beschreibung: 'Geburtsdatum.' },
+        { id: 'ahv', name: 'AHV-Nr.', typ: 'Text (13 Ziffern)', beschreibung: 'AHV-Nummer ohne Punkte, wie sie das Tablet speichert.' },
+        { id: 'versicherer', name: 'Versicherer', typ: 'Text', beschreibung: 'Krankenversicherer für die obligatorische Krankenpflegeversicherung.' },
+        { id: 'vers_nr', name: 'Vers.-Nr.', typ: 'Zahl', beschreibung: 'Versichertennummer beim Krankenversicherer.' },
+        { id: 'datum', name: 'Einsatzdatum', typ: 'Datum (TT.MM.JJJJ)', beschreibung: 'Tag des Einsatzes.' },
+        { id: 'leistung', name: 'Leistung', typ: 'Code', beschreibung: 'Interner Leistungscode: BAK = Bedarfsabklärung, WV = Wundversorgung, MED = Medikamente richten und abgeben, DU = Duschen / Körperpflege, HW = Hauswirtschaft.' },
+        { id: 'einsatzdauer', name: 'Einsatzdauer', typ: 'Zahl (Minuten)', beschreibung: 'Gesamtzeit des Einsatzes von der Abfahrt bis zum Abschluss, inklusive Wegzeit. Grundlage für die Einsatzplanung.' },
+        { id: 'pflegebericht', name: 'Pflegebericht', typ: 'Freitext', beschreibung: 'Beobachtungen der Pflegefachperson für das Pflegeteam.' },
+      ],
+      datensaetze: datensaetzeA,
+    },
+    systemB: {
+      name: 'Abrechnung Krankenversicherer',
+      kurzname: 'Abrechnung',
+      rolle: 'Ziel',
+      beschreibung: 'Rechnungspositionen für die Versicherer. Enthält bereits die von Hand erfassten Positionen der Vormonate.',
+      felder: [
+        { id: 'klient_nr', name: 'Klient-Nr.', typ: 'Text', beschreibung: 'Verweis auf die Klientin bzw. den Klienten.' },
+        { id: 'patient', name: 'Patient/in', typ: 'Text', beschreibung: 'Format «Nachname, Vorname», so wie es auf der Rechnung erscheint.' },
+        { id: 'geburtsdatum', name: 'Geburtsdatum', typ: 'Datum (TT.MM.JJJJ)', beschreibung: 'Pflichtangabe auf der Rechnung.' },
+        { id: 'ahv_nr', name: 'AHV-Nr.', typ: 'Text (756.XXXX.XXXX.XX)', beschreibung: 'Mit Punkten. Dient dem Versicherer zur Identifikation der versicherten Person.' },
+        { id: 'versicherer', name: 'Versicherer', typ: 'Text', beschreibung: 'Rechnungsempfänger.' },
+        { id: 'versicherten_nr', name: 'Versicherten-Nr.', typ: 'Text', beschreibung: 'Nummer der versicherten Person beim Versicherer.' },
+        { id: 'leistungsdatum', name: 'Leistungsdatum', typ: 'Datum (TT.MM.JJJJ)', beschreibung: 'Tag der Leistung.' },
+        { id: 'leistungsart', name: 'Leistungsart (KLV)', typ: 'Auswahl', beschreibung: 'Kategorie der Pflegeleistung nach Art. 7 Abs. 2 KLV: a = Abklärung, Beratung und Koordination; b = Untersuchung und Behandlung; c = Grundpflege. Die Kategorien werden unterschiedlich vergütet.' },
+        { id: 'einsatzdauer', name: 'Einsatzdauer', typ: 'Zahl (Stunden, dezimal)', beschreibung: 'Verrechenbare Pflegezeit beim Klienten, ohne Wegzeit.' },
+        { id: 'bemerkung', name: 'Bemerkung', typ: 'Freitext', beschreibung: 'Freitext zur Rechnungsposition. Wird mit der Rechnung an den Versicherer übermittelt.' },
+      ],
+      datensaetze: [
+        { _id: 'B1', klient_nr: '20417', patient: 'Brunner, Margrit', geburtsdatum: '02.04.1938', ahv_nr: '756.1234.5678.97', versicherer: 'KK Alpenrose', versicherten_nr: '552301', leistungsdatum: '28.10.2026', leistungsart: 'KLV c', einsatzdauer: '0.75', bemerkung: '' },
+        { _id: 'B2', klient_nr: '20388', patient: 'Ruegg, Walter', geburtsdatum: '11.09.1944', ahv_nr: '756.4418.2290.48', versicherer: 'Mittelland Kranken', versicherten_nr: '778120', leistungsdatum: '30.10.2026', leistungsart: 'KLV b', einsatzdauer: '0.25', bemerkung: '' },
+        { _id: 'B3', klient_nr: '20120', patient: 'Keller, Anna', geburtsdatum: '23.06.1941', ahv_nr: '756.3081.5527.12', versicherer: 'KK Alpenrose', versicherten_nr: '409877', leistungsdatum: '29.10.2026', leistungsart: 'KLV c', einsatzdauer: '1.0', bemerkung: '' },
+        { _id: 'B4', klient_nr: '20290', patient: 'Bernasconi, Luigi', geburtsdatum: '08.01.1936', ahv_nr: '756.9302.1746.33', versicherer: 'Juranova', versicherten_nr: '310455', leistungsdatum: '27.10.2026', leistungsart: 'KLV a', einsatzdauer: '1.0', bemerkung: 'Bedarfsabklärung gemäss ärztlicher Anordnung' },
+        { _id: 'B5', klient_nr: '20455', patient: 'Odermatt, Josef', geburtsdatum: '17.03.1947', ahv_nr: '756.6620.4183.57', versicherer: 'Mittelland Kranken', versicherten_nr: '781944', leistungsdatum: '31.10.2026', leistungsart: 'KLV b', einsatzdauer: '0.5', bemerkung: '' },
+      ],
+    },
+    matchAufgabe: {
+      frage: 'Zu welcher Person in der Abrechnung gehört der Einsatz aus der Pflegedokumentation?',
+      loesung: { A1: 'B1', A2: 'B1', A3: 'B2', A4: 'keins', A5: 'B4', A6: 'B2' },
+      erklaerungen: {
+        A1: 'Margrit Brunner: gleiche Klient-Nr., gleiches Geburtsdatum, gleiche AHV-Nr.',
+        A2: 'Auch das ist Margrit Brunner, aber unter einer zweiten Klient-Nr. (20533) und mit Doppelnamen. Gleiche AHV-Nr. und gleiches Geburtsdatum verraten es. Typisch: Nach einem Spitalaufenthalt wurde sie neu aufgenommen statt reaktiviert. Die Dublette liegt in der Quelle, und ihre Einsätze würden auf zwei Rechnungen verteilt.',
+        A3: 'Walter Rüegg ist in der Abrechnung als «Ruegg» erfasst, ohne Umlaut. Ein exakter Namensvergleich scheitert, die Klient-Nr. und die AHV-Nr. stimmen.',
+        A4: 'Anna Keller gibt es in der Abrechnung, aber mit anderem Geburtsdatum und anderer Klient-Nr. Das ist eine andere Person mit gleichem Namen. Die neue Klientin hat noch keinen Eintrag, und es fehlen AHV-Nr. und Versicherer. Wer nur nach Namen zuordnet, schickt ihre Rechnung an die falsche Versicherung.',
+        A5: 'Luigi Bernasconi: gleiche Klient-Nr., gleiche AHV-Nr. Ob dieser Einsatz überhaupt an den Versicherer gehört, ist eine andere Frage (siehe Schritt 2).',
+        A6: 'Wieder Walter Rüegg: ein zweiter Einsatz derselben Person. Mehrere Einsätze gehören zu einem Eintrag, das ist hier keine Dublette.',
+      },
+    },
+    zielfelder: [
+      { id: 'klient_nr', label: 'Klient-Nr.', quellen: ['klient_nr'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1. Diese Nummer verbindet Einsatz und Rechnung. Sie hilft aber nur, solange jede Person genau eine Nummer hat. Margrit Brunner hat zwei.',
+        transform: (r) => r.klient_nr },
+      { id: 'patient', label: 'Patient/in', quellen: ['nachname', 'vorname'], regel: 'zusammenfuehren', alternativ: [],
+        teilweise: 'Ein Quellfeld allein reicht nicht. Die Abrechnung will «Nachname, Vorname» in einem Feld.',
+        erklaerung: 'Nachname und Vorname werden zu «Nachname, Vorname» zusammengeführt. Zusammenführen ist einfacher als Aufteilen, aber die Rückrichtung geht verloren: Wer später nach Vornamen sucht, muss wieder aufteilen.',
+        transform: (r) => [r.nachname, r.vorname].filter(Boolean).join(', ') },
+      { id: 'geburtsdatum', label: 'Geburtsdatum', quellen: ['geb_dat'], regel: 'umwandeln', alternativ: [],
+        teilweise: 'Richtiges Feld, aber die Formate unterscheiden sich (JJJJ-MM-TT vs. TT.MM.JJJJ).',
+        erklaerung: 'Gleicher Inhalt, anderes Format: 1938-04-02 wird zu 02.04.1938. Eine einfache, sichere Umwandlung.',
+        transform: (r) => datumCH(r.geb_dat) },
+      { id: 'ahv_nr', label: 'AHV-Nr.', quellen: ['ahv'], regel: 'umwandeln', alternativ: [],
+        teilweise: 'Richtiges Feld, aber die Abrechnung will die Schreibweise mit Punkten.',
+        erklaerung: '7561234567897 wird zu 756.1234.5678.97. Die Umwandlung ist einfach. Fehlt die Nummer (neue Klientin), bleibt das Feld leer, und das muss jemand bemerken, bevor die Rechnung zurückkommt.',
+        transform: (r) => ahvFormat(r.ahv) },
+      { id: 'versicherer', label: 'Versicherer', quellen: ['versicherer'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1, gleiche Bedeutung. In der Praxis wäre hier ein eindeutiger Identifikator des Versicherers robuster als ein Name, der sich bei Fusionen ändert.',
+        transform: (r) => r.versicherer },
+      { id: 'versicherten_nr', label: 'Versicherten-Nr.', quellen: ['vers_nr'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1, gleiche Bedeutung, nur der Feldname ist etwas anders.',
+        transform: (r) => r.vers_nr },
+      { id: 'leistungsdatum', label: 'Leistungsdatum', quellen: ['datum'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1. Gleiches Format, gleiche Bedeutung: Einsatzdatum und Leistungsdatum sind hier dasselbe.',
+        transform: (r) => r.datum },
+      { id: 'leistungsart', label: 'Leistungsart (KLV)', quellen: ['leistung'], regel: 'wertetabelle', alternativ: [],
+        teilweise: 'Richtiges Feld, aber interne Codes und KLV-Kategorien sind verschieden. Welche Regel übersetzt Codes?',
+        erklaerung: 'Die internen Leistungscodes werden über eine Wertetabelle den drei Kategorien nach Art. 7 Abs. 2 KLV zugeordnet. Die Tabelle unten zeigt, wo das keine reine Technikfrage ist.',
+        transform: (r) => KLV[r.leistung] || 'KLV c' },
+      { id: 'einsatzdauer', label: 'Einsatzdauer', quellen: ['einsatzdauer'], regel: 'entscheid', alternativ: [],
+        hinweis: 'Gleicher Feldname, aber lesen Sie die Beschreibungen beider Felder genau.',
+        teilweise: 'Gleicher Feldname, aber lesen Sie die Beschreibungen beider Felder genau.',
+        erklaerung: 'Gleicher Name, andere Bedeutung: In der Pflegedoku ist die Einsatzdauer die Gesamtzeit inklusive Wegzeit, in der Abrechnung die verrechenbare Pflegezeit ohne Wegzeit. Minuten in Stunden umrechnen ist leicht, aber dann rechnet die Spitex die Wegzeit als Pflege ab. Die richtige Zahl existiert in der Quelle gar nicht. Die Pflegeleitung muss entscheiden, wie die reine Pflegezeit erfasst wird.' },
+      { id: 'bemerkung', label: 'Bemerkung', quellen: ['pflegebericht'], regel: 'entscheid', alternativ: [],
+        hinweis: 'Technisch passt es. Lesen Sie die Beispielwerte und wer die Bemerkung erhält.',
+        teilweise: 'Technisch passt es. Lesen Sie die Beispielwerte und wer die Bemerkung erhält.',
+        erklaerung: 'Nicht übertragen. Im Pflegebericht stehen Gesundheitsdaten und Angaben zur sozialen Situation: Alkohol, Psychopharmaka, Familienkonflikte, eine mögliche KESB-Meldung. Das sind besonders schützenswerte Personendaten nach nDSG. Der Versicherer braucht für die Rechnung nur, was zur Prüfung der Leistung nötig ist. Medizinische Angaben gehen in begründeten Fällen gezielt an den Vertrauensarzt oder die Vertrauensärztin des Versicherers, nicht in ein Freitextfeld jeder Rechnung. Dass ein Zielfeld existiert, ist kein Grund, es zu füllen.' },
+    ],
+    wertetabelle: {
+      quellFeld: 'leistung',
+      zielFeld: 'leistungsart',
+      titel: 'Leistungscodes den KLV-Kategorien zuordnen',
+      quellwerte: [
+        { code: 'BAK', label: 'Bedarfsabklärung' },
+        { code: 'WV', label: 'Wundversorgung' },
+        { code: 'MED', label: 'Medikamente richten und abgeben' },
+        { code: 'DU', label: 'Duschen / Körperpflege' },
+        { code: 'HW', label: 'Hauswirtschaft' },
+      ],
+      zielwerte: ['KLV a', 'KLV b', 'KLV c'],
+      loesung: { BAK: 'KLV a', WV: 'KLV b', MED: 'KLV b', DU: 'KLV c', HW: 'entscheid' },
+      erklaerungen: {
+        BAK: 'Abklärung, Beratung und Koordination: Kategorie a.',
+        WV: 'Wundversorgung ist eine Massnahme der Untersuchung und Behandlung: Kategorie b.',
+        MED: 'Medikamente richten und abgeben gehört zur Behandlung: Kategorie b. Wer das als Grundpflege einordnet, rechnet zu tief ab.',
+        DU: 'Hilfe bei der Körperpflege ist Grundpflege: Kategorie c.',
+        HW: 'Kein Zielwert passt. Hauswirtschaft ist keine Pflegeleistung nach KLV und wird von der obligatorischen Krankenpflegeversicherung nicht bezahlt. Sie geht an die Klientin selbst oder allenfalls an eine Zusatzversicherung. Das muss die Abrechnung entscheiden, nicht die Schnittstelle.',
+      },
+      standardHinweis: 'Der Softwarelieferant hat programmiert: Unbekannte Codes werden zu «KLV c», weil Grundpflege am häufigsten vorkommt. Das ist ein gut gemeinter Standardwert.',
+    },
+    synonyme: [['pflegebericht', 'bemerkung'], ['einsatzdatum', 'leistungsdatum'], ['gebdat', 'geburtsdatum']],
+    qualitaetsregeln: [
+      { id: 'ahv', text: 'AHV-Nr. fehlt oder hat kein gültiges Format', verletzt: (z) => !/^756\.\d{4}\.\d{4}\.\d{2}$/.test(z.ahv_nr || '') },
+      { id: 'dublette', text: 'Dublette: gleiche AHV-Nr. unter einer anderen Klient-Nr.',
+        verletzt: (z, alle) => !!z.ahv_nr && alle.some((x) => x.ahv_nr === z.ahv_nr && x.klient_nr !== z.klient_nr) },
+      { id: 'offen', text: 'Leistungscode nicht übersetzbar, Entscheid offen', verletzt: (z) => String(z.leistungsart).indexOf('Entscheid') >= 0 },
+    ],
+    aenderung: {
+      titel: 'Neuer Leistungscode «PAL» – Palliativ-Einsatz',
+      beschreibung:
+        'Drei Monate nach dem Start: Die Spitex baut ein Team für <strong>Palliative Care</strong> auf. Die Pflegeleitung führt in der Pflegedokumentation den Code <strong>PAL = Palliativ-Einsatz</strong> ein. ' +
+        'Ein solcher Einsatz umfasst oft Koordination mit Ärztin und Angehörigen, Schmerzbehandlung und Körperpflege, also Leistungen aus allen drei Kategorien. ' +
+        'Die Änderung steht im internen Newsletter der Pflege. Die Abrechnung und der Softwarelieferant lesen ihn nicht.',
+      datensaetze: datensaetzeA.map((d) => (d._id === 'A6' ? { ...d, leistung: 'PAL', einsatzdauer: '70' } : d))
+        .concat([{ _id: 'A7', einsatz_nr: 'E-61207', klient_nr: '20455', nachname: 'Odermatt', vorname: 'Josef', geb_dat: '1947-03-17', ahv: '7566620418357', versicherer: 'Mittelland Kranken', vers_nr: '781944', datum: '12.02.2027', leistung: 'PAL', einsatzdauer: '90', pflegebericht: 'Schmerzmittel angepasst nach Rücksprache mit Hausarzt, Gespräch mit Ehefrau.' }]),
+      betroffen: ['A6', 'A7'],
+      wirkung:
+        'Der neue Code «PAL» steht in keiner Wertetabelle. Die Schnittstelle setzt ihn still auf den Standardwert «KLV c». ' +
+        'Palliativ-Einsätze gehen als reine Grundpflege an die Versicherer: Koordination und Behandlung fehlen auf der Rechnung, und die Auswertungen der Spitex zeigen weniger Behandlungspflege, als geleistet wurde. Kein Job bricht ab, kein Alarm geht los.',
+    },
+    zustaendigkeit: [
+      { id: 'z1', entscheid: 'Festlegen, wie ein Palliativ-Einsatz («PAL») auf die KLV-Kategorien verteilt wird',
+        hinweis: 'Typisch: die Pflegeleitung als Data Owner des Leistungskatalogs, zusammen mit der Abrechnung. Der Softwarelieferant setzt um, entscheidet aber nicht, was eine Leistung ist.' },
+      { id: 'z2', entscheid: 'Sicherstellen, dass unbekannte Leistungscodes einen Alarm auslösen statt still «KLV c» zu werden',
+        hinweis: 'Geteilt: Der Data Steward definiert die Regel («unbekannter Code = Fehler»), die IT oder der Lieferant baut die Prüfung, und die Abrechnung muss den Alarm auch lesen.' },
+      { id: 'z3', entscheid: 'Entscheiden, ob und welche Angaben aus dem Pflegebericht an die Versicherer gehen',
+        hinweis: 'Datenschutz, zusammen mit der Pflegeleitung. Besonders schützenswerte Personendaten sind keine Frage der Technik und auch nicht der Bequemlichkeit bei Rückfragen.' },
+      { id: 'z4', entscheid: 'Festlegen, was «Einsatzdauer» bedeutet und wie die verrechenbare Pflegezeit erfasst wird',
+        hinweis: 'Fachbereich Pflege (Quelle) und Abrechnung (Ziel) gemeinsam, festgehalten in einem Glossar. Gleiche Namen mit verschiedener Bedeutung entstehen dort, wo niemand die Begriffe verantwortet.' },
+    ],
+    bemerkt: {
+      frage: 'Wer hätte bemerkt, dass Palliativ-Einsätze als Grundpflege abgerechnet werden?',
+      optionen: [
+        { id: 'versicherer', text: 'Der Krankenversicherer bei der Rechnungsprüfung',
+          einordnung: 'Eher nicht: Eine Rechnung über Grundpflege sieht plausibel aus, und eine zu tiefe Rechnung fällt dem Versicherer selten auf. Bei anderen Fehlern kommen Rückweisungen, aber Wochen später.' },
+        { id: 'controlling', text: 'Das Controlling, weil der Ertrag pro Pflegestunde sinkt',
+          einordnung: 'Möglich, aber spät und nur als Summe. Bis jemand die Ursache im Mapping findet, sind Monate vergangen.' },
+        { id: 'monitoring', text: 'Eine automatische Prüfung: «unbekannter Code → Fehler statt Standardwert»',
+          einordnung: 'Richtig, wenn es sie gibt. Sie entsteht nur, wenn jemand die Qualitätsregel definiert hat und der Alarm jemandem gehört.' },
+        { id: 'vertrag', text: 'Der Änderungsprozess, weil neue Leistungscodes vorher der Abrechnung gemeldet werden müssen',
+          einordnung: 'Der beste Weg: Der Bruch entsteht gar nicht erst. Das setzt eine Vereinbarung zwischen Pflege und Abrechnung voraus, mit Owner, Codeliste und Meldepflicht.' },
+        { id: 'niemand', text: 'Ehrlich gesagt: niemand',
+          einordnung: 'Die ehrlichste Antwort in vielen Organisationen. Genau das ist «Mapping-Schuld»: Die Übersetzung lebt weiter, aber niemand pflegt sie.' },
+      ],
+    },
+    standard: {
+      name: 'Elektronische Rechnungsstandards des Forums Datenaustausch und ein verbindlicher Leistungskatalog',
+      text: 'Für den Rechnungsaustausch mit Versicherern sind im Schweizer Gesundheitswesen die XML-Standards des Forums Datenaustausch verbreitet. Sie legen Struktur und Pflichtangaben der Rechnung fest. Die Übersetzung von internen Leistungen in KLV-Kategorien bleibt aber Aufgabe der Spitex: Ein gemeinsamer Leistungskatalog, den Pflege und Abrechnung verbindlich nutzen, macht die Wertetabelle überflüssig.',
+    },
+    notizImpulse: [
+      'Woran haben Sie erkannt, dass zwei Einträge dieselbe Person sind? Hätte der Name allein gereicht?',
+      'Welches Feld hat Sie am längsten beschäftigt, und war das Problem technisch, fachlich oder rechtlich?',
+      'Welchem Vorschlag des Algorithmus hätten Sie blind vertraut? Was hätte der Versicherer danach erhalten?',
+      'Wer würde bei Ihnen merken, dass ein neuer Leistungscode falsch abgerechnet wird, und wer würde es beheben?',
+      'Wer müsste sich bewegen: die Pflege, die Abrechnung, die Versicherer oder der Standard? Und wer hat bei Ihnen die Kompetenz dazu?',
+    ],
+  });
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* Fall 4 – Gemeindefusion: Einwohnerregister Hinterau → Einwohnerregister Brunnwil (fiktive Gemeinden) */
+(function (root) {
+  const FAELLE = (root.FAELLE = root.FAELLE || []);
+
+  const ZIVIL = {
+    LED: '1 ledig', VH: '2 verheiratet', VW: '3 verwitwet', GS: '4 geschieden',
+    GT: '2 verheiratet', EP: '6 in eingetragener Partnerschaft', KO: '⚠ Entscheid offen',
+  };
+  const datumISO = (ch) => {
+    const m = String(ch || '').match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+    return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+  };
+  // «Kirchweg 3a» → ['Kirchweg', '3a']; «Weid» (Hofname ohne Nummer) → ['Weid', '']
+  const adresse = (s) => {
+    const t = String(s || '').trim();
+    const m = t.match(/^(.*?)\s+(\d+\s?[a-zA-Z]?)$/);
+    return m ? [m[1], m[2].replace(/\s/g, '')] : [t, ''];
+  };
+
+  const datensaetzeA = [
+    { _id: 'A1', pers_nr: '2041', name: 'Gerber', vorname: 'Thomas', geb_datum: '03.05.1975', ahv_nr: '756.1234.5678.11', strasse: 'Dorfstrasse 12', egid: '1904211', zivilstand: 'EP', zuzug: '01.04.2010', meldestatus: 'H', notiz: '' },
+    { _id: 'A2', pers_nr: '2187', name: 'Bühler', vorname: 'Marco', geb_datum: '12.11.1986', ahv_nr: '756.2345.6789.22', strasse: 'Kirchweg 3a', egid: '1904387', zivilstand: 'VH', zuzug: '15.08.2015', meldestatus: 'H', notiz: 'Bezieht Sozialhilfe seit 03/2024, Dossier beim Sozialdienst' },
+    { _id: 'A3', pers_nr: '2188', name: 'Bühler', vorname: 'Sandra', geb_datum: '27.02.1988', ahv_nr: '756.3456.7890.33', strasse: 'Kirchweg 3a', egid: '1904387', zivilstand: 'GT', zuzug: '15.08.2015', meldestatus: 'W', notiz: 'Lebt getrennt. Neue Adresse NICHT an Ehemann herausgeben!' },
+    { _id: 'A4', pers_nr: '1733', name: 'Keller', vorname: 'Jonas', geb_datum: '21.06.1999', ahv_nr: '756.4567.8901.44', strasse: 'Weid', egid: '1905012', zivilstand: 'KO', zuzug: '21.06.1999', meldestatus: 'H', notiz: 'Wohnt im Konkubinat mit L. Arnold (Angabe am Schalter)' },
+    { _id: 'A5', pers_nr: '0412', name: 'Meier', vorname: 'Elsa', geb_datum: '09.01.1931', ahv_nr: '756.5678.9012.55', strasse: 'Bachstrasse 5', egid: '1904120', zivilstand: 'VW', zuzug: '01.05.1958', meldestatus: 'T', notiz: 'Verstorben am 14.02.2025' },
+    { _id: 'A6', pers_nr: '2290', name: 'Da Silva Pereira', vorname: 'João', geb_datum: '18.10.1990', ahv_nr: '756.6789.0123.66', strasse: 'Mühleweg 8', egid: '1904566', zivilstand: 'LED', zuzug: '01.09.2016', meldestatus: 'W', notiz: '' },
+    { _id: 'A7', pers_nr: '2415', name: 'Studer', vorname: 'Nina', geb_datum: '07.11.2001', ahv_nr: '756.7890.1234.77', strasse: 'Oberdorf 21', egid: '1904733', zivilstand: 'LED', zuzug: '01.03.2024', meldestatus: 'H', notiz: 'Beistandschaft (KESB), Post an Beistand M. Frei' },
+    { _id: 'A8', pers_nr: '1802', name: 'Studer', vorname: 'Nina', geb_datum: '07.11.2001', ahv_nr: '', strasse: 'Lindenhof 2', egid: '1904650', zivilstand: 'LED', zuzug: '07.11.2001', meldestatus: 'W', notiz: 'alter Eintrag, nicht mehr verwenden' },
+  ];
+
+  FAELLE.push({
+    id: 'gemeinde',
+    nr: 4,
+    titel: 'Gemeindefusion',
+    branche: 'Öffentliche Verwaltung',
+    kurz: 'Das Einwohnerregister der kleinen Gemeinde Hinterau soll in die Anwendung der grösseren Gemeinde Brunnwil.',
+    firma: 'Gemeinden Hinterau und Brunnwil (fiktiv)',
+    story:
+      '<p>Die Gemeinden <strong>Hinterau</strong> (rund 1 800 Einwohnerinnen und Einwohner) und <strong>Brunnwil</strong> (rund 9 500) schliessen sich auf den 1. Januar zusammen. ' +
+      'Der Fusionsvertrag legt fest: Die neue Gemeinde arbeitet mit den Fachanwendungen von Brunnwil. Das <strong>Einwohnerregister von Hinterau</strong> läuft auf einer älteren Software und wird abgelöst.</p>' +
+      '<p>Beide Einwohnerdienste halten ihre Lösung für die richtige. Hinterau sagt: <em>«Unsere Codes sind genauer, wir erfassen sogar, wer getrennt lebt.»</em> ' +
+      'Brunnwil sagt: <em>«Unsere Anwendung ist eCH-konform, die alte Software kann das nicht.»</em> Der kantonale Informatikdienstleister führt die Migration durch und bittet: ' +
+      '<em>«Schickt uns die Mapping-Tabelle.»</em> Bis zur Fusion werden die Daten aus Hinterau jede Nacht probeweise in die Anwendung von Brunnwil geladen. Sie sollen die Tabelle erstellen.</p>' +
+      '<p>Nicht alles gehört ins neue Register. Daten weggezogener und verstorbener Personen sind Unterlagen der bisherigen Gemeinde. ' +
+      'Sie müssen nach dem kantonalen Archivrecht aufbewahrt und archiviert werden. Die Gemeindeschreiberin von Hinterau, zugleich zuständig für das Gemeindearchiv, fragt: <em>«Wer entscheidet eigentlich, was migriert und was archiviert wird?»</em></p>' +
+      '<p class="muted small">Gleich gelagert bei jeder Zusammenlegung von Verwaltungseinheiten, Ämtern oder öffentlich-rechtlichen Anstalten, die je ein eigenes Register führen.</p>',
+    systemA: {
+      name: 'Einwohnerregister Hinterau',
+      kurzname: 'Hinterau',
+      rolle: 'Quelle',
+      beschreibung: 'Ältere Software der Einwohnerkontrolle Hinterau, seit 2004 im Einsatz. Eigene Codelisten, gepflegt von der Gemeindekanzlei.',
+      felder: [
+        { id: 'pers_nr', name: 'Pers.-Nr.', typ: 'Zahl', beschreibung: 'Laufnummer der alten Software.' },
+        { id: 'name', name: 'Name', typ: 'Text', beschreibung: 'Familienname.' },
+        { id: 'vorname', name: 'Vorname', typ: 'Text', beschreibung: 'Vorname(n).' },
+        { id: 'geb_datum', name: 'Geburtsdatum', typ: 'Datum (TT.MM.JJJJ)', beschreibung: 'Geburtsdatum.' },
+        { id: 'ahv_nr', name: 'AHV-Nr.', typ: 'Text', beschreibung: '13-stellige AHV-Nummer, Format 756.XXXX.XXXX.XX.' },
+        { id: 'strasse', name: 'Strasse', typ: 'Text', beschreibung: 'Wohnadresse: Strasse und Hausnummer in einem Feld.' },
+        { id: 'egid', name: 'EGID', typ: 'Zahl', beschreibung: 'Eidgenössischer Gebäudeidentifikator der Wohnadresse (aus dem Gebäude- und Wohnungsregister).' },
+        { id: 'zivilstand', name: 'Zivilstand', typ: 'Code', beschreibung: 'Eigene Codeliste: LED, VH, VW, GS, GT, EP, KO (siehe Wertetabelle).' },
+        { id: 'zuzug', name: 'Zuzugsdatum', typ: 'Datum (TT.MM.JJJJ)', beschreibung: 'Datum des Zuzugs in die Gemeinde Hinterau. Bei Geburt in Hinterau: Geburtsdatum. Bleibt bei Umzügen innerhalb der Gemeinde gleich.' },
+        { id: 'meldestatus', name: 'Meldestatus', typ: 'Code', beschreibung: 'H = Hauptwohnsitz, N = Nebenwohnsitz, W = weggezogen, T = verstorben.' },
+        { id: 'notiz', name: 'Notiz Kanzlei', typ: 'Freitext', beschreibung: 'Freie Notiz der Gemeindekanzlei, nur in der Einwohnerkontrolle sichtbar.' },
+      ],
+      datensaetze: datensaetzeA,
+    },
+    systemB: {
+      name: 'Einwohnerregister Brunnwil',
+      kurzname: 'Brunnwil',
+      rolle: 'Ziel',
+      beschreibung: 'Fachanwendung der Einwohnerdienste Brunnwil, nach eCH-Standards. Enthält auch Personen, die früher in Hinterau gewohnt haben.',
+      felder: [
+        { id: 'ahvn13', name: 'AHV-Nummer', typ: 'Text', beschreibung: 'AHVN13, Format 756.XXXX.XXXX.XX. Schlüssel für den Datenaustausch mit anderen Behörden.' },
+        { id: 'name', name: 'Name', typ: 'Text', beschreibung: 'Amtlicher Familienname. Pflichtfeld.' },
+        { id: 'vorname', name: 'Vorname', typ: 'Text', beschreibung: 'Amtliche Vornamen. Pflichtfeld.' },
+        { id: 'geburtsdatum', name: 'Geburtsdatum', typ: 'Datum (JJJJ-MM-TT)', beschreibung: 'Pflichtfeld.' },
+        { id: 'strasse', name: 'Strasse', typ: 'Text', beschreibung: 'Strassenname ohne Hausnummer, wie im amtlichen Strassenverzeichnis.' },
+        { id: 'hausnummer', name: 'Hausnummer', typ: 'Text', beschreibung: 'Hausnummer inkl. Zusatz (z. B. 3a).' },
+        { id: 'egid', name: 'EGID', typ: 'Zahl', beschreibung: 'Eidgenössischer Gebäudeidentifikator aus dem Gebäude- und Wohnungsregister.' },
+        { id: 'zivilstand', name: 'Zivilstand', typ: 'Code (eCH-0011)', beschreibung: 'Codes nach eCH-0011. Pflichtfeld, wird an andere Stellen weitergemeldet.' },
+        { id: 'zuzugsdatum', name: 'Zuzugsdatum', typ: 'Datum (JJJJ-MM-TT)', beschreibung: 'Datum des Einzugs in die aktuelle Wohnung. Wird bei jedem Umzug neu gesetzt, auch innerhalb der Gemeinde.' },
+        { id: 'bemerkungen', name: 'Bemerkungen', typ: 'Freitext', beschreibung: 'Für alle Mitarbeitenden mit Registerzugriff sichtbar, auch für Steueramt und Werkdienste (Lesezugriff).' },
+      ],
+      datensaetze: [
+        { _id: 'B1', ahvn13: '756.6789.0123.66', name: 'Da Silva', vorname: 'Joao', geburtsdatum: '1990-10-18', strasse: 'Seestrasse', hausnummer: '14', egid: '2310045', zivilstand: '1 ledig', zuzugsdatum: '2024-02-01', bemerkungen: '' },
+        { _id: 'B2', ahvn13: '756.3456.7890.33', name: 'Bühler', vorname: 'Sandra', geburtsdatum: '1988-02-27', strasse: 'Lindenweg', hausnummer: '3', egid: '2310178', zivilstand: '2 verheiratet', zuzugsdatum: '2023-07-01', bemerkungen: 'Auskunftssperre aktiv' },
+        { _id: 'B3', ahvn13: '756.1122.3344.57', name: 'Keller', vorname: 'Jonas', geburtsdatum: '1971-04-02', strasse: 'Seestrasse', hausnummer: '2a', egid: '2310392', zivilstand: '4 geschieden', zuzugsdatum: '2005-10-01', bemerkungen: '' },
+        { _id: 'B4', ahvn13: '756.7890.1234.77', name: 'Studer', vorname: 'Nina', geburtsdatum: '2001-11-07', strasse: 'Bahnhofstrasse', hausnummer: '19', egid: '2310511', zivilstand: '1 ledig', zuzugsdatum: '2021-05-01', bemerkungen: 'Weggezogen nach Hinterau, 29.02.2024' },
+        { _id: 'B5', ahvn13: '756.9012.3456.99', name: 'Hofer', vorname: 'Beat', geburtsdatum: '1964-08-30', strasse: 'Rebweg', hausnummer: '7', egid: '2310624', zivilstand: '2 verheiratet', zuzugsdatum: '1998-04-01', bemerkungen: '' },
+      ],
+    },
+    matchAufgabe: {
+      frage: 'Welcher Eintrag im Register von Brunnwil beschreibt dieselbe Person wie der Eintrag in Hinterau?',
+      loesung: { A3: 'B2', A4: 'keins', A5: 'keins', A6: 'B1', A7: 'B4', A8: 'B4' },
+      erklaerungen: {
+        A3: 'Sandra Bühler: gleiche AHV-Nummer, gleiches Geburtsdatum. Sie ist 2023 nach Brunnwil gezogen. Hinterau führt sie als «getrennt», Brunnwil als «verheiratet». Welcher Zivilstand stimmt, klären Sie in Schritt 2.',
+        A4: 'Ein Namensvetter: Jonas Keller in Brunnwil ist 1971 geboren und hat eine andere AHV-Nummer. Gleicher Name heisst nicht gleiche Person. Ein Abgleich nur über Name und Vorname hätte die beiden zusammengeführt.',
+        A5: 'Elsa Meier ist verstorben und hat kein Gegenstück in Brunnwil. Ihr Datensatz gehört nicht ins aktive Register der neuen Gemeinde, sondern ins Archiv. Wer entscheidet das, und nach welchen Regeln?',
+        A6: 'João Da Silva Pereira heisst in Brunnwil «Joao Da Silva»: ohne Tilde, ohne zweiten Familiennamen. Die AHV-Nummer ist gleich. Welche Schreibweise ist die amtliche? Ein exakter Namensvergleich hätte ihn verpasst.',
+        A7: 'Nina Studer, gleiche AHV-Nummer: Sie hat von 2019 bis 2024 in Brunnwil gewohnt und ist nach Hinterau zurückgezogen.',
+        A8: 'Auch das ist Nina Studer: ihr alter Eintrag aus der Kindheit, ohne AHV-Nummer. Die alte Software hat beim Rückzug einen neuen Eintrag angelegt, statt den alten zu reaktivieren. Das ist eine Dublette in der Quelle.',
+      },
+    },
+    zielfelder: [
+      { id: 'ahvn13', label: 'AHV-Nummer', quellen: ['ahv_nr'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1, gleiches Format. Die AHV-Nummer ist der stärkste Schlüssel, um Personen in beiden Registern zuzuordnen. Fehlt sie (wie beim alten Eintrag von Nina Studer), muss jemand von Hand abklären.',
+        transform: (r) => r.ahv_nr },
+      { id: 'name', label: 'Name', quellen: ['name'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1. Aber João Da Silva Pereira zeigt: Wenn die Person schon in Brunnwil erfasst ist, unterscheiden sich die Schreibweisen. Massgeblich ist der amtliche Name laut den Ausweis- bzw. Zivilstandsdokumenten, nicht die Version des grösseren Registers.',
+        transform: (r) => r.name },
+      { id: 'vorname', label: 'Vorname', quellen: ['vorname'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1. Achten Sie auf Sonderzeichen wie «ã» oder «é»: Die Zielanwendung muss sie speichern können, sonst wird aus João still «Joao».',
+        transform: (r) => r.vorname },
+      { id: 'geburtsdatum', label: 'Geburtsdatum', quellen: ['geb_datum'], regel: 'umwandeln', alternativ: [],
+        teilweise: 'Richtiges Feld, aber die Formate unterscheiden sich (TT.MM.JJJJ vs. JJJJ-MM-TT).',
+        erklaerung: 'Gleicher Inhalt, anderes Format: 21.06.1999 wird zu 1999-06-21. Eine einfache, sichere Umwandlung.',
+        transform: (r) => datumISO(r.geb_datum) },
+      { id: 'strasse', label: 'Strasse', quellen: ['strasse'], regel: 'aufteilen', alternativ: [],
+        teilweise: 'Das Quellfeld stimmt, aber es enthält Strasse UND Hausnummer. Welche Regel trennt das?',
+        erklaerung: '«Kirchweg 3a» wird in Strasse und Hausnummer aufgeteilt, wie es auch der Adressstandard eCH-0010 vorsieht. Was passiert bei «Weid», einem Hofnamen ohne Nummer? Aufteilregeln brauchen Ausnahmen, und jemand muss sie festlegen.',
+        transform: (r) => adresse(r.strasse)[0] },
+      { id: 'hausnummer', label: 'Hausnummer', quellen: ['strasse'], regel: 'aufteilen', alternativ: [],
+        teilweise: 'Das Quellfeld stimmt, aber es enthält Strasse UND Hausnummer. Welche Regel trennt das?',
+        hinweis: 'In Hinterau gibt es kein eigenes Feld für die Hausnummer. Wo steckt sie?',
+        erklaerung: 'Gleiche Aufteilung wie bei der Strasse: der Teil am Ende, inklusive Zusatz wie «a».',
+        transform: (r) => adresse(r.strasse)[1] },
+      { id: 'egid', label: 'EGID', quellen: ['egid'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1. Der EGID ist ein eidgenössischer Identifikator für das Gebäude, nicht für die Gemeinde. Er ändert sich durch die Fusion nicht. Ein amtlicher Identifikator erspart jede Übersetzung.',
+        transform: (r) => r.egid },
+      { id: 'zivilstand', label: 'Zivilstand', quellen: ['zivilstand'], regel: 'wertetabelle', alternativ: [],
+        teilweise: 'Richtiges Feld, aber die Codes sind verschieden (LED/VH/… vs. eCH-0011-Codes). Welche Regel übersetzt Codes?',
+        erklaerung: 'Codes werden über eine Wertetabelle übersetzt. Die Tabelle unten zeigt, dass zwei Codes von Hinterau gar keinen Zivilstand beschreiben.',
+        transform: (r) => ZIVIL[r.zivilstand] || '1 ledig' },
+      { id: 'zuzugsdatum', label: 'Zuzugsdatum', quellen: ['zuzug'], regel: 'entscheid', alternativ: [],
+        hinweis: 'Gleicher Feldname, aber lesen Sie die Beschreibungen beider Felder.',
+        teilweise: 'Gleicher Feldname, aber lesen Sie die Beschreibungen beider Felder.',
+        erklaerung: 'Gleicher Name, andere Bedeutung: In Hinterau ist es der Zuzug in die Gemeinde, in Brunnwil der Einzug in die aktuelle Wohnung. Wer seit 2015 in Hinterau wohnt und 2020 umgezogen ist, hätte in Brunnwil das falsche Datum. Dazu kommt: Was heisst «Zuzug in die Gemeinde» nach der Fusion? Die Wohnsitzdauer kann zählen, etwa bei Einbürgerungen. Ein Fachentscheid ist nötig, vielleicht ein zusätzliches Feld.' },
+      { id: 'bemerkungen', label: 'Bemerkungen', quellen: ['notiz'], regel: 'entscheid', alternativ: [],
+        hinweis: 'Technisch passt es. Lesen Sie die Beispielwerte und wer die Bemerkungen in Brunnwil sieht.',
+        teilweise: 'Technisch passt es. Lesen Sie die Beispielwerte und wer die Bemerkungen in Brunnwil sieht.',
+        erklaerung: 'Nicht migrieren, bis Datenschutz und Fachbereich entschieden haben. In den Notizen stehen Sozialhilfe und eine KESB-Beistandschaft, also besonders schützenswerte Personendaten. In Brunnwil lesen sie auch Steueramt und Werkdienste. Diese Angaben gehören in die Akten der zuständigen Stellen, nicht ins Einwohnerregister. Eine Notiz ist aber wichtig: Die Auskunftssperre von Sandra Bühler muss übernommen werden, als strukturierte Sperre, nicht als Freitext.' },
+    ],
+    wertetabelle: {
+      quellFeld: 'zivilstand',
+      zielFeld: 'zivilstand',
+      titel: 'Zivilstand nach eCH-0011 übersetzen',
+      quellwerte: [
+        { code: 'LED', label: 'ledig' },
+        { code: 'VH', label: 'verheiratet' },
+        { code: 'VW', label: 'verwitwet' },
+        { code: 'GS', label: 'geschieden' },
+        { code: 'GT', label: 'getrennt' },
+        { code: 'EP', label: 'eingetragene Partnerschaft' },
+        { code: 'KO', label: 'Konkubinat' },
+      ],
+      zielwerte: ['1 ledig', '2 verheiratet', '3 verwitwet', '4 geschieden', '5 unverheiratet', '6 in eingetragener Partnerschaft', '7 aufgelöste Partnerschaft', '9 unbekannt'],
+      loesung: { LED: '1 ledig', VH: '2 verheiratet', VW: '3 verwitwet', GS: '4 geschieden', GT: '2 verheiratet', EP: '6 in eingetragener Partnerschaft', KO: 'entscheid' },
+      erklaerungen: {
+        LED: 'Eindeutig.',
+        VH: 'Eindeutig.',
+        VW: 'Eindeutig.',
+        GS: 'Eindeutig.',
+        GT: '«Getrennt» ist kein Zivilstand. Wer getrennt lebt, auch gerichtlich getrennt, bleibt bis zur Scheidung verheiratet. Brunnwil hat Sandra Bühler deshalb richtig als «verheiratet» erfasst. Die Information «getrennt» geht verloren; ob sie anderswo gebraucht wird, muss die Fachseite klären.',
+        EP: 'Eindeutig. Seit dem 1. Juli 2022 (Ehe für alle) können keine neuen eingetragenen Partnerschaften mehr begründet werden. Bestehende bleiben bestehen, darum gibt es den Code weiterhin.',
+        KO: 'Kein Zielwert passt. Konkubinat ist eine Lebensform, kein Zivilstand. Jonas Keller ist rechtlich ledig, geschieden oder verwitwet. Das weiss das Zivilstandsregister (Infostar), nicht die Migration. Auch «9 unbekannt» würde den Fehler in der Quelle nur verstecken. Die Einwohnerkontrolle muss den Zivilstand abklären.',
+      },
+      standardHinweis: 'Der Informatikdienstleister hat programmiert: Unbekannte Zivilstandscodes werden zu «1 ledig», weil das Feld in Brunnwil ein Pflichtfeld ist und «ledig» der häufigste Wert ist.',
+    },
+    synonyme: [['notiz', 'bemerkungen'], ['notizkanzlei', 'bemerkungen'], ['ahvnr', 'ahvn13'], ['gebdatum', 'geburtsdatum']],
+    qualitaetsregeln: [
+      { id: 'ahv', text: 'AHV-Nummer fehlt oder hat kein gültiges Format', verletzt: (z) => !/^756\.\d{4}\.\d{4}\.\d{2}$/.test(String(z.ahvn13 || '')) },
+      { id: 'dublette', text: 'Dublette: gleicher Name, Vorname und gleiches Geburtsdatum wie ein anderer Datensatz',
+        verletzt: (z, alle) => alle.filter((x) => x.name === z.name && x.vorname === z.vorname && x.geburtsdatum === z.geburtsdatum).length > 1 },
+      { id: 'offen', text: 'Zivilstand nicht übersetzbar, Entscheid offen', verletzt: (z) => String(z.zivilstand).indexOf('Entscheid') >= 0 },
+    ],
+    aenderung: {
+      titel: 'Neuer Code «AP» in der Übergangszeit',
+      beschreibung:
+        'Zwei Monate vor der Fusion: Die Partnerschaft von Thomas Gerber wird gerichtlich aufgelöst. Die alte Software von Hinterau kennt dafür keinen Code. ' +
+        'Die Kanzlei ergänzt ihre lokale Codeliste um <strong>AP = aufgelöste Partnerschaft</strong> und verwendet ihn auch für einen Neuzuzüger. ' +
+        'Fachlich ist das richtig, eCH-0011 kennt diesen Zivilstand. Nur: Niemand meldet die neue Codeliste dem Informatikdienstleister. Die nächtliche Probemigration läuft weiter.',
+      datensaetze: datensaetzeA.map((d) => (d._id === 'A1' ? { ...d, zivilstand: 'AP' } : d))
+        .concat([{ _id: 'A9', pers_nr: '2433', name: 'Roth', vorname: 'Daniel', geb_datum: '14.09.1968', ahv_nr: '756.8901.2345.88', strasse: 'Dorfstrasse 30', egid: '1904298', zivilstand: 'AP', zuzug: '01.10.2026', meldestatus: 'H', notiz: '' }]),
+      betroffen: ['A1', 'A9'],
+      wirkung:
+        'Der neue Code «AP» steht in keiner Wertetabelle. Die Migration setzt ihn still auf den Standardwert «1 ledig». ' +
+        'Thomas Gerber und Daniel Roth gelten in Brunnwil als ledig, obwohl es den richtigen Code «7 aufgelöste Partnerschaft» gibt. «Ledig» ist ein gültiger eCH-Code, darum schlägt auch keine Formatprüfung an. ' +
+        'Der falsche Zivilstand geht an alle Stellen, die Daten aus dem Register beziehen. Kein Job bricht ab, kein Alarm geht los.',
+    },
+    zustaendigkeit: [
+      { id: 'z1', entscheid: 'Festlegen, wie der neue Code «AP» übersetzt wird, und Codelisten bis zur Fusion einfrieren',
+        hinweis: 'Typisch: die Projektleitung der Fusion mit den Einwohnerdiensten beider Gemeinden als Fachverantwortliche. Der Informatikdienstleister setzt um, entscheidet aber nicht über die Bedeutung eines Zivilstands.' },
+      { id: 'z2', entscheid: 'Sicherstellen, dass unbekannte Codes einen Alarm auslösen statt still «ledig» zu werden',
+        hinweis: 'Geteilt: Ein Data Steward (z. B. die Leitung Einwohnerdienste) definiert die Regel «unbekannter Code = Fehler», der Informatikdienstleister baut die Prüfung, und jemand muss den Alarm auch lesen.' },
+      { id: 'z3', entscheid: 'Entscheiden, ob und welche Notizen der Kanzlei Hinterau ins neue Register dürfen',
+        hinweis: 'Die Gemeinde als verantwortliches Organ, beraten durch die zuständige Datenschutzstelle. Sozialhilfe- und KESB-Angaben sind keine Frage der Technik. Die Auskunftssperre dagegen muss mit, aber strukturiert.' },
+      { id: 'z4', entscheid: 'Festlegen, was mit Datensätzen weggezogener und verstorbener Personen geschieht: migrieren, archivieren oder löschen',
+        hinweis: 'Records Management bzw. Gemeindearchiv, nach den Vorgaben des kantonalen Archivrechts und oft in Absprache mit dem Staatsarchiv. Nicht die IT: Wer einfach alles migriert, vermischt Registerdaten mit Archivgut. Wer einfach löscht, verletzt die Archivpflicht.' },
+    ],
+    bemerkt: {
+      frage: 'Wer hätte bemerkt, dass Personen mit aufgelöster Partnerschaft plötzlich als ledig geführt werden?',
+      optionen: [
+        { id: 'buerger', text: 'Thomas Gerber selbst, wenn er ein Dokument mit falschem Zivilstand erhält und am Schalter reklamiert',
+          einordnung: 'So passiert es in der Praxis oft: Monate später, ausgelöst durch Betroffene. Bis dahin sind die falschen Daten schon an andere Stellen weitergegeben.' },
+        { id: 'monitoring', text: 'Eine automatische Prüfung: «unbekannter Code → Fehler statt Standardwert»',
+          einordnung: 'Richtig, wenn es sie gibt. Sie entsteht nur, wenn jemand die Qualitätsregel definiert hat und der Alarm jemandem gehört.' },
+        { id: 'vertrag', text: 'Die Projektleitung der Fusion, weil Änderungen an Codelisten in der Übergangszeit gemeldet werden müssen',
+          einordnung: 'Der beste Weg: Der Bruch entsteht gar nicht erst. Das setzt eine verbindliche Abmachung voraus, wer Codelisten ändern darf und wem das gemeldet wird.' },
+        { id: 'statistik', text: 'Die Plausibilitätsprüfung bei der nächsten Lieferung an die Statistik von Kanton oder Bund',
+          einordnung: 'Eher nicht. Solche Prüfungen finden ungültige Werte. «1 ledig» ist ein gültiger Wert. Formal korrekte, inhaltlich falsche Daten fallen dort kaum auf.' },
+        { id: 'niemand', text: 'Ehrlich gesagt: niemand',
+          einordnung: 'Die ehrlichste Antwort in vielen Verwaltungen. Genau das ist «Mapping-Schuld»: Die Übersetzung lebt weiter, aber niemand pflegt sie. Nach der Fusion fragt niemand mehr, woher ein Code kam.' },
+      ],
+    },
+    standard: {
+      name: 'eCH-Standards für Personendaten (eCH-0011, eCH-0044, eCH-0010)',
+      text: 'Die Standards des Vereins eCH legen fest, wie Personendaten (eCH-0011, z. B. der Zivilstand), die Identifikation von Personen (eCH-0044) und Postadressen (eCH-0010) aussehen. Richten sich beide Seiten danach, lautet die Frage nicht mehr «Hinterau oder Brunnwil?», sondern «Wer liefert standardkonform?». Und sie macht sichtbar: Ist die Anwendung von Brunnwil das Ziel, weil sie besser ist, oder nur, weil Brunnwil grösser ist?',
+    },
+    notizImpulse: [
+      'Woran haben Sie erkannt, dass zwei Einträge dieselbe Person sind? Hat die AHV-Nummer genügt, und was tun Sie, wenn sie fehlt?',
+      'Welches Feld hat Sie am längsten beschäftigt? Und welche Angaben gehören gar nicht ins Einwohnerregister?',
+      'Der Algorithmus war beim «Zuzugsdatum» sehr sicher. Wie hätten Sie bemerkt, dass er falsch liegt?',
+      'Wer würde bei Ihnen einen falschen Zivilstand bemerken, und wer müsste ihn korrigieren? Wer entscheidet, was ins Archiv geht?',
+      'Ist die Anwendung von Brunnwil das Ziel, weil sie besser ist oder weil Brunnwil grösser ist? Wer müsste sich in Ihrer Organisation bewegen?',
+    ],
+  });
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* Fall 5 – KMU: Offerttool → Buchhaltungssoftware (fiktive Hagmatt Bau AG) */
+(function (root) {
+  const FAELLE = (root.FAELLE = root.FAELLE || []);
+
+  const ERTRAG = { PA: 'Werkvertrag', EP: 'Werkvertrag', RE: 'Regie', GA: '⚠ Entscheid offen' };
+  // «Firma, z. H. Kontaktperson» oder «Firma / Kontaktperson» – so tippen es die Bauleiter
+  const kundeTeil = (s, i) => (String(s || '').split(/\s*(?:,\s*z\.\s*H\.|\/)\s*/i)[i] || '').trim();
+  // Die Schnittstelle rechnet mit dem MWST-Normalsatz 7.7 %, fest eingetragen
+  const netto = (s) => {
+    const n = parseFloat(String(s || '').replace(/'/g, ''));
+    return isNaN(n) ? '' : (n / 1.077).toFixed(2);
+  };
+  const tage = (s) => {
+    const t = String(s || '');
+    const m = t.match(/(\d+)\s*Tage\s*netto/i) || t.match(/(\d+)\s*Tage/i);
+    return m ? m[1] : '';
+  };
+
+  const datensaetzeA = [
+    { _id: 'A1', offert_nr: 'OF-23-104', kunde: 'Bergsicht Liegenschaften AG, z. H. Rita Gerber', uid: 'CHE-112.457.390', ort: 'Luzern', egid: '245117', betrag: "86'160.00", zahlungsfrist: '30 Tage netto', auftragsart: 'PA', projekt: 'MFH Lindenstrasse 12, Fassadensanierung', bemerkung: '' },
+    { _id: 'A2', offert_nr: 'OF-23-109', kunde: 'Thomas und Sandra Brunner', uid: '', ort: 'Kriens', egid: '', betrag: "25'309.50", zahlungsfrist: '10 Tage 2 % Skonto, 30 Tage netto', auftragsart: 'RE', projekt: 'EFH Brunner, Umbau Küche und Bad', bemerkung: 'Zahlt schlecht, Betreibung 2022 – nur gegen Akonto weiterarbeiten' },
+    { _id: 'A3', offert_nr: 'OF-23-112', kunde: 'Wohnbaugenossenschaft Talacker, z. H. Peter Amrein', uid: 'CHE-105.882.614', ort: 'Emmen', egid: '1502233', betrag: "53'850.00", zahlungsfrist: '30 Tage netto', auftragsart: 'EP', projekt: 'Siedlung Talacker, Balkonsanierung Haus C', bemerkung: '' },
+    { _id: 'A4', offert_nr: 'OF-23-114', kunde: 'Wartmann Verwaltungen AG / Daniel Bucher', uid: 'CHE-321.654.987', ort: 'Luzern', egid: '245130', betrag: "12'924.00", zahlungsfrist: 'nach Absprache mit Chef', auftragsart: 'RE', projekt: 'Geschäftshaus Seestrasse 4, Wasserschaden', bemerkung: 'Mieterin 3. OG nach Spitalaufenthalt, nur mit Voranmeldung arbeiten' },
+    { _id: 'A5', offert_nr: 'OF-23-115', kunde: 'Wohnbaugenossenschaft Talacker, z.H. Peter Amrein', uid: 'CHE-105.882.614', ort: 'Emmen', egid: '1502233', betrag: "55'465.50", zahlungsfrist: '30 Tage netto', auftragsart: 'EP', projekt: 'Siedlung Talacker, Balkone Haus C (revidiert)', bemerkung: 'Ersetzt OF-23-112 nach Begehung mit Hr. Amrein' },
+    { _id: 'A6', offert_nr: 'OF-23-121', kunde: 'Bergsicht Liegenschaften AG, z. H. Rita Gerber', uid: 'CHE-112.457.390', ort: 'Luzern', egid: '245140', betrag: "21'540.00", zahlungsfrist: '30 Tage', auftragsart: 'PA', projekt: 'MFH Lindenstrasse 14, Dachrinnen ersetzen', bemerkung: 'Schlüssel bei Hauswartin Frau Kälin' },
+    { _id: 'A7', offert_nr: 'OF-23-124', kunde: 'Bäckerei Odermatt GmbH, z. H. Josef Odermatt', uid: 'CHE-198.364.205', ort: 'Stans', egid: '503318', betrag: '0.00', zahlungsfrist: '', auftragsart: 'GA', projekt: 'Backstube, Risse Bodenplatte', bemerkung: 'Reklamation Risse, Chef hat Garantie mündlich zugesagt' },
+  ];
+
+  FAELLE.push({
+    id: 'kmu',
+    nr: 5,
+    titel: 'Baufirma',
+    branche: 'KMU · Bau · Immobilien',
+    kurz: 'Angenommene Offerten aus dem Offerttool sollen automatisch in die Buchhaltungssoftware.',
+    firma: 'Hagmatt Bau AG (fiktiv)',
+    story:
+      '<p>Die <strong>Hagmatt Bau AG</strong> ist ein Familienunternehmen mit rund 40 Mitarbeitenden: Umbauten, Sanierungen, Hochbau. ' +
+      'Viele Aufträge kommen von <strong>Liegenschaftsverwaltungen</strong> und Wohnbaugenossenschaften, dazu von Privaten.</p>' +
+      '<p>Die Bauleiter offerieren im <strong>Offerttool</strong>. Angenommene Offerten tippt die Buchhalterin (60 %) bisher von Hand in die ' +
+      '<strong>Buchhaltungssoftware</strong> ab, wo sie Aufträge, Rechnungen und Mahnungen führt. Das soll aufhören: Angenommene Offerten sollen automatisch hinüber. ' +
+      'Ein Bekannter des Chefs, der «etwas mit IT macht», richtet die Schnittstelle ein und sagt: <em>«Sag mir einfach, welches Feld wohin gehört.»</em> Sie sollen diese Tabelle erstellen.</p>' +
+      '<p>Einen Data Owner gibt es nicht: «Das entscheidet der Chef.» Und Bauleiter Reto Imfeld führt nebenbei eine eigene <strong>Excel-Liste</strong> mit allen Offerten, ' +
+      '«weil das Offerttool das nicht kann». Wir sind im Herbst 2023.</p>' +
+      '<p class="muted small">Gleich gelagert in vielen KMU: Offerte ↔ Buchhaltung, Rapporte ↔ Fakturierung, Webshop ↔ Warenwirtschaft.</p>',
+    systemA: {
+      name: 'Offerttool Bauleitung',
+      kurzname: 'Offerttool',
+      rolle: 'Quelle',
+      beschreibung: 'Angenommene Offerten, erfasst von den Bauleitern. Beträge so, wie sie der Kunde auf der Offerte sieht.',
+      felder: [
+        { id: 'offert_nr', name: 'Offert-Nr.', typ: 'Text', beschreibung: 'Nummer der Offerte, vergeben vom Offerttool.' },
+        { id: 'kunde', name: 'Kunde', typ: 'Text', beschreibung: 'Wie der Bauleiter es tippt, meist «Firma, z. H. Kontaktperson».' },
+        { id: 'uid', name: 'UID', typ: 'Text', beschreibung: 'Unternehmens-Identifikationsnummer (CHE-…), bei Firmenkunden.' },
+        { id: 'ort', name: 'Ort', typ: 'Text', beschreibung: 'Ort der Kundenadresse.' },
+        { id: 'egid', name: 'EGID', typ: 'Zahl', beschreibung: 'Eidgenössischer Gebäudeidentifikator aus dem GWR, falls der Bauleiter ihn kennt.' },
+        { id: 'betrag', name: 'Betrag (CHF)', typ: 'Betrag', beschreibung: 'Offertsumme inkl. MWST, wie auf der Offerte.' },
+        { id: 'zahlungsfrist', name: 'Zahlungsfrist', typ: 'Text', beschreibung: 'Zahlungsbedingungen als Text, z. B. «30 Tage netto».' },
+        { id: 'auftragsart', name: 'Auftragsart', typ: 'Code', beschreibung: 'PA = Pauschalpreis, EP = Einheitspreise nach Ausmass, RE = Regie, GA = Garantiearbeit.' },
+        { id: 'projekt', name: 'Projekt', typ: 'Text', beschreibung: 'Baustelle: Objekt und Arbeiten, wie der Bauleiter sie nennt.' },
+        { id: 'bemerkung', name: 'Bemerkung', typ: 'Freitext', beschreibung: 'Interne Notiz der Bauleitung.' },
+      ],
+      datensaetze: datensaetzeA,
+    },
+    systemB: {
+      name: 'Buchhaltungssoftware',
+      kurzname: 'Buchhaltung',
+      rolle: 'Ziel',
+      beschreibung: 'Aufträge und Debitoren, gepflegt von der Buchhalterin. Aus jedem Auftrag entstehen Rechnungen und Mahnungen. Einige Aufträge hat sie schon von Hand erfasst.',
+      felder: [
+        { id: 'offert_nr', name: 'Offert-Nr.', typ: 'Text', beschreibung: 'Referenz auf die Offerte; leer, wenn unbekannt.' },
+        { id: 'firma', name: 'Firma', typ: 'Text', beschreibung: 'Rechnungsempfänger, Pflichtfeld.' },
+        { id: 'kontaktperson', name: 'Kontaktperson', typ: 'Text', beschreibung: 'Erscheint auf der Rechnung als «z. H.».' },
+        { id: 'uid', name: 'UID', typ: 'Text', beschreibung: 'UID des Kunden (CHE-…).' },
+        { id: 'ort', name: 'Ort', typ: 'Text', beschreibung: 'Ort der Rechnungsadresse.' },
+        { id: 'egid', name: 'Objekt-Ref. (EGID)', typ: 'Zahl', beschreibung: 'Wird auf die Rechnung gedruckt, damit die Verwaltung sie der richtigen Liegenschaft belasten kann.' },
+        { id: 'betrag_netto', name: 'Betrag netto (CHF)', typ: 'Betrag', beschreibung: 'Ohne MWST. Die Software rechnet die MWST beim Fakturieren selbst dazu.' },
+        { id: 'zahlungsfrist', name: 'Zahlungsfrist (Tage)', typ: 'Zahl', beschreibung: 'Anzahl Tage; steuert Fälligkeit und Mahnlauf.' },
+        { id: 'ertragsart', name: 'Ertragsart', typ: 'Auswahl', beschreibung: 'Werkvertrag, Regie oder Service/Unterhalt. Bestimmt das Ertragskonto.' },
+        { id: 'projekt', name: 'Projekt', typ: 'Zahl', beschreibung: 'Kostenträger-Nummer in der Buchhaltung, für die Nachkalkulation.' },
+        { id: 'rechnungstext', name: 'Bemerkung', typ: 'Freitext', beschreibung: 'Wird auf Rechnung und Mahnungen gedruckt.' },
+      ],
+      datensaetze: [
+        { _id: 'B1', offert_nr: 'OF-23-104', firma: 'Bergsicht Liegenschaften AG', kontaktperson: 'Rita Gerber', uid: 'CHE-112.457.390', ort: 'Luzern', egid: '245117', betrag_netto: '80000.00', zahlungsfrist: '30', ertragsart: 'Werkvertrag', projekt: '2301', rechnungstext: 'Zahlbar ohne Abzug' },
+        { _id: 'B2', offert_nr: 'OF-23-112', firma: 'Wohnbaugenossenschaft Talacker', kontaktperson: 'Peter Amrein', uid: 'CHE-105.882.614', ort: 'Emmen', egid: '1502233', betrag_netto: '50000.00', zahlungsfrist: '30', ertragsart: 'Werkvertrag', projekt: '2304', rechnungstext: 'Rechnung bitte im Doppel' },
+        { _id: 'B3', offert_nr: '23-121', firma: 'Bergsicht Liegenschaften', kontaktperson: 'R. Gerber', uid: '', ort: 'Luzern', egid: '245140', betrag_netto: '20000.00', zahlungsfrist: '30', ertragsart: 'Werkvertrag', projekt: '2307', rechnungstext: '' },
+        { _id: 'B4', offert_nr: '', firma: 'Brunner Thomas', kontaktperson: '', uid: '', ort: 'Kriens', egid: '', betrag_netto: '23500.00', zahlungsfrist: '30', ertragsart: 'Regie', projekt: '2305', rechnungstext: '' },
+        { _id: 'B5', offert_nr: 'OF-23-087', firma: 'Wartmann Verwaltungen AG', kontaktperson: 'D. Bucher', uid: 'CHE-321.654.987', ort: 'Luzern', egid: '245098', betrag_netto: '4200.00', zahlungsfrist: '30', ertragsart: 'Regie', projekt: '2295', rechnungstext: 'Zahlbar ohne Abzug' },
+      ],
+    },
+    matchAufgabe: {
+      frage: 'Welcher Eintrag in der Buchhaltung gehört zum selben Auftrag wie die Offerte im Offerttool?',
+      loesung: { A1: 'B1', A2: 'B4', A3: 'B2', A4: 'keins', A5: 'B2', A6: 'B3', A7: 'keins' },
+      erklaerungen: {
+        A1: 'Gleiche Offert-Nr., gleiche UID, gleicher EGID. Der einfache Fall, und netto 80 000 entspricht brutto 86 160 bei 7.7 % MWST.',
+        A2: 'Die Buchhalterin hat den Auftrag ohne Offert-Nr. erfasst, Name umgedreht («Brunner Thomas»), Sandra fehlt. Erkennbar nur über Ort, Ertragsart und den Betrag (25 309.50 brutto = 23 500 netto).',
+        A3: 'Gleiche Offert-Nr. und gleicher EGID. Aber Achtung: Zu diesem Auftrag gibt es eine zweite Offerte (A5).',
+        A4: 'Wartmann Verwaltungen ist in der Buchhaltung schon da, aber mit einem früheren Auftrag (andere Offert-Nr., anderes Gebäude). Gleicher Kunde heisst nicht gleicher Auftrag.',
+        A5: 'Die revidierte Offerte ersetzt OF-23-112. Im Offerttool sind beide als «angenommen» markiert, in der Buchhaltung steht noch der alte Betrag. Ohne Entscheid entstehen zwei Aufträge und womöglich zwei Rechnungen.',
+        A6: 'Gleicher EGID und gleicher Nettobetrag. Die Offert-Nr. ist ohne «OF-» erfasst, die Firma ohne «AG». Ein exakter Vergleich der Nummer würde scheitern.',
+        A7: 'Garantiearbeit für 0 Franken: Es gibt nichts zu verrechnen. Gehört so ein Auftrag überhaupt in die Buchhaltung?',
+      },
+    },
+    zielfelder: [
+      { id: 'offert_nr', label: 'Offert-Nr.', quellen: ['offert_nr'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1. Über diese Nummer bleiben Offerte und Auftrag verbunden. Wird sie von Hand anders geschrieben («23-121»), findet die nächste Übertragung den Auftrag nicht mehr und legt ihn doppelt an.',
+        transform: (r) => r.offert_nr },
+      { id: 'firma', label: 'Firma', quellen: ['kunde'], regel: 'aufteilen', alternativ: [],
+        teilweise: 'Das Quellfeld stimmt, aber «Kunde» enthält Firma UND Kontaktperson. Welche Regel trennt das?',
+        erklaerung: '«Kunde» wird beim «z. H.» aufgeteilt. Die Bauleiter schreiben aber auch «z.H.» oder «/». Und bei Privaten («Thomas und Sandra Brunner») gibt es keine Firma: Dann landet der ganze Name im Feld Firma. Jemand muss festlegen, ob das so gewollt ist.',
+        transform: (r) => kundeTeil(r.kunde, 0) },
+      { id: 'kontaktperson', label: 'Kontaktperson', quellen: ['kunde'], regel: 'aufteilen', alternativ: [],
+        teilweise: 'Das Quellfeld stimmt, aber «Kunde» enthält Firma UND Kontaktperson. Welche Regel trennt das?',
+        erklaerung: 'Gleiche Aufteilung wie bei der Firma: der Teil nach «z. H.» oder «/». Bei Privaten bleibt das Feld leer.',
+        transform: (r) => kundeTeil(r.kunde, 1) },
+      { id: 'uid', label: 'UID', quellen: ['uid'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1, gleiches Format (CHE-123.456.789). Die UID ist ein amtlicher Identifikator und darum ein guter Schlüssel für Firmenkunden. Nicht verwechseln mit der MWST-Nummer: Diese trägt zusätzlich den Zusatz «MWST» und existiert nur, wenn die Firma mehrwertsteuerpflichtig ist.',
+        transform: (r) => r.uid },
+      { id: 'ort', label: 'Ort', quellen: ['ort'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1, gleiche Bedeutung, gleiches Format. Ob die Kundenadresse im Offerttool auch die Rechnungsadresse ist, sollte man trotzdem einmal klären.',
+        transform: (r) => r.ort },
+      { id: 'egid', label: 'Objekt-Ref. (EGID)', quellen: ['egid'], regel: 'uebernehmen', alternativ: [],
+        erklaerung: '1:1. Der EGID aus dem eidgenössischen Gebäude- und Wohnungsregister (GWR) identifiziert das Gebäude eindeutig, anders als «MFH Lindenstrasse 12». Für Verwaltungskunden ist er Gold wert: Die Rechnung landet bei der richtigen Liegenschaft. Er fehlt aber, wenn der Bauleiter ihn nicht kennt.',
+        transform: (r) => r.egid },
+      { id: 'betrag_netto', label: 'Betrag netto (CHF)', quellen: ['betrag'], regel: 'umwandeln', alternativ: [],
+        teilweise: 'Richtiges Feld, aber lesen Sie die Beschreibungen: brutto oder netto?',
+        erklaerung: 'Das Offerttool zeigt den Betrag inkl. MWST, die Buchhaltung braucht ihn ohne. Also: Apostroph entfernen und durch 1.077 teilen (MWST-Normalsatz 7.7 %). 86 160.00 wird zu 80 000.00. Der Satz steht fest in der Umrechnung. Was passiert, wenn er sich ändert?',
+        transform: (r) => netto(r.betrag) },
+      { id: 'zahlungsfrist', label: 'Zahlungsfrist (Tage)', quellen: ['zahlungsfrist'], regel: 'umwandeln', alternativ: [],
+        teilweise: 'Richtiges Feld, aber Text wird zu einer Zahl. Welche Regel ist das?',
+        erklaerung: 'Aus «30 Tage netto» wird 30. Der Skonto bei Brunner («10 Tage 2 %») geht dabei verloren, und «nach Absprache mit Chef» lässt sich gar nicht umwandeln. Der Mahnlauf braucht aber eine Zahl.',
+        transform: (r) => tage(r.zahlungsfrist) },
+      { id: 'ertragsart', label: 'Ertragsart', quellen: ['auftragsart'], regel: 'wertetabelle', alternativ: [],
+        teilweise: 'Richtiges Feld, aber die Werte sind verschieden (PA/EP/RE/GA vs. Werkvertrag/Regie/…). Welche Regel übersetzt Codes?',
+        erklaerung: 'Codes werden über eine Wertetabelle übersetzt. Die Tabelle unten zeigt, dass eine Garantiearbeit buchhalterisch eine eigene Frage ist.',
+        transform: (r) => ERTRAG[r.auftragsart] || 'Werkvertrag' },
+      { id: 'projekt', label: 'Projekt', quellen: ['projekt'], regel: 'entscheid', alternativ: [],
+        hinweis: 'Gleicher Feldname, aber lesen Sie die Beschreibungen beider Felder.',
+        teilweise: 'Gleicher Feldname, aber lesen Sie die Beschreibungen beider Felder.',
+        erklaerung: 'Gleicher Name, andere Bedeutung: Im Offerttool ist «Projekt» die Baustelle in Worten, in der Buchhaltung ein Kostenträger mit Nummer. Gehören die zwei Offerten für Haus C auf einen Kostenträger? Jede Baustelle auf einen eigenen? Das ist ein Entscheid für die Nachkalkulation, also für den Chef und die Buchhaltung, nicht für die Schnittstelle.' },
+      { id: 'rechnungstext', label: 'Bemerkung', quellen: ['bemerkung'], regel: 'entscheid', alternativ: [],
+        hinweis: 'Technisch passt es. Lesen Sie die Beispielwerte und wo die Bemerkung in der Buchhaltung erscheint.',
+        teilweise: 'Technisch passt es. Lesen Sie die Beispielwerte und wo die Bemerkung in der Buchhaltung erscheint.',
+        erklaerung: 'Nicht übertragen. Die Bemerkung der Buchhaltung wird auf Rechnung und Mahnung gedruckt. Herr Brunner bekäme «Zahlt schlecht, Betreibung 2022» schwarz auf weiss, die Verwaltung erführe vom Spitalaufenthalt einer Mieterin. Gesundheitsdaten sind nach Datenschutzgesetz besonders schützenswert, und die Pflichten gelten auch für ein KMU ohne Datenschutzstelle.' },
+    ],
+    wertetabelle: {
+      quellFeld: 'auftragsart',
+      zielFeld: 'ertragsart',
+      titel: 'Auftragsarten übersetzen',
+      quellwerte: [
+        { code: 'PA', label: 'Pauschalpreis' },
+        { code: 'EP', label: 'Einheitspreise nach Ausmass' },
+        { code: 'RE', label: 'Regie (nach Aufwand)' },
+        { code: 'GA', label: 'Garantiearbeit' },
+      ],
+      zielwerte: ['Werkvertrag', 'Regie', 'Service/Unterhalt'],
+      loesung: { PA: 'Werkvertrag', EP: 'Werkvertrag', RE: 'Regie', GA: 'entscheid' },
+      erklaerungen: {
+        PA: 'Eindeutig: ein Werkvertrag mit festem Preis.',
+        EP: 'Auch ein Werkvertrag, nur wird nach Ausmass abgerechnet. Für die Ertragsart spielt die Preisart keine Rolle, die Information geht aber verloren.',
+        RE: 'Eindeutig: Regiearbeit nach Aufwand.',
+        GA: 'Kein Zielwert passt. Eine Garantiearbeit bringt keinen Ertrag, sie kostet. «Service/Unterhalt» liegt nahe, würde aber Ertrag vortäuschen, wo keiner ist. Ob Garantiearbeiten überhaupt als Auftrag in die Buchhaltung gehören, etwa für eine Garantierückstellung, muss der Chef mit der Buchhaltung entscheiden.',
+      },
+      standardHinweis: 'Der Bekannte des Chefs hat programmiert: Unbekannte Auftragsarten werden zu «Werkvertrag». Und den MWST-Satz von 7.7 % hat er fest in die Umrechnung des Betrags geschrieben, «der ändert ja nie».',
+    },
+    synonyme: [['kunde', 'firma'], ['auftragsart', 'ertragsart'], ['bemerkung', 'rechnungstext']],
+    qualitaetsregeln: [
+      { id: 'frist', text: 'Zahlungsfrist fehlt, der Mahnlauf weiss nicht, wann die Rechnung fällig ist', verletzt: (z) => !z.zahlungsfrist },
+      { id: 'dublette', text: 'Möglicher Doppelauftrag: gleiche Firma und gleiches Gebäude wie ein anderer Datensatz',
+        verletzt: (z, alle) => !!z.egid && alle.filter((x) => x.firma === z.firma && x.egid === z.egid).length > 1 },
+      { id: 'offen', text: 'Ertragsart nicht übersetzbar, Entscheid offen', verletzt: (z) => String(z.ertragsart).indexOf('Entscheid') >= 0 },
+    ],
+    aenderung: {
+      titel: 'MWST-Satz 8.1 % ab 1. Januar 2024',
+      zeigeQuelle: 'betrag',
+      zeigeZiel: 'betrag_netto',
+      beschreibung:
+        'Für Leistungen ab dem <strong>1. Januar 2024</strong> gilt in der Schweiz der MWST-Normalsatz von <strong>8.1 %</strong> statt 7.7 %. ' +
+        'Der Hersteller des Offerttools stellt den Satz per Update um, die Buchhaltungssoftware ebenfalls. ' +
+        'Bauleiter Imfeld hat die Offerte für die Dachrinnen neu gerechnet und eine neue Offerte erfasst, zuerst wie immer in seiner Excel-Liste, wo er 8.1 % von Hand nachgeführt hat. ' +
+        'Die Umrechnung in der Schnittstelle teilt weiterhin durch 1.077. Der Bekannte des Chefs ist für drei Monate auf Reisen.',
+      datensaetze: datensaetzeA.map((d) => (d._id === 'A6' ? { ...d, betrag: "21'620.00" } : d))
+        .concat([{ _id: 'A8', offert_nr: 'OF-24-003', kunde: 'Bergsicht Liegenschaften AG, z. H. Rita Gerber', uid: 'CHE-112.457.390', ort: 'Luzern', egid: '245152', betrag: "32'430.00", zahlungsfrist: '30 Tage netto', auftragsart: 'PA', projekt: 'MFH Lindenstrasse 16, Balkongeländer', bemerkung: '' }]),
+      betroffen: ['A6', 'A8'],
+      wirkung:
+        'Die Offerten sind mit 8.1 % gerechnet, die Schnittstelle zieht aber nur 7.7 % ab. Die Nettobeträge in der Buchhaltung sind zu hoch: 20 074.28 statt 20 000.00, 30 111.42 statt 30 000.00. ' +
+        'Die Buchhaltungssoftware schlägt korrekt 8.1 % darauf, und die Rechnung an die Verwaltung liegt über der angenommenen Offerte. Kein Feld ist leer, keine Regel schlägt an, kein Alarm.',
+    },
+    zustaendigkeit: [
+      { id: 'z1', entscheid: 'Festlegen, mit welchem MWST-Satz die Schnittstelle rechnet, und wer ihn bei einer Änderung nachführt',
+        hinweis: 'Fachlich die Buchhaltung, technisch wer die Schnittstelle betreut, im KMU oft ein Externer oder eben ein Bekannter. Besser noch: Der Satz gehört gar nicht ins Mapping, sondern kommt aus einer zentralen Einstellung. Wichtig ist, dass es aufgeschrieben ist und nicht nur im Kopf einer Person.' },
+      { id: 'z2', entscheid: 'Entscheiden, ob Garantiearbeiten als Auftrag in die Buchhaltung gehören',
+        hinweis: 'Der Chef, zusammen mit der Buchhaltung. Im KMU ist der Inhaber faktisch der Data Owner, auch wenn ihn niemand so nennt. Fachbereich A, Fachbereich B und Owner sind oft dieselbe Person. Das Problem ist selten die Kompetenz, sondern dass der Entscheid nie formuliert wird.' },
+      { id: 'z3', entscheid: 'Entscheiden, was aus den Bemerkungen der Bauleitung in die Buchhaltung darf',
+        hinweis: 'Der Chef als Verantwortlicher, wenn nötig mit dem Treuhänder oder einer Datenschutzberatung. Ein KMU hat selten eine Datenschutzstelle, die Pflichten nach Datenschutzgesetz gelten trotzdem.' },
+      { id: 'z4', entscheid: 'Die Excel-Liste des Bauleiters ablösen oder offiziell machen',
+        hinweis: 'Chef und Bauleiter gemeinsam. Die Schattenliste gibt es, weil das Offerttool etwas nicht kann. Verbieten hilft wenig. Klären, was die Liste leistet, und es dorthin bringen, wo es alle sehen.' },
+    ],
+    bemerkt: {
+      frage: 'Wer hätte bemerkt, dass die Nettobeträge seit Januar zu hoch sind?',
+      optionen: [
+        { id: 'kunde', text: 'Die Liegenschaftsverwaltung, weil die Rechnung höher ist als die angenommene Offerte',
+          einordnung: 'Wahrscheinlich, denn Verwaltungen prüfen Rechnungen gegen Offerten, sie müssen sie den Eigentümern belegen. Private zahlen oft einfach. Der Fehler fällt also beim Kunden auf, nicht im Betrieb.' },
+        { id: 'buchhaltung', text: 'Die Buchhalterin bei der MWST-Abrechnung am Quartalsende',
+          einordnung: 'Eher nicht. Die MWST auf den Rechnungen ist in sich korrekt: 8.1 % auf einen zu hohen Nettobetrag. Die Abrechnung stimmt mit den Rechnungen überein, der Fehler liegt davor.' },
+        { id: 'excel', text: 'Der Bauleiter, wenn er seine Excel-Liste mit der Buchhaltung vergleicht',
+          einordnung: 'Er hätte die richtigen Zahlen. Aber er vergleicht nie: Die Liste ist für ihn, nicht für die Buchhaltung. Die Information ist da, nur am falschen Ort.' },
+        { id: 'pruefung', text: 'Eine automatische Prüfung: «Nettobetrag plus MWST = angenommener Offertbetrag»',
+          einordnung: 'Der beste Weg, und im KMU einfach umzusetzen. Er entsteht aber nur, wenn jemand die Regel formuliert und jemand die Meldung liest.' },
+        { id: 'niemand', text: 'Ehrlich gesagt: niemand',
+          einordnung: 'Bei Privatkunden gut möglich. Genau das ist «Mapping-Schuld»: Die Schnittstelle läuft weiter, aber niemand ist für sie zuständig, und ihr Betreuer ist auf Reisen.' },
+      ],
+    },
+    standard: {
+      name: 'Ein führendes System und amtliche Identifikatoren',
+      text: 'Ein eigener Datenstandard ist für ein KMU zu gross. Realistisch ist: Ein System wird verbindlich führend für Kunden und Aufträge, Steuersätze kommen aus einer zentralen Einstellung statt aus dem Mapping, und als Schlüssel dienen amtliche Nummern statt Freitext: die UID aus dem UID-Register für Firmenkunden und der EGID aus dem Gebäude- und Wohnungsregister (GWR) für Gebäude. Beide Register führt das Bundesamt für Statistik.',
+    },
+    notizImpulse: [
+      'Woran haben Sie erkannt, dass zwei Einträge zum selben Auftrag gehören, wenn die Offert-Nr. fehlte oder anders geschrieben war?',
+      'Welche Felder konnten Sie nur mappen, weil Sie wissen, wie eine Baufirma arbeitet (brutto/netto, Regie, Garantie)? Wer weiss das in Ihrer Organisation?',
+      'Der Algorithmus hielt «Projekt» und «Bemerkung» für Treffer. Wie hätten Sie den Fehler ohne Fachwissen bemerkt?',
+      'Wenn der Chef alles entscheidet, wer entscheidet dann über den MWST-Satz in der Schnittstelle? Wer hätte den Fehler bei Ihnen bemerkt?',
+      'Genügt in einem KMU «ein System ist führend», oder braucht es mehr? Was müsste der Chef dafür entscheiden, und was die Schattenliste aufgeben?',
+    ],
+  });
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
 /* Mapping-Übung – Oberfläche. Nutzt globalThis.Engine und globalThis.FAELLE. */
 (function () {
   'use strict';
@@ -1137,7 +2039,7 @@ select:focus, textarea:focus, input:focus { outline: 2px solid var(--accent-soft
       const zn = nachher.zeilen.find((x) => x._quelle === id);
       const alt = vorher.verstoesse.filter((x) => x.quelle === id).map((x) => x.regel);
       const alarm = nachher.verstoesse.some((x) => x.quelle === id && !alt.includes(x.regel));
-      return `<tr><td><span class="mono muted">${esc(id)}</span> ${esc(recLabel(fall.systemA, qn || qa))}</td>
+      return `<tr><td class="wrap"><span class="mono muted">${esc(id)}</span> ${esc(recLabel(fall.systemA, qn || qa))}</td>
         <td>${qa ? leerZelle(qa[qf]) : '<span class="leer">neu</span>'}</td><td class="chg">${leerZelle(qn && qn[qf])}</td>
         <td>${za ? leerZelle(za[zf]) : '<span class="leer">–</span>'}</td><td class="chg">${leerZelle(zn && zn[zf])}</td>
         <td>${alarm ? '<span class="st falsch">Alarm</span>' : '<span class="st offen">kein Alarm</span>'}</td></tr>`;
