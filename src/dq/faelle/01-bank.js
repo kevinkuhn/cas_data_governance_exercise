@@ -1,0 +1,153 @@
+/* DQ-Fall 1 – Bank Rosenau AG (fiktiv): Partnerstamm vor dem AGB-Versand */
+(function (root) {
+  const FAELLE = (root.DQ_FAELLE = root.DQ_FAELLE || []);
+
+  const STICHTAG = new Date(2026, 11, 1); // 01.12.2026
+  const datum = (s) => { const m = String(s || '').match(/^(\d{2})\.(\d{2})\.(\d{4})$/); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; };
+  const PLZ_ORT = { 8001: 'Zürich', 6900: 'Lugano', 8400: 'Winterthur', 5000: 'Aarau', 4051: 'Basel', 7534: 'Lü', 6003: 'Luzern', 3011: 'Bern', 9000: 'St. Gallen' };
+  const gross = (s) => String(s || '').toLowerCase().replace(/(^|[\s-])\S/g, (c) => c.toUpperCase());
+  const normalSchreibung = (s) => !s || (s !== s.toUpperCase() && /^[A-ZÄÖÜ]/.test(s));
+
+  FAELLE.push({
+    id: 'bank',
+    nr: 1,
+    titel: 'Kundenstamm',
+    branche: 'Bank · Finanzen',
+    firma: 'Bank Rosenau AG (fiktiv)',
+    kurz: 'Vor dem AGB-Versand per Post: Wie gut ist der Partnerstamm wirklich?',
+    story:
+      '<p>Die <strong>Bank Rosenau AG</strong> verschickt im Januar allen Kundinnen und Kunden ihre neuen AGB <strong>per Post</strong>. ' +
+      'Jede Rücksendung kostet, und eine nicht zugestellte AGB-Änderung ist ein Compliance-Risiko.</p>' +
+      '<p>Operations soll vorher «schnell die Datenqualität prüfen». Vor Ihnen liegt ein Auszug aus dem Partnerstamm des Kernbankensystems. ' +
+      'Erfasst werden die Daten in den Filialen, bei der Kontoeröffnung und bei Adressänderungen.</p>',
+    zweck: 'Die AGB müssen per Post zugestellt werden. Fachlich kritisch sind deshalb Strasse, PLZ, Ort und wie aktuell die Adresse ist.',
+    hinweisGenauigkeit: 'Zusatzinfo vom Schalter: Frau Monika Keller hat letzte Woche erwähnt, dass ihr Geburtsdatum der 21. Juli 1987 ist.',
+    stichtag: '01.12.2026',
+    datensatz: {
+      name: 'Partnerstamm (Auszug)',
+      felder: [
+        { id: 'partner_nr', name: 'Partner-Nr.' },
+        { id: 'nachname', name: 'Nachname' },
+        { id: 'vorname', name: 'Vorname' },
+        { id: 'geburtsdatum', name: 'Geburtsdatum' },
+        { id: 'strasse', name: 'Strasse' },
+        { id: 'plz', name: 'PLZ' },
+        { id: 'ort', name: 'Ort' },
+        { id: 'email', name: 'E-Mail' },
+        { id: 'adresse_bestaetigt', name: 'Adresse bestätigt am' },
+      ],
+      zeilen: [
+        { _id: 'R01', partner_nr: '100101', nachname: 'Muster', vorname: 'Anna', geburtsdatum: '14.03.1980', strasse: 'Bahnhofstrasse 12', plz: '8001', ort: 'Zürich', email: 'anna.muster@bluewin.ch', adresse_bestaetigt: '02.05.2025' },
+        { _id: 'R02', partner_nr: '100102', nachname: 'Rossi', vorname: 'Lucia', geburtsdatum: '30.07.1992', strasse: 'Via Nassa 5', plz: '6900', ort: 'Lugano', email: 'lucia.rossi@gmail.com', adresse_bestaetigt: '11.11.2021' },
+        { _id: 'R03', partner_nr: '100103', nachname: 'Brunner', vorname: 'Hans', geburtsdatum: '02.11.1955', strasse: 'Marktgasse 3', plz: '80O1', ort: 'Zürich', email: 'h.brunner@gmx.ch', adresse_bestaetigt: '03.03.2025' },
+        { _id: 'R04', partner_nr: '100104', nachname: 'Weber', vorname: 'Sandra', geburtsdatum: '01.01.1900', strasse: 'Seestrasse 44', plz: '8400', ort: 'Winterthur', email: 's.weber@gmx.ch', adresse_bestaetigt: '15.06.2024' },
+        { _id: 'R05', partner_nr: '100105', nachname: 'Meier', vorname: 'Hans-Peter', geburtsdatum: '21.09.1971', strasse: 'Rosenweg 8', plz: '5000', ort: 'Aarau', email: 'hp.meier@bluewin', adresse_bestaetigt: '20.01.2025' },
+        { _id: 'R06', partner_nr: '100106', nachname: 'Schmid', vorname: 'Laura', geburtsdatum: '05.05.1988', strasse: 'Kramgasse 10', plz: '8001', ort: 'Bern', email: 'laura.schmid@outlook.com', adresse_bestaetigt: '09.09.2025' },
+        { _id: 'R07', partner_nr: '100107', nachname: 'Nguyen', vorname: 'Thi Lan', geburtsdatum: '05.05.2001', strasse: '', plz: '4051', ort: 'Basel', email: 'thilan.nguyen@proton.me', adresse_bestaetigt: '12.12.2025' },
+        { _id: 'R08', partner_nr: '100108', nachname: 'Keller', vorname: 'Monika', geburtsdatum: '12.07.1987', strasse: 'Dorfstrasse 1', plz: '7534', ort: 'Lü', email: 'm.keller@bluewin.ch', adresse_bestaetigt: '08.08.2025' },
+        { _id: 'R09', partner_nr: '100109', nachname: 'Muster', vorname: 'Anna', geburtsdatum: '14.03.1980', strasse: 'Bahnhofstrasse 12', plz: '8001', ort: 'Zürich', email: 'anna.muster@bluewin.ch', adresse_bestaetigt: '02.05.2025' },
+        { _id: 'R10', partner_nr: '100110', nachname: 'Huber', vorname: 'Reto', geburtsdatum: '17.02.1964', strasse: 'Alpenstrasse 7', plz: '6003', ort: 'Luzern', email: 'r.huber@hispeed.ch', adresse_bestaetigt: '14.03.2016' },
+        { _id: 'R11', partner_nr: '100111', nachname: 'MÜLLER', vorname: 'peter', geburtsdatum: '03.08.1979', strasse: 'Gartenweg 2', plz: '3011', ort: 'Bern', email: '', adresse_bestaetigt: '10.10.2025' },
+        { _id: 'R12', partner_nr: '100112', nachname: 'Müller', vorname: 'Peter', geburtsdatum: '26.12.1950', strasse: 'Hauptstrasse 99', plz: '9000', ort: 'St. Gallen', email: 'peter.mueller@sunrise.ch', adresse_bestaetigt: '22.04.2019' },
+      ],
+    },
+    maengel: [
+      { id: 'M01', zeile: 'R03', feld: 'plz', dimension: 'gueltigkeit', regelErkennbar: true,
+        erklaerung: '«80O1» enthält den Buchstaben O statt einer Null. Eine Schweizer PLZ hat vier Ziffern; ein einfacher Formatcheck findet das.' },
+      { id: 'M02', zeile: 'R05', feld: 'email', dimension: 'gueltigkeit', regelErkennbar: true,
+        erklaerung: '«hp.meier@bluewin» hat keine Endung (.ch). Das Format ist ungültig; die Adresse existiert so nicht.' },
+      { id: 'M03', zeile: 'R07', feld: 'strasse', dimension: 'vollstaendigkeit', regelErkennbar: true,
+        erklaerung: 'Die Strasse fehlt. Für den Postversand ist das ein Muss-Feld, ohne Strasse kommt der Brief zurück.' },
+      { id: 'M04', zeile: 'R09', feld: 'partner_nr', dimension: 'eindeutigkeit', regelErkennbar: true,
+        erklaerung: 'Anna Muster gibt es zweimal (R01 und R09): gleicher Name, gleiches Geburtsdatum, gleiche Adresse, zwei Partner-Nummern. Sie bekommt die AGB doppelt.' },
+      { id: 'M05', zeile: 'R04', feld: 'geburtsdatum', dimension: 'gueltigkeit', alternativ: ['genauigkeit'], regelErkennbar: true,
+        erklaerung: '01.01.1900 ist ein typischer Platzhalter, wenn ein Pflichtfeld ausgefüllt werden musste. Formal ein Datum, fachlich unmöglich: Frau Weber wäre 126 Jahre alt.' },
+      { id: 'M06', zeile: 'R06', feld: 'ort', dimension: 'konsistenz', regelErkennbar: true,
+        erklaerung: 'PLZ 8001 gehört zu Zürich, der Ort sagt Bern. Einer der beiden Werte ist falsch, und kein Verzeichnis weiss, welcher.' },
+      { id: 'M07', zeile: 'R10', feld: 'adresse_bestaetigt', dimension: 'aktualitaet', regelErkennbar: true,
+        erklaerung: 'Die Adresse wurde zuletzt 2016 bestätigt. Ob Herr Huber noch dort wohnt, weiss niemand.' },
+      { id: 'M08', zeile: 'R08', feld: 'geburtsdatum', dimension: 'genauigkeit', regelErkennbar: false,
+        erklaerung: '12.07.1987 sieht völlig korrekt aus, ist aber falsch: Frau Keller hat am Schalter den 21.07.1987 genannt, ein Zahlendreher. Keine Regel der Welt findet das, nur der Abgleich mit der Wirklichkeit.' },
+      { id: 'M09', zeile: 'R11', feld: 'nachname', dimension: 'konsistenz', regelErkennbar: true,
+        erklaerung: '«MÜLLER peter» ist anders geschrieben als alle übrigen Einträge, meist ein Überbleibsel eines alten Imports. Der Brief beginnt sonst mit «Sehr geehrter Herr MÜLLER».' },
+      { id: 'M10', zeile: 'R11', feld: 'email', dimension: 'vollstaendigkeit', regelErkennbar: true,
+        erklaerung: 'Keine E-Mail. Für den Postversand nicht kritisch, für die künftige digitale Zustellung schon. Kritisch ist immer relativ zum Zweck.' },
+      { id: 'M11', zeile: 'R12', feld: 'adresse_bestaetigt', dimension: 'aktualitaet', regelErkennbar: true,
+        erklaerung: 'Zuletzt 2019 bestätigt, älter als die drei Jahre, die sich die Bank als Grenze gesetzt hat.' },
+      { id: 'M12', zeile: 'R02', feld: 'adresse_bestaetigt', dimension: 'aktualitaet', regelErkennbar: true,
+        erklaerung: 'Zuletzt im November 2021 bestätigt, knapp über drei Jahre. Die Grenze ist eine fachliche Festlegung, keine Naturkonstante.' },
+    ],
+    regeln: [
+      { id: 'r_partnernr', feld: 'partner_nr', dimension: 'gueltigkeit', text: 'Partner-Nr. hat 6 Ziffern', pruefe: (z) => /^\d{6}$/.test(z.partner_nr) },
+      { id: 'r_name', feld: 'vorname', dimension: 'vollstaendigkeit', text: 'Nachname und Vorname sind ausgefüllt', pruefe: (z) => !!(z.nachname && z.vorname) },
+      { id: 'r_schreib', feld: 'nachname', dimension: 'konsistenz', text: 'Namen in normaler Gross-/Kleinschreibung', pruefe: (z) => normalSchreibung(z.nachname) && normalSchreibung(z.vorname) },
+      { id: 'r_geb', feld: 'geburtsdatum', dimension: 'gueltigkeit', text: 'Geburtsdatum ist ein mögliches Datum nach 1905',
+        pruefe: (z) => { const d = datum(z.geburtsdatum); return !!d && d.getFullYear() > 1905 && d < STICHTAG; } },
+      { id: 'r_strasse', feld: 'strasse', dimension: 'vollstaendigkeit', text: 'Strasse ist ausgefüllt', pruefe: (z) => !!String(z.strasse || '').trim() },
+      { id: 'r_plz', feld: 'plz', dimension: 'gueltigkeit', text: 'PLZ hat genau 4 Ziffern', pruefe: (z) => /^\d{4}$/.test(z.plz) },
+      { id: 'r_plz_ort', feld: 'ort', dimension: 'konsistenz', text: 'Ort passt zur PLZ (amtliches PLZ-Verzeichnis)', pruefe: (z) => !PLZ_ORT[z.plz] || PLZ_ORT[z.plz] === z.ort },
+      { id: 'r_email_voll', feld: 'email', dimension: 'vollstaendigkeit', text: 'E-Mail ist ausgefüllt', pruefe: (z) => !!z.email },
+      { id: 'r_email_format', feld: 'email', dimension: 'gueltigkeit', text: 'E-Mail hat ein gültiges Format (wenn vorhanden)', pruefe: (z) => !z.email || /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(z.email) },
+      { id: 'r_dublette', feld: 'partner_nr', dimension: 'eindeutigkeit', text: 'Keine zwei Partner mit gleichem Namen und Geburtsdatum',
+        pruefe: (z, alle) => { const k = (x) => `${x.nachname}|${x.vorname}|${x.geburtsdatum}`.toLowerCase(); return alle.findIndex((x) => k(x) === k(z)) === alle.indexOf(z); } },
+      { id: 'r_aktuell', feld: 'adresse_bestaetigt', dimension: 'aktualitaet', text: 'Adresse in den letzten 3 Jahren bestätigt',
+        pruefe: (z) => { const d = datum(z.adresse_bestaetigt); return !!d && d >= new Date(2023, 11, 1); } },
+    ],
+    kritischeFelder: ['strasse', 'plz', 'ort', 'adresse_bestaetigt'],
+    operationen: [
+      { id: 'o_schreib', art: 'gut', text: 'Schreibweisen vereinheitlichen (Gross-/Kleinschreibung)', behebt: ['M09'], aufwand: 'Klein, eine Regel für alle',
+        begruendung: 'Sicher und regelbasiert: «MÜLLER peter» wird «Müller Peter». Es geht keine Information verloren, und die Regel lässt sich dokumentieren und wiederholen.',
+        wirkung: (zs) => zs.map((z) => (normalSchreibung(z.nachname) && normalSchreibung(z.vorname) ? z : { ...z, nachname: gross(z.nachname), vorname: gross(z.vorname) })) },
+      { id: 'o_plz', art: 'gut', text: 'Offensichtliche Tippfehler in der PLZ korrigieren (Buchstabe O → Ziffer 0)', behebt: ['M01'], aufwand: 'Klein',
+        begruendung: 'Eindeutig und nachvollziehbar: Aus «80O1» kann nur 8001 gemeint sein, und Zürich passt dazu. Wichtig: die Korrektur protokollieren, das Original nicht still überschreiben.',
+        wirkung: (zs) => zs.map((z) => (/^[0-9O]{4}$/.test(z.plz) && /O/.test(z.plz) ? { ...z, plz: z.plz.replace(/O/g, '0') } : z)) },
+      { id: 'o_dub', art: 'fallstrick', text: 'Dubletten automatisch zusammenführen (gleicher Nachname und Vorname)', behebt: ['M04'], aufwand: 'Klein',
+        schaden: 'Zwei verschiedene Peter Müller (Bern, Jahrgang 1979, und St. Gallen, Jahrgang 1950) werden zu einem Datensatz. Der Kunde aus St. Gallen ist verschwunden und erhält keine Post mehr.',
+        begruendung: 'Die echte Dublette Anna Muster ist weg, aber die Regel war zu grob. Namensgleichheit ist kein Beweis für dieselbe Person. Zusammenführen braucht mehrere Merkmale und im Zweifel einen Menschen.',
+        wirkung: (zs) => zs.filter((z, i) => zs.findIndex((x) => `${x.nachname}|${x.vorname}`.toLowerCase() === `${z.nachname}|${z.vorname}`.toLowerCase()) === i) },
+      { id: 'o_platz', art: 'fallstrick', text: 'Leere Felder mit Platzhaltern füllen («unbekannt», keine@email.ch)', behebt: [], aufwand: 'Klein',
+        schaden: 'Die AGB gehen an «unbekannt, 4051 Basel» und kommen zurück. Und die Kennzahl Vollständigkeit meldet 100 %, obwohl die Daten nicht besser geworden sind.',
+        begruendung: 'Platzhalter sind keine Daten. Sie verstecken die Lücke vor jeder Messung und machen sie schwerer auffindbar.',
+        wirkung: (zs) => zs.map((z) => ({ ...z, strasse: z.strasse || 'unbekannt', email: z.email || 'keine@email.ch' })) },
+      { id: 'o_del', art: 'fallstrick', text: 'Datensätze mit ungültigen Werten löschen', behebt: [], aufwand: 'Klein',
+        schaden: 'Drei echte Kundinnen und Kunden (Brunner, Weber, Meier) fehlen im Versand. Ihre Konten gibt es weiterhin, aber sie erfahren nichts von den neuen AGB.',
+        begruendung: 'Der Score steigt, weil die Fehler aus der Messung verschwinden, nicht aus der Welt. Löschen ist fast nie die richtige Bereinigung für Stammdaten.',
+        wirkung: (zs) => zs.filter((z) => /^\d{4}$/.test(z.plz) && (!z.email || /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(z.email)) && (() => { const d = datum(z.geburtsdatum); return !!d && d.getFullYear() > 1905; })()) },
+      { id: 'o_rueck', art: 'gut', text: 'Rückfrage über die Kundenberatung: Adresse und Geburtsdatum bestätigen lassen', behebt: ['M03', 'M05', 'M06', 'M07', 'M08', 'M11', 'M12'],
+        aufwand: 'Hoch: rund zwei Personentage für diese zwölf Einträge. Für 40 000 Kunden nur mit einem Prozess machbar, nicht als Aktion.',
+        begruendung: 'Die einzige Operation, die auch den Zahlendreher bei Frau Keller und den PLZ/Ort-Widerspruch löst, weil sie die Wirklichkeit fragt. Gut, aber teuer. Genau deshalb lohnt es sich, Fehler gar nicht erst entstehen zu lassen.',
+        wirkung: (zs) => zs.map((z) => {
+          const fix = { R07: { strasse: 'Feldbergstrasse 21' }, R06: { plz: '3011' }, R08: { geburtsdatum: '21.07.1987' }, R04: { geburtsdatum: '18.04.1983' },
+            R10: { adresse_bestaetigt: '01.12.2026' }, R12: { adresse_bestaetigt: '01.12.2026' }, R02: { adresse_bestaetigt: '01.12.2026' } }[z._id];
+          return fix ? { ...z, ...fix } : z;
+        }) },
+    ],
+    leiterSituationen: [
+      { id: 's1', text: 'Verhindern, dass in der PLZ Buchstaben oder falsche Orte landen', ideal: 'quelle', akzeptabel: ['pipeline'],
+        erklaerung: 'Eine Eingabeprüfung im Kernbankensystem (4 Ziffern, Abgleich mit dem PLZ-Verzeichnis) kostet einmal wenig. Später, in der Pipeline, lässt sich der Fehler nur noch melden, nicht mehr sicher korrigieren.' },
+      { id: 's2', text: 'Dubletten bei der Kontoeröffnung erkennen', ideal: 'quelle', akzeptabel: ['dwh'],
+        erklaerung: 'Bei der Eröffnung sitzt die Kundin noch am Schalter. Nur dort lässt sich sicher klären, ob es dieselbe Person ist. Im Data Warehouse kann man Dubletten nur noch vermuten.' },
+      { id: 's3', text: 'Jeden Monat messen, wie viele Adressen älter als drei Jahre sind', ideal: 'dwh', akzeptabel: ['pipeline'],
+        erklaerung: 'Eine Kennzahl gehört dorthin, wo alle sie sehen und der Verlauf gespeichert wird. Das ist typischerweise das Data Warehouse mit einem Dashboard.' },
+      { id: 's4', text: 'Einmalig 40 000 Adressen vor dem AGB-Versand gegen das PLZ-Verzeichnis prüfen', ideal: 'skript', akzeptabel: ['pipeline', 'makro'],
+        erklaerung: 'Für eine einmalige, grosse Aktion passt ein dokumentiertes Skript oder Notebook: wiederholbar und nachvollziehbar, ohne gleich eine Pipeline zu bauen. Excel von Hand ist bei 40 000 Zeilen fehleranfällig und hinterlässt keine Spur.' },
+      { id: 's5', text: 'Korrekturvorschläge für Tippfehler in E-Mail-Adressen («bluewin» ohne «.ch»)', ideal: 'agent', akzeptabel: ['skript', 'quelle'],
+        erklaerung: 'Ein KI-Agent macht dafür gute Vorschläge. Entscheiden und protokollieren muss trotzdem ein Mensch. Noch besser wäre eine Formatprüfung bei der Erfassung, dann gäbe es nichts vorzuschlagen.' },
+    ],
+    ursachen: [
+      { mangelIds: ['M01', 'M06'], ursache: 'PLZ und Ort sind Freitextfelder ohne Abgleich mit dem PLZ-Verzeichnis.', massnahme: 'eingabe' },
+      { mangelIds: ['M04'], ursache: 'Filialen eröffnen neue Partner, ohne nach bestehenden zu suchen.', massnahme: 'dubletten' },
+      { mangelIds: ['M07', 'M11', 'M12'], ursache: 'Niemand fragt Adressen aktiv nach. Rücksendungen landen in der Poststelle und werden nicht ans Kernbankensystem gemeldet.', massnahme: 'owner' },
+      { mangelIds: ['M05'], ursache: 'Das Geburtsdatum ist ein Pflichtfeld ohne Möglichkeit «unbekannt», also tippt man 01.01.1900.', massnahme: 'schulung' },
+      { mangelIds: ['M09', 'M10'], ursache: 'Ein alter Import aus dem Vorgängersystem kam in Grossbuchstaben und ohne E-Mail.', massnahme: 'vertrag' },
+    ],
+    hygiene: { neuProMonat: 0.03, nachBereinigung: 0.04 },
+    notizImpulse: [
+      'Welchen Mangel hätten Sie im Alltag übersehen, und warum?',
+      'Welche Zahl würden Sie Ihrem Management zeigen, und welche würde Sie selbst beunruhigen?',
+      'Welche Bereinigung sah gut aus und hat trotzdem geschadet?',
+      'Wo wird bei Ihnen heute bereinigt, und wo müsste es eigentlich passieren?',
+      'Was müsste an der Quelle passieren, damit bei Ihnen niemand mehr hinterherputzt?',
+    ],
+  });
+})(typeof globalThis !== 'undefined' ? globalThis : this);
