@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0] - 2026-12-13
+### Added
+- Übungsauswahl als Einstieg (Data-Governance-Übungen)
+- Übung 1 «Datenqualität: vom Aufräumen zur Datenhygiene» mit neun Fällen: Mängel finden, messen, bereinigen, Werkzeugleiter, Hygiene-Simulation über 12 Monate
+### Changed
+- Mapping-Übung heisst «Übung 2 – Data Catalogue Mapping»; alte Links und Speicherstände funktionieren weiter
+
 ## [0.3.0] - 2026-12-11
 ### Added
 - Vier weitere Fälle: Telekom, Versicherung, Immobilien, Forschung und Archiv (jetzt neun Fälle)

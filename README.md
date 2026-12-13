@@ -1,6 +1,13 @@
-# Zwei Systeme, ein Mapping
+# Data-Governance-Übungen
 
-Selbstlern-Übung für den CAS Data Governance (HSLU): Teilnehmende bauen ein Mapping zwischen zwei Systemen mit
+Selbstlern-Übungen für den CAS Data Governance (HSLU), eine Seite mit Übungsauswahl:
+
+- **Übung 1 – Datenqualität: vom Aufräumen zur Datenhygiene.** Mängel finden, mit sechs Dimensionen messen, bereinigen
+  (inkl. Fallstricke), einordnen, wo bereinigt wird (Excel bis Quellsystem, Agentic Workflows), und in einer
+  12-Monats-Simulation sehen, warum Massnahmen an der Quelle wirken. Neun Fälle, gleiche fiktive Firmen wie Übung 2.
+- **Übung 2 – Data Catalogue Mapping: Zwei Systeme, ein Mapping.**
+
+Zu Übung 2: Teilnehmende bauen ein Mapping zwischen zwei Systemen mit
 unterschiedlichen Feldern, Formaten und Codes – und merken dabei, dass die schwierigen Fragen Governance-Fragen sind
 (Bedeutung, Zuständigkeit, Datenschutz, «mappen oder standardisieren?»).
 
@@ -19,11 +26,12 @@ Gleiche Gestaltung wie das Schwesterprojekt [Forecasting verstehen](https://kevi
 ## Aufbau
 
 - `index.html` – die ganze Übung als eine Datei (erzeugt; GitHub Pages und Offline-Version zugleich).
-- `src/engine.js` – reine Logik: Prüfen, Auto-Mapping, Transformation, Zusammenfassung, Speichern.
+- `src/dq/` – Übung Datenqualität: `engine.js` (Logik), `app.js` (Oberfläche), `faelle/` (ein Fall pro Datei).
+- `src/engine.js` – Mapping: reine Logik: Prüfen, Auto-Mapping, Transformation, Zusammenfassung, Speichern.
 - `src/app.js` – Oberfläche (Vanilla JS, kein Framework).
 - `src/style.css` – Gestaltung, nur helles Design.
 - `src/faelle/NN-*.js` – ein Fall pro Datei, gleiche Struktur (siehe `01-kunden.js`).
-- `tests/` – `engine.test.js` (Logik) und `faelle.test.js` (Struktur und Lehrwirkung jedes Falls).
+- `tests/` – je Übung ein Logik- und ein Fall-Integritätstest (`engine`, `faelle`, `dq-engine`, `dq-faelle`).
 - `docs/superpowers/` – Design und Umsetzungsplan.
 
 ## Bearbeiten und bauen

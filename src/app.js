@@ -169,7 +169,7 @@
       <div class="ex-grid">
         <a class="exercise" href="#qualitaet"><span class="nr">Übung 1</span><h2>Datenqualität</h2><p class="ex-sub">Vom Aufräumen zur Datenhygiene</p>
           <p>Mängel finden, Qualität messen, bereinigen, und herausfinden, warum Bereinigen allein nie reicht. Mit der Frage, was an der Quelle passieren muss.</p>
-          <span class="go">Zur Übung →</span><span class="muted small">${nQ} von 9 Fällen verfügbar</span></a>
+          <span class="go">Zur Übung →</span><span class="muted small">${nQ >= 9 ? nQ + ' Fälle' : nQ + ' von 9 Fällen verfügbar'}</span></a>
         <a class="exercise" href="#mapping"><span class="nr">Übung 2</span><h2>Data Catalogue Mapping</h2><p class="ex-sub">Zwei Systeme, ein Mapping</p>
           <p>Zwei Systeme mit unterschiedlichen Feldern, Formaten und Codes verbinden, und merken, dass die schwierigen Fragen Governance-Fragen sind.</p>
           <span class="go">Zur Übung →</span><span class="muted small">${FAELLE.length} Fälle</span></a>

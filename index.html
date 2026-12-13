@@ -3047,6 +3047,1438 @@ tr.quer td { background: var(--accent-soft-2); }
 
 </script>
 <script>
+/* DQ-Fall 2 – Talgrund Gruppe AG (fiktiv): Materialstamm vor dem Start der automatischen Bestellplanung */
+(function (root) {
+  const FAELLE = (root.DQ_FAELLE = root.DQ_FAELLE || []);
+
+  const datum = (s) => { const m = String(s || '').match(/^(\d{2})\.(\d{2})\.(\d{4})$/); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; };
+  const ME_CODES = ['KG', 'ST'];
+  const LAGER = ['15–25 °C', '2–8 °C'];
+  const ARTEN = ['Rohstoff', 'Verpackung', 'Fertigerzeugnis'];
+  const zahl = (s) => (String(s || '').trim() === '' ? NaN : Number(s));
+  // GS1-Prüfziffer (Modulo 10) für GTIN-13: Gewichte 1 und 3 abwechselnd von links
+  const gtinOk = (s) => {
+    if (!/^\d{13}$/.test(String(s || ''))) return false;
+    let t = 0;
+    for (let i = 0; i < 12; i++) t += Number(s[i]) * (i % 2 ? 3 : 1);
+    return (10 - (t % 10)) % 10 === Number(s[12]);
+  };
+  const gewichtOk = (z) => {
+    const g = zahl(z.nettogewicht);
+    if (Number.isNaN(g)) return false;
+    return z.basis_me === 'KG' ? g === 1 : g > 0 && g <= 5;
+  };
+  const braucht = (z) => z.materialart === 'Rohstoff' || z.materialart === 'Fertigerzeugnis';
+  const haltbarkeitOk = (z) => { if (String(z.haltbarkeit || '').trim() === '') return true; const h = zahl(z.haltbarkeit); return h >= 90 && h <= 3650; };
+
+  FAELLE.push({
+    id: 'material',
+    nr: 2,
+    titel: 'Materialstamm',
+    branche: 'Industrie · Pharma · Lebensmittel',
+    firma: 'Talgrund Gruppe AG (fiktiv)',
+    kurz: 'Bevor das ERP Bestellungen selbst vorschlägt: Taugt der Materialstamm dafür?',
+    story:
+      '<p>Die <strong>Talgrund Gruppe AG</strong> stellt Nahrungsergänzungsmittel her und produziert im Lohnauftrag für Pharmakunden. ' +
+      'Das übernommene <strong>Werk Moosbach</strong> ist seit kurzem auf das <strong>Konzern-ERP</strong> umgestellt. ' +
+      'Seine Materialien kamen per Migration aus dem alten ERP, einige hat der Konzerneinkauf seither von Hand angelegt.</p>' +
+      '<p>Ab Februar soll das Konzern-ERP für Moosbach <strong>Bestellvorschläge automatisch rechnen</strong>. Die Disposition freut sich, ' +
+      'das Lager ist skeptisch: Auf den ersten Lieferscheinen standen seltsame Gewichte. Die Leiterin Supply Chain bittet Sie, ' +
+      '«vorher kurz die Datenqualität zu prüfen». Vor Ihnen liegt ein Auszug aus dem Materialstamm: Rohstoffe, Verpackungen und Fertigerzeugnisse.</p>',
+    zweck: 'Das ERP soll selbständig berechnen, welches Material wann in welcher Menge bestellt wird. Daraus folgen auch die Verfalldaten jeder Charge, ' +
+      'die Frage, ob eine Lieferung gekühlt eingelagert wird, und die Frachtplanung. Ein falscher Wert führt hier direkt zu falschen Bestellungen oder verdorbener Ware.',
+    hinweisGenauigkeit: 'Zusatzinfo aus dem Lager Moosbach: Beim Kommissionieren wurde eine Dose Elektrolyt Pulver nachgewogen. Inhalt 500 g, so steht es auch auf der Etikette.',
+    stichtag: '01.12.2026',
+    fehlalarmHinweise: {
+      'R10:kurztext': 'Zwei verschiedene Produkte mit gleichem Kurztext: Vitamin C Brausetabletten zu 20 und zu 10 Stück, jedes mit eigener GTIN und eigenem Gewicht. Im Konzern-ERP steht die Packungsgrösse bewusst nicht im Kurztext. Ungewohnt, aber korrekt.',
+      'R03:haltbarkeit': '540 Tage (rund 18 Monate) sind kurz, aber für eine lebende Bakterienkultur nicht ungewöhnlich. Der Wert stammt aus der Spezifikation des Lieferanten.',
+      'R06:haltbarkeit': 'Für Verpackungen führt Talgrund keine Haltbarkeit, das Feld bleibt bewusst leer. Eine Regel «Haltbarkeit immer ausgefüllt» würde hier Fehlalarme erzeugen.',
+      'R07:haltbarkeit': 'Für Verpackungen führt Talgrund keine Haltbarkeit, das Feld bleibt bewusst leer.',
+      'R01:gtin': 'Rohstoffe haben keine GTIN: Sie werden nicht im Handel verkauft. Das leere Feld ist hier richtig.',
+    },
+    datensatz: {
+      name: 'Materialstamm Werk Moosbach (Auszug aus dem Konzern-ERP)',
+      felder: [
+        { id: 'material_nr', name: 'Materialnummer' },
+        { id: 'kurztext', name: 'Kurztext' },
+        { id: 'materialart', name: 'Materialart' },
+        { id: 'basis_me', name: 'Basis-ME' },
+        { id: 'nettogewicht', name: 'Nettogewicht (kg)' },
+        { id: 'gtin', name: 'GTIN' },
+        { id: 'haltbarkeit', name: 'Haltbarkeit (Tage)' },
+        { id: 'lagerbedingung', name: 'Lagerbedingung' },
+        { id: 'geprueft', name: 'Zuletzt geprüft am' },
+      ],
+      zeilen: [
+        { _id: 'R01', material_nr: 'M-100231', kurztext: 'L-Ascorbinsäure Pulver', materialart: 'Rohstoff', basis_me: 'KG', nettogewicht: '1.000', gtin: '', haltbarkeit: '1095', lagerbedingung: '15–25 °C', geprueft: '12.03.2026' },
+        { _id: 'R02', material_nr: 'M-100377', kurztext: 'Mikrokristalline Cellulose', materialart: 'Rohstoff', basis_me: 'KG', nettogewicht: '1.000', gtin: '', haltbarkeit: '1825', lagerbedingung: '15–25 °C', geprueft: '04.06.2025' },
+        { _id: 'R03', material_nr: 'M-100412', kurztext: 'Probiotika-Kultur Pulver', materialart: 'Rohstoff', basis_me: 'KG', nettogewicht: '1.000', gtin: '', haltbarkeit: '540', lagerbedingung: '2-8°C', geprueft: '20.10.2026' },
+        { _id: 'R04', material_nr: 'M-100455', kurztext: 'Magnesiumcitrat Pulver', materialart: 'Rohstoff', basis_me: '', nettogewicht: '1.000', gtin: '', haltbarkeit: '1095', lagerbedingung: '15–25 °C', geprueft: '15.01.2026' },
+        { _id: 'R05', material_nr: 'M-300140', kurztext: 'Elektrolyt Pulver Dose', materialart: 'Fertigerzeugnis', basis_me: 'ST', nettogewicht: '0.050', gtin: '7612345000077', haltbarkeit: '730', lagerbedingung: '15–25 °C', geprueft: '02.04.2026' },
+        { _id: 'R06', material_nr: 'M-200540', kurztext: 'Faltschachtel Magnesium-Brause', materialart: 'Verpackung', basis_me: 'ST', nettogewicht: '18', gtin: '', haltbarkeit: '', lagerbedingung: '15–25 °C', geprueft: '11.11.2025' },
+        { _id: 'R07', material_nr: 'M-200551', kurztext: 'Alu-Röhrchen Brausetabletten', materialart: 'Verpackung', basis_me: 'Stk', nettogewicht: '0.009', gtin: '', haltbarkeit: '', lagerbedingung: '15–25 °C', geprueft: '11.11.2025' },
+        { _id: 'R08', material_nr: 'M-300118', kurztext: 'Magnesium Brausetabletten', materialart: 'Fertigerzeugnis', basis_me: 'ST', nettogewicht: '0.095', gtin: '7612345000039', haltbarkeit: '730', lagerbedingung: '15–25 °C', geprueft: '05.05.2026' },
+        { _id: 'R09', material_nr: 'M-300121', kurztext: 'Vitamin C Brausetabletten', materialart: 'Fertigerzeugnis', basis_me: 'ST', nettogewicht: '0.090', gtin: '7612345000046', haltbarkeit: '730', lagerbedingung: '15–25 °C', geprueft: '05.05.2026' },
+        { _id: 'R10', material_nr: 'M-300122', kurztext: 'Vitamin C Brausetabletten', materialart: 'Fertigerzeugnis', basis_me: 'ST', nettogewicht: '0.045', gtin: '7612345000053', haltbarkeit: '730', lagerbedingung: '15–25 °C', geprueft: '30.06.2023' },
+        { _id: 'R11', material_nr: 'M-300129', kurztext: 'Magnesium Brausetabletten', materialart: 'Fertigerzeugnis', basis_me: 'ST', nettogewicht: '0.095', gtin: '7612345000039', haltbarkeit: '730', lagerbedingung: '15–25 °C', geprueft: '14.02.2026' },
+        { _id: 'R12', material_nr: 'M-300133', kurztext: 'Zink Lutschtabletten', materialart: 'Fertigerzeugnis', basis_me: 'ST', nettogewicht: '0.040', gtin: '7612345000094', haltbarkeit: '24', lagerbedingung: '15–25 °C', geprueft: '19.08.2026' },
+        { _id: 'R13', material_nr: 'M-100390', kurztext: 'Inulin Pulver', materialart: 'Rohstoff', basis_me: 'KG', nettogewicht: '1.000', gtin: '', haltbarkeit: '', lagerbedingung: '15–25 °C', geprueft: '22.07.2025' },
+        { _id: 'R14', material_nr: 'M-100302', kurztext: 'Zinkgluconat', materialart: 'Rohstoff', basis_me: 'KG', nettogewicht: '1.000', gtin: '', haltbarkeit: '1095', lagerbedingung: '', geprueft: '17.09.2025' },
+      ],
+    },
+    maengel: [
+      { id: 'M01', zeile: 'R04', feld: 'basis_me', dimension: 'vollstaendigkeit', regelErkennbar: true,
+        erklaerung: 'Die Basis-ME fehlt. Ohne Einheit weiss das ERP nicht, ob «500» bei Magnesiumcitrat 500 Kilogramm oder 500 Stück bedeutet. Eine automatische Bestellung ist so nicht möglich.' },
+      { id: 'M02', zeile: 'R07', feld: 'basis_me', dimension: 'konsistenz', alternativ: ['gueltigkeit'], regelErkennbar: true,
+        erklaerung: '«Stk» statt «ST»: dieselbe Einheit, aber nicht der Code aus der Konzern-Codeliste. Ein Überbleibsel aus dem alten ERP Moosbach. Schnittstellen und Auswertungen, die «ST» erwarten, übersehen dieses Material.' },
+      { id: 'M03', zeile: 'R06', feld: 'nettogewicht', dimension: 'gueltigkeit', alternativ: ['genauigkeit', 'konsistenz'], regelErkennbar: true,
+        erklaerung: '18 kg für eine Faltschachtel ist unmöglich. Gemeint sind 18 Gramm (0.018 kg): Im alten ERP wurde in Gramm erfasst, im Konzern-ERP in Kilogramm. Eine Plausibilitätsregel findet das.' },
+      { id: 'M04', zeile: 'R05', feld: 'nettogewicht', dimension: 'genauigkeit', regelErkennbar: false,
+        erklaerung: '0.050 kg sieht für eine Dose Pulver plausibel aus, ist aber falsch: Das Lager hat 500 g nachgewogen, richtig wären 0.500 kg. Vermutlich eine verrutschte Kommastelle. Keine Regel findet das, nur der Blick auf die Wirklichkeit.' },
+      { id: 'M05', zeile: 'R12', feld: 'gtin', dimension: 'gueltigkeit', regelErkennbar: true,
+        erklaerung: 'Die letzte Ziffer einer GTIN-13 ist eine Prüfziffer, nach GS1 aus den ersten zwölf Ziffern berechnet. Bei 7612345000094 müsste sie 1 lauten. Vermutlich ein Tippfehler: Die Kasse des Handelspartners würde den Strichcode ablehnen.' },
+      { id: 'M06', zeile: 'R11', feld: 'material_nr', dimension: 'eindeutigkeit', regelErkennbar: true,
+        erklaerung: 'Die Magnesium Brausetabletten gibt es zweimal (M-300118 und M-300129): gleicher Text, gleiche GTIN, gleiches Gewicht. Das ERP plant den Bedarf auf zwei Materialnummern verteilt und bestellt Verpackung womöglich doppelt.' },
+      { id: 'M07', zeile: 'R12', feld: 'haltbarkeit', dimension: 'konsistenz', alternativ: ['gueltigkeit', 'genauigkeit'], regelErkennbar: true,
+        erklaerung: '24 Tage für Lutschtabletten sind unrealistisch. Gemeint sind 24 Monate: Das alte ERP führte die Haltbarkeit in Monaten, das Konzern-ERP in Tagen (rund 730). Das ERP würde jede Charge nach drei Wochen als verfallen sperren.' },
+      { id: 'M08', zeile: 'R13', feld: 'haltbarkeit', dimension: 'vollstaendigkeit', regelErkennbar: true,
+        erklaerung: 'Bei einem Rohstoff fehlt die Haltbarkeit. Ohne sie kann das ERP kein Verfalldatum für die Charge rechnen, und niemand merkt, wenn Ware abläuft.' },
+      { id: 'M09', zeile: 'R10', feld: 'geprueft', dimension: 'aktualitaet', regelErkennbar: true,
+        erklaerung: 'Zuletzt im Juni 2023 geprüft. Die QS von Talgrund hat festgelegt, dass Materialstammdaten alle zwei Jahre überprüft werden. Die 10er-Packung wurde seit Juni 2023 nicht mehr angeschaut. Ob Gewicht, Haltbarkeit und GTIN noch zum aktuellen Produkt passen, weiss niemand.' },
+      { id: 'M10', zeile: 'R03', feld: 'lagerbedingung', dimension: 'konsistenz', regelErkennbar: true,
+        erklaerung: '«2-8°C» meint dasselbe wie «2–8 °C», ist aber anders geschrieben. Wenn das Lager per Filter alle Kühlware sucht, fehlt ausgerechnet die empfindliche Probiotika-Kultur.' },
+      { id: 'M11', zeile: 'R14', feld: 'lagerbedingung', dimension: 'vollstaendigkeit', regelErkennbar: true,
+        erklaerung: 'Keine Lagerbedingung. Bei der Anlage von Hand wurde das Feld übersprungen. Das Lager muss bei jeder Lieferung nachfragen, oder es rät.' },
+    ],
+    regeln: [
+      { id: 'r_matnr', feld: 'material_nr', dimension: 'gueltigkeit', text: 'Materialnummer hat das Format M- und 6 Ziffern', pruefe: (z) => /^M-\d{6}$/.test(z.material_nr) },
+      { id: 'r_kurztext', feld: 'kurztext', dimension: 'vollstaendigkeit', text: 'Kurztext ist ausgefüllt', pruefe: (z) => !!String(z.kurztext || '').trim() },
+      { id: 'r_art', feld: 'materialart', dimension: 'gueltigkeit', text: 'Materialart ist Rohstoff, Verpackung oder Fertigerzeugnis', pruefe: (z) => ARTEN.includes(z.materialart) },
+      { id: 'r_me', feld: 'basis_me', dimension: 'gueltigkeit', text: 'Basis-ME ist ausgefüllt und stammt aus der Konzern-Codeliste (KG, ST)', pruefe: (z) => ME_CODES.includes(z.basis_me) },
+      { id: 'r_gewicht', feld: 'nettogewicht', dimension: 'gueltigkeit', text: 'Nettogewicht ist plausibel (bei KG genau 1, sonst über 0 und höchstens 5 kg pro Stück)', pruefe: gewichtOk },
+      { id: 'r_gtin', feld: 'gtin', dimension: 'gueltigkeit', text: 'GTIN hat 13 Ziffern und eine korrekte Prüfziffer (wenn vorhanden)', pruefe: (z) => !z.gtin || gtinOk(z.gtin) },
+      { id: 'r_dublette', feld: 'material_nr', dimension: 'eindeutigkeit', text: 'Keine zwei Materialien mit derselben GTIN',
+        pruefe: (z, alle) => !z.gtin || alle.findIndex((x) => x.gtin === z.gtin) === alle.indexOf(z) },
+      { id: 'r_halt_voll', feld: 'haltbarkeit', dimension: 'vollstaendigkeit', text: 'Haltbarkeit ist bei Rohstoffen und Fertigerzeugnissen ausgefüllt', pruefe: (z) => !braucht(z) || String(z.haltbarkeit || '').trim() !== '' },
+      { id: 'r_halt_bereich', feld: 'haltbarkeit', dimension: 'gueltigkeit', text: 'Haltbarkeit liegt zwischen 90 und 3650 Tagen (wenn vorhanden)', pruefe: haltbarkeitOk },
+      { id: 'r_lager', feld: 'lagerbedingung', dimension: 'konsistenz', text: 'Lagerbedingung ist einer der Standardwerte («15–25 °C», «2–8 °C»)', pruefe: (z) => LAGER.includes(z.lagerbedingung) },
+      { id: 'r_geprueft', feld: 'geprueft', dimension: 'aktualitaet', text: 'In den letzten 2 Jahren geprüft',
+        pruefe: (z) => { const d = datum(z.geprueft); return !!d && d >= new Date(2024, 11, 1); } },
+    ],
+    kritischeFelder: ['basis_me', 'nettogewicht', 'haltbarkeit', 'lagerbedingung'],
+    operationen: [
+      { id: 'o_codes', art: 'gut', text: 'Schreibweisen auf die Codelisten abbilden («Stk» → «ST», «2-8°C» → «2–8 °C»)', behebt: ['M02', 'M10'], aufwand: 'Klein, eine Zuordnungstabelle für alle',
+        begruendung: 'Sicher und regelbasiert: Jede Variante bedeutet eindeutig denselben Wert, es geht keine Information verloren. Die Zuordnungstabelle lässt sich dokumentieren und bei jeder Lieferung wiederverwenden.',
+        wirkung: (zs) => zs.map((z) => ({ ...z,
+          basis_me: { Stk: 'ST', kg: 'KG', Kg: 'KG' }[z.basis_me] || z.basis_me,
+          lagerbedingung: { '2-8°C': '2–8 °C', '2-8 °C': '2–8 °C', '15-25°C': '15–25 °C', '15-25 °C': '15–25 °C' }[z.lagerbedingung] || z.lagerbedingung })) },
+      { id: 'o_gtin', art: 'gut', text: 'GTIN mit der eigenen GTIN-Vergabeliste abgleichen (Referenzdaten)', behebt: ['M05'], aufwand: 'Klein bis mittel',
+        begruendung: 'Talgrund vergibt seine GTIN aus dem eigenen GS1-Nummernkreis und führt dazu eine Vergabeliste. Dort steht für die Zink Lutschtabletten 7612345000091. Der Abgleich mit Referenzdaten korrigiert, statt zu raten.',
+        wirkung: (zs) => zs.map((z) => (z._id === 'R12' ? { ...z, gtin: '7612345000091' } : z)) },
+      { id: 'o_platz', art: 'fallstrick', text: 'Lücken mit Standardwerten füllen (Basis-ME «ST», Haltbarkeit 3650 Tage, Lagerung «15–25 °C»)', behebt: [], aufwand: 'Klein',
+        schaden: 'Magnesiumcitrat wird jetzt in Stück geplant statt in Kilogramm, und Inulin gilt zehn Jahre als haltbar. Die Kennzahl Vollständigkeit meldet 100 %, aber das ERP rechnet mit erfundenen Werten.',
+        begruendung: 'Ein Standardwert ist eine Behauptung ohne Quelle. Er versteckt die Lücke vor jeder Messung, und die automatische Planung vertraut ihm blind.',
+        wirkung: (zs) => zs.map((z) => ({ ...z,
+          basis_me: z.basis_me || 'ST',
+          haltbarkeit: braucht(z) && !z.haltbarkeit ? '3650' : z.haltbarkeit,
+          lagerbedingung: z.lagerbedingung || '15–25 °C' })) },
+      { id: 'o_del', art: 'fallstrick', text: 'Materialien mit ungültigen Werten löschen', behebt: [], aufwand: 'Klein',
+        schaden: 'Magnesiumcitrat, die Faltschachtel, das Alu-Röhrchen und die Zink Lutschtabletten sind weg. Für sie gibt es keine Bestellvorschläge mehr, und die Brausetabletten-Linie steht still, weil keine Verpackung nachbestellt wird.',
+        begruendung: 'Der Score steigt, weil die Fehler aus der Messung verschwinden, nicht aus der Welt. Die Materialien werden weiterhin gebraucht. Löschen ist fast nie die richtige Bereinigung für Stammdaten.',
+        wirkung: (zs) => zs.filter((z) => ME_CODES.includes(z.basis_me) && gewichtOk(z) && (!z.gtin || gtinOk(z.gtin)) && haltbarkeitOk(z)) },
+      { id: 'o_dub', art: 'fallstrick', text: 'Dubletten automatisch zusammenführen (gleicher Kurztext)', behebt: ['M06'], aufwand: 'Klein',
+        schaden: 'Die Vitamin C Brausetabletten zu 10 Stück (eigene GTIN) werden mit der 20er-Packung verschmolzen. Das Produkt verschwindet aus der Planung, obwohl der Handel es weiter bestellt.',
+        begruendung: 'Die echte Dublette bei den Magnesium Brausetabletten ist weg, aber die Regel war zu grob. Gleicher Text heisst nicht gleiches Material. Zusammenführen braucht ein verlässliches Merkmal wie die GTIN und im Zweifel einen Menschen.',
+        wirkung: (zs) => zs.filter((z, i) => zs.findIndex((x) => String(x.kurztext).toLowerCase() === String(z.kurztext).toLowerCase()) === i) },
+      { id: 'o_rueck', art: 'gut', text: 'Rückfrage bei QS und Lager: fehlende und verdächtige Werte prüfen und bestätigen lassen', behebt: ['M01', 'M03', 'M04', 'M07', 'M08', 'M09', 'M11'],
+        aufwand: 'Hoch: rund zwei Personentage für diese vierzehn Materialien. Für 3000 Materialien nur mit einem Prozess machbar, nicht als Aktion.',
+        begruendung: 'Die einzige Operation, die auch das falsche Gewicht der Elektrolyt-Dose findet, weil sie die Wirklichkeit fragt: Das Lager wiegt nach, die QS bestätigt Haltbarkeit und Lagerung aus der Spezifikation. Gut, aber teuer.',
+        wirkung: (zs) => zs.map((z) => {
+          const fix = { R04: { basis_me: 'KG' }, R05: { nettogewicht: '0.500' }, R06: { nettogewicht: '0.018' }, R12: { haltbarkeit: '730' },
+            R13: { haltbarkeit: '1095' }, R10: { geprueft: '01.12.2026' }, R14: { lagerbedingung: '15–25 °C' } }[z._id];
+          return fix ? { ...z, ...fix } : z;
+        }) },
+    ],
+    leiterSituationen: [
+      { id: 's1', text: 'Verhindern, dass Einheiten oder Lagerbedingungen als Freitext erfasst werden', ideal: 'quelle', akzeptabel: ['pipeline'],
+        erklaerung: 'Eine Auswahlliste im Konzern-ERP kostet einmal wenig, und der Fehler entsteht gar nicht erst. In der Migrations-Pipeline liesse sich nur noch übersetzen, was jemand vorher vorhergesehen hat.' },
+      { id: 's2', text: 'Die GTIN-Prüfziffer kontrollieren, wenn ein neues Fertigerzeugnis angelegt wird', ideal: 'quelle', akzeptabel: ['dwh'],
+        erklaerung: 'Die Prüfziffer lässt sich bei der Eingabe in Millisekunden berechnen. Wer es erst im Data Warehouse prüft, findet den Fehler, nachdem schon Etiketten gedruckt wurden.' },
+      { id: 's3', text: 'Jeden Monat messen, wie viele Materialien seit mehr als zwei Jahren nicht geprüft wurden', ideal: 'dwh', akzeptabel: ['pipeline'],
+        erklaerung: 'Eine Kennzahl gehört dorthin, wo alle sie sehen und der Verlauf gespeichert wird. Das ist typischerweise das Data Warehouse mit einem Dashboard für QS und Supply Chain.' },
+      { id: 's4', text: 'Einmalig alle migrierten Gewichte und Haltbarkeiten aus Moosbach auf Gramm-statt-Kilo- und Monate-statt-Tage-Fehler prüfen', ideal: 'skript', akzeptabel: ['pipeline', 'makro'],
+        erklaerung: 'Für eine einmalige Prüfung nach der Migration passt ein dokumentiertes Skript: wiederholbar und nachvollziehbar, ohne gleich eine Pipeline zu bauen. Von Hand in Excel geht bei einigen tausend Materialien etwas verloren.' },
+      { id: 's5', text: 'Mögliche Dubletten anhand ähnlicher Kurztexte, GTIN und Gewichte vorschlagen', ideal: 'agent', akzeptabel: ['skript', 'dwh'],
+        erklaerung: 'Ein KI-Agent findet auch Dubletten mit abweichender Schreibweise, etwa «Magnesium-Brausetabl.» neben «Magnesium Brausetabletten». Entscheiden muss trotzdem ein Mensch, denn zwei Packungsgrössen mit gleichem Text sind keine Dublette. Jeder Vorschlag und jede Freigabe gehört ins Protokoll.' },
+    ],
+    ursachen: [
+      { mangelIds: ['M02', 'M10'], ursache: 'Basis-ME und Lagerbedingung waren im alten ERP Freitextfelder, und die Migration hat die Werte unverändert übernommen.', massnahme: 'auswahl' },
+      { mangelIds: ['M03', 'M07'], ursache: 'Die Migrationsschnittstelle hat Gramm und Monate aus dem alten ERP nicht umgerechnet. Niemand hatte festgehalten, in welcher Einheit welches Feld geliefert wird.', massnahme: 'vertrag' },
+      { mangelIds: ['M01', 'M05', 'M08', 'M11'], ursache: 'Beim Anlegen von Hand prüft das Konzern-ERP weder Pflichtfelder je Materialart noch die GTIN-Prüfziffer.', massnahme: 'eingabe' },
+      { mangelIds: ['M06'], ursache: 'Der Einkauf legt neue Materialien an, ohne nach bestehenden mit gleicher GTIN zu suchen.', massnahme: 'dubletten' },
+      { mangelIds: ['M09'], ursache: 'Die Zwei-Jahres-Prüfung ist zwar festgelegt, aber niemand ist für die Materialien aus Moosbach zuständig.', massnahme: 'owner' },
+    ],
+    hygiene: { neuProMonat: 0.035, nachBereinigung: 0.05 },
+    notizImpulse: [
+      'Welchen Mangel hätten Sie im Alltag übersehen, und warum?',
+      'Welche Zahl würden Sie der Leiterin Supply Chain zeigen, und welche würde Sie selbst beunruhigen?',
+      'Welche Bereinigung sah gut aus und hat trotzdem geschadet?',
+      'Wo wird bei Ihnen heute bereinigt, und wo müsste es eigentlich passieren?',
+      'Wer müsste bei Ihnen vor einer Migration festlegen, in welcher Einheit welches Feld geliefert wird?',
+    ],
+  });
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* DQ-Fall 3 – Spitex Lärchenhof (fiktiv): Klienten und Leistungen vor der Monatsabrechnung */
+(function (root) {
+  const FAELLE = (root.DQ_FAELLE = root.DQ_FAELLE || []);
+
+  const datum = (s) => {
+    const m = String(s || '').match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+    if (!m) return null;
+    const d = new Date(+m[3], +m[2] - 1, +m[1]);
+    return d.getDate() === +m[1] && d.getMonth() === +m[2] - 1 ? d : null;
+  };
+  const STICHTAG = new Date(2026, 11, 1); // 01.12.2026
+  const AHV_FORMAT = /^756\.\d{4}\.\d{4}\.\d{2}$/;
+  // Prüfziffer der AHV-Nummer nach EAN-13: Gewichte 1 und 3 abwechselnd über die ersten 12 Ziffern
+  const ahvPruefziffer = (s) => {
+    const d = String(s || '').replace(/\D/g, '');
+    if (d.length !== 13) return false;
+    let summe = 0;
+    for (let i = 0; i < 12; i++) summe += +d[i] * (i % 2 ? 3 : 1);
+    return (10 - (summe % 10)) % 10 === +d[12];
+  };
+  const VERSICHERER = ['KK Alpenrose', 'Mittelland Kranken', 'Juranova'];
+  const ahvGueltig = (z) => AHV_FORMAT.test(z.ahv) && ahvPruefziffer(z.ahv);
+  const dauerOk = (z) => /^\d+$/.test(z.dauer) && +z.dauer >= 5 && +z.dauer <= 240;
+  const verordnungOk = (z) => { const v = datum(z.verordnung_bis), e = datum(z.datum); return !!v && !!e && v >= e; };
+
+  FAELLE.push({
+    id: 'gesundheit',
+    nr: 3,
+    titel: 'Klienten und Leistungen',
+    branche: 'Gesundheit · Spitex',
+    firma: 'Spitex Lärchenhof (fiktiv)',
+    kurz: 'Vor der Monatsabrechnung an die Krankenkassen: Halten die Daten einer Prüfung stand?',
+    story:
+      '<p>Die <strong>Spitex Lärchenhof</strong> pflegt rund 600 Klientinnen und Klienten zu Hause. Anfang Dezember gehen die Rechnungen für die Pflegeleistungen im November <strong>elektronisch an die Krankenkassen</strong>. ' +
+      'Jede Krankenkasse prüft jede Rechnung maschinell. Was nicht passt, kommt zurück.</p>' +
+      '<p>Die Geschäftsleitung bittet Sie, vorher «schnell die Datenqualität zu prüfen». Vor Ihnen liegt ein Auszug aus der Abrechnungssoftware: ein Einsatz pro Zeile, verbunden mit den Stammdaten der Klientin oder des Klienten. ' +
+      'Die Stammdaten erfasst die Administration bei der Aufnahme, die Einsätze erfassen die Pflegefachpersonen unterwegs auf dem Tablet.</p>' +
+      '<p class="muted small">Gesundheitsdaten sind besonders schützenswerte Personendaten. Der Auszug enthält deshalb bewusst keine Diagnosen und keine Pflegeberichte. Alle Organisationen, Krankenkassen und Personen sind erfunden.</p>',
+    zweck: 'Die Monatsabrechnung an die Krankenkassen muss ohne Rückweisungen durchgehen. Jede zurückgewiesene Rechnung bedeutet Nacharbeit in der Administration und verzögert die Zahlung um Wochen.',
+    hinweisGenauigkeit: 'Notiz der Pflegefachperson Sandra Imhof: Der Einsatz bei Herrn Ernst Zbinden am 09.11.2026 dauerte 25 Minuten, nicht 52.',
+    stichtag: '01.12.2026',
+    fehlalarmHinweise: {
+      'R08:name': 'Es gibt zwei Klientinnen namens Rosa Huber: Jahrgang 1939 und Jahrgang 1951, mit verschiedenen AHV-Nummern und Krankenkassen. Gleicher Name heisst nicht gleiche Person.',
+      'R06:geb_dat': 'Frau Lehmann ist 101 Jahre alt. Das ist selten, aber in der Spitex nicht aussergewöhnlich, und das Datum ist korrekt.',
+      'R09:dauer': '10 Minuten sind für eine kurze Medikamentenabgabe realistisch. Kurz heisst nicht falsch.',
+    },
+    datensatz: {
+      name: 'Leistungen November 2026 (Auszug)',
+      felder: [
+        { id: 'klient_nr', name: 'Klient-Nr.' },
+        { id: 'name', name: 'Name' },
+        { id: 'geb_dat', name: 'Geburtsdatum' },
+        { id: 'ahv', name: 'AHV-Nr.' },
+        { id: 'versicherer', name: 'Versicherer' },
+        { id: 'vers_nr', name: 'Versicherten-Nr.' },
+        { id: 'verordnung_bis', name: 'Verordnung gültig bis' },
+        { id: 'datum', name: 'Einsatzdatum' },
+        { id: 'dauer', name: 'Dauer (Min.)' },
+      ],
+      zeilen: [
+        { _id: 'R01', klient_nr: '30101', name: 'Bühler Margrit', geb_dat: '12.05.1937', ahv: '756.3812.9401.77', versicherer: 'KK Alpenrose', vers_nr: '481120', verordnung_bis: '31.03.2027', datum: '03.11.2026', dauer: '45' },
+        { _id: 'R02', klient_nr: '30102', name: 'Steiner Hedwig', geb_dat: '22.08.1941', ahv: '756.5207.3184.62', versicherer: 'Mittelland Kranken', vers_nr: '772341', verordnung_bis: '28.02.2027', datum: '04.11.2026', dauer: '30' },
+        { _id: 'R03', klient_nr: '30103', name: 'Gerber Paul', geb_dat: '09.12.1944', ahv: '756.3047.5921', versicherer: 'Juranova', vers_nr: '310877', verordnung_bis: '30.04.2027', datum: '05.11.2026', dauer: '60' },
+        { _id: 'R04', klient_nr: '30104', name: 'Zbinden Ernst', geb_dat: '17.03.1939', ahv: '756.9172.4038.57', versicherer: 'KK Alpenrose', vers_nr: '483002', verordnung_bis: '31.01.2027', datum: '09.11.2026', dauer: '52' },
+        { _id: 'R05', klient_nr: '30105', name: 'Huber Rosa', geb_dat: '02.06.1939', ahv: '756.6420.1857.32', versicherer: '', vers_nr: '314409', verordnung_bis: '31.05.2027', datum: '10.11.2026', dauer: '40' },
+        { _id: 'R06', klient_nr: '30106', name: 'Lehmann Frieda', geb_dat: '03.02.1925', ahv: '756.2705.8341.93', versicherer: 'Mittelland Kranken', vers_nr: '770918', verordnung_bis: '31.12.2026', datum: '11.11.2026', dauer: '35' },
+        { _id: 'R07', klient_nr: '30107', name: 'Rochat Jean', geb_dat: '21.10.1948', ahv: '756.1583.0692.71', versicherer: 'Juranova', vers_nr: '312240', verordnung_bis: '30.06.2027', datum: '12.11.2026', dauer: '600' },
+        { _id: 'R08', klient_nr: '30108', name: 'Huber Rosa', geb_dat: '14.11.1951', ahv: '756.8339.0146.22', versicherer: 'Alpenrose KK', vers_nr: '486731', verordnung_bis: '28.02.2027', datum: '13.11.2026', dauer: '50' },
+        { _id: 'R09', klient_nr: '30109', name: 'Ammann Kurt', geb_dat: '30.01.1946', ahv: '756.4091.7235.81', versicherer: 'Mittelland Kranken', vers_nr: '', verordnung_bis: '31.03.2027', datum: '16.11.2026', dauer: '10' },
+        { _id: 'R10', klient_nr: '30110', name: 'Bieri Anna', geb_dat: '08.07.1943', ahv: '756.7264.5081.90', versicherer: 'Juranova', vers_nr: '315502', verordnung_bis: '30.09.2026', datum: '17.11.2026', dauer: '45' },
+        { _id: 'R11', klient_nr: '30128', name: 'Steiner Hedwig', geb_dat: '22.08.1941', ahv: '756.5207.3184.62', versicherer: 'Mittelland Kranken', vers_nr: '772341', verordnung_bis: '28.02.2027', datum: '18.11.2026', dauer: '30' },
+        { _id: 'R12', klient_nr: '30111', name: 'Wenger Theo', geb_dat: '05.04.1950', ahv: '756.5810.3726.46', versicherer: 'KK Alpenrose', vers_nr: '487719', verordnung_bis: '31.10.2026', datum: '19.11.2026', dauer: '55' },
+      ],
+    },
+    maengel: [
+      { id: 'M01', zeile: 'R03', feld: 'ahv', dimension: 'gueltigkeit', regelErkennbar: true,
+        erklaerung: '«756.3047.5921» ist zu kurz: Eine AHV-Nummer hat 13 Ziffern im Format 756.XXXX.XXXX.XX. Die letzten zwei Ziffern fehlen, ein einfacher Formatcheck findet das.' },
+      { id: 'M02', zeile: 'R06', feld: 'ahv', dimension: 'gueltigkeit', regelErkennbar: true,
+        erklaerung: 'Das Format stimmt, aber die Prüfziffer nicht: In der Mitte sind zwei Ziffern vertauscht (8341 statt 8314). Die letzte Ziffer der AHV-Nummer ist eine Prüfziffer, die genau solche Tippfehler erkennt, wenn man sie prüft.' },
+      { id: 'M03', zeile: 'R05', feld: 'versicherer', dimension: 'vollstaendigkeit', regelErkennbar: true,
+        erklaerung: 'Die Krankenkasse fehlt. Ohne Empfänger lässt sich die Rechnung gar nicht verschicken; sie bleibt in der Abrechnung hängen.' },
+      { id: 'M04', zeile: 'R08', feld: 'versicherer', dimension: 'konsistenz', regelErkennbar: true,
+        erklaerung: '«Alpenrose KK» statt «KK Alpenrose»: dieselbe Krankenkasse, anders geschrieben. Die Software findet damit keinen Rechnungsempfänger, und jede Auswertung pro Krankenkasse zählt sie doppelt.' },
+      { id: 'M05', zeile: 'R10', feld: 'verordnung_bis', dimension: 'aktualitaet', regelErkennbar: true,
+        erklaerung: 'Die ärztliche Verordnung lief am 30.09.2026 ab, der Einsatz war am 17.11.2026. Ohne gültige Verordnung kann die Krankenkasse die Leistung zurückweisen. Der Wert war einmal richtig, er ist veraltet.' },
+      { id: 'M06', zeile: 'R11', feld: 'klient_nr', dimension: 'eindeutigkeit', regelErkennbar: true,
+        erklaerung: 'Hedwig Steiner gibt es zweimal: gleiche AHV-Nummer, gleiches Geburtsdatum, zwei Klient-Nummern (30102 und 30128). Vermutlich wurde sie nach einem Spitalaufenthalt neu aufgenommen, statt den bestehenden Eintrag zu suchen.' },
+      { id: 'M07', zeile: 'R07', feld: 'dauer', dimension: 'gueltigkeit', regelErkennbar: true,
+        erklaerung: '600 Minuten sind zehn Stunden für einen einzelnen Einsatz. Wahrscheinlich sind 60 gemeint und eine Null zu viel ist hineingerutscht. Eine Plausibilitätsgrenze findet das.' },
+      { id: 'M08', zeile: 'R04', feld: 'dauer', dimension: 'genauigkeit', regelErkennbar: false,
+        erklaerung: '52 Minuten sehen völlig plausibel aus, sind aber falsch: Laut Pflegefachperson dauerte der Einsatz 25 Minuten, ein Zahlendreher. Verrechnet würde mehr als doppelt so viel Zeit. Keine Regel findet das, nur der Abgleich mit der Wirklichkeit.' },
+      { id: 'M09', zeile: 'R09', feld: 'vers_nr', dimension: 'vollstaendigkeit', regelErkennbar: true,
+        erklaerung: 'Die Versicherten-Nummer fehlt. Die Krankenkasse kann die Rechnung keiner versicherten Person zuordnen.' },
+      { id: 'M10', zeile: 'R12', feld: 'verordnung_bis', dimension: 'aktualitaet', regelErkennbar: true,
+        erklaerung: 'Die Verordnung lief am 31.10.2026 ab, knapp drei Wochen vor dem Einsatz. Oft liegt eine Verlängerung der Hausarztpraxis vor, die nur nicht erfasst wurde. Das weiss aber niemand, bevor jemand nachfragt.' },
+    ],
+    regeln: [
+      { id: 'r_klientnr', feld: 'klient_nr', dimension: 'gueltigkeit', text: 'Klient-Nr. hat 5 Ziffern', pruefe: (z) => /^\d{5}$/.test(z.klient_nr) },
+      { id: 'r_dublette', feld: 'klient_nr', dimension: 'eindeutigkeit', text: 'Gleiche AHV-Nr. heisst gleiche Klient-Nr. (keine Person doppelt aufgenommen)',
+        pruefe: (z, alle) => !alle.some((x) => alle.indexOf(x) < alle.indexOf(z) && x.ahv && x.ahv === z.ahv && x.klient_nr !== z.klient_nr) },
+      { id: 'r_name', feld: 'name', dimension: 'vollstaendigkeit', text: 'Name ist ausgefüllt', pruefe: (z) => !!String(z.name || '').trim() },
+      { id: 'r_geb', feld: 'geb_dat', dimension: 'gueltigkeit', text: 'Geburtsdatum ist ein mögliches Datum nach 1905',
+        pruefe: (z) => { const d = datum(z.geb_dat); return !!d && d.getFullYear() > 1905 && d < STICHTAG; } },
+      { id: 'r_ahv_format', feld: 'ahv', dimension: 'gueltigkeit', text: 'AHV-Nr. im Format 756.XXXX.XXXX.XX', pruefe: (z) => AHV_FORMAT.test(z.ahv) },
+      { id: 'r_ahv_pz', feld: 'ahv', dimension: 'gueltigkeit', text: 'Prüfziffer der AHV-Nr. stimmt (wenn das Format stimmt)', pruefe: (z) => !AHV_FORMAT.test(z.ahv) || ahvPruefziffer(z.ahv) },
+      { id: 'r_versicherer', feld: 'versicherer', dimension: 'konsistenz', text: 'Versicherer ist ausgefüllt und steht so in der Versichererliste', pruefe: (z) => VERSICHERER.includes(z.versicherer) },
+      { id: 'r_versnr', feld: 'vers_nr', dimension: 'vollstaendigkeit', text: 'Versicherten-Nr. ist ausgefüllt', pruefe: (z) => !!String(z.vers_nr || '').trim() },
+      { id: 'r_verordnung', feld: 'verordnung_bis', dimension: 'aktualitaet', text: 'Verordnung ist am Einsatzdatum noch gültig', pruefe: verordnungOk },
+      { id: 'r_datum', feld: 'datum', dimension: 'gueltigkeit', text: 'Einsatzdatum liegt im Abrechnungsmonat November 2026',
+        pruefe: (z) => { const d = datum(z.datum); return !!d && d.getFullYear() === 2026 && d.getMonth() === 10; } },
+      { id: 'r_dauer', feld: 'dauer', dimension: 'gueltigkeit', text: 'Dauer zwischen 5 und 240 Minuten', pruefe: dauerOk },
+    ],
+    kritischeFelder: ['ahv', 'versicherer', 'vers_nr', 'verordnung_bis', 'dauer'],
+    operationen: [
+      { id: 'o_vers', art: 'gut', text: 'Schreibweisen der Versicherer auf die Versichererliste abbilden', behebt: ['M04'], aufwand: 'Klein, eine Zuordnungstabelle',
+        begruendung: 'Sicher und nachvollziehbar: «Alpenrose KK» ist eindeutig die KK Alpenrose. Die Zuordnungstabelle lässt sich dokumentieren und bei jedem Lauf wiederverwenden.',
+        wirkung: (zs) => zs.map((z) => (z.versicherer === 'Alpenrose KK' ? { ...z, versicherer: 'KK Alpenrose' } : z)) },
+      { id: 'o_ahvdub', art: 'gut', text: 'Doppelte Klientinnen über die AHV-Nr. finden und von Hand zusammenführen', behebt: ['M06'], aufwand: 'Klein bis mittel, je Fall eine Prüfung',
+        begruendung: 'Die AHV-Nummer identifiziert eine Person eindeutig, Name und Geburtsdatum bestätigen den Treffer. Die Administration prüft jeden Fall und führt die Einsätze unter der älteren Klient-Nummer zusammen.',
+        wirkung: (zs) => zs.map((z) => (z._id === 'R11' ? { ...z, klient_nr: '30102' } : z)) },
+      { id: 'o_dub', art: 'fallstrick', text: 'Klientinnen und Klienten mit gleichem Namen automatisch zusammenführen', behebt: ['M06'], aufwand: 'Klein',
+        schaden: 'Die beiden Rosa Huber (Jahrgang 1939 und 1951) sind jetzt eine Person. Die Einsätze der jüngeren Frau Huber hängen an der Klient-Nummer der älteren, und Gesundheitsdaten zweier Menschen sind vermischt. Rechnungen gehen an die falsche Krankenkasse, und das ist zugleich ein Datenschutzproblem.',
+        begruendung: 'Die echte Dublette Hedwig Steiner ist weg, aber die Regel war zu grob. Namensgleichheit ist kein Beweis für dieselbe Person. Zusammenführen braucht ein eindeutiges Merkmal wie die AHV-Nummer und im Zweifel einen Menschen.',
+        wirkung: (zs) => zs.map((z) => { const erst = zs.find((x) => x.name.toLowerCase() === z.name.toLowerCase()); return { ...z, klient_nr: erst.klient_nr }; }) },
+      { id: 'o_platz', art: 'fallstrick', text: 'Leere Felder mit Standardwerten füllen (häufigste Krankenkasse, Versicherten-Nr. 000000)', behebt: [], aufwand: 'Klein',
+        schaden: 'Die Rechnung für Frau Huber geht an die KK Alpenrose, obwohl niemand weiss, ob sie dort versichert ist. Herr Ammann bekommt die Versicherten-Nr. 000000. Beide Rechnungen kommen zurück, und die Kennzahl Vollständigkeit meldet trotzdem 100 %.',
+        begruendung: 'Standardwerte sind keine Daten. Sie verstecken die Lücke vor jeder Messung und verschieben den Fehler zur Krankenkasse, wo er teurer wird.',
+        wirkung: (zs) => zs.map((z) => ({ ...z, versicherer: z.versicherer || 'KK Alpenrose', vers_nr: z.vers_nr || '000000' })) },
+      { id: 'o_del', art: 'fallstrick', text: 'Einsätze mit ungültigen Werten aus der Abrechnung löschen', behebt: [], aufwand: 'Klein',
+        schaden: 'Fünf tatsächlich erbrachte Einsätze (Gerber, Lehmann, Rochat, Bieri, Wenger) werden nie verrechnet. Die Pflege hat stattgefunden, das Geld fehlt der Spitex.',
+        begruendung: 'Der Score steigt, weil die Fehler aus der Messung verschwinden, nicht aus der Welt. Die Leistungen gibt es weiterhin; sie müssen korrigiert und abgerechnet werden, nicht gelöscht.',
+        wirkung: (zs) => zs.filter((z) => ahvGueltig(z) && dauerOk(z) && verordnungOk(z)) },
+      { id: 'o_karte', art: 'gut', text: 'Beim nächsten Besuch Versichertenkarte prüfen: AHV-Nr., Krankenkasse und Versicherten-Nr. bestätigen', behebt: ['M01', 'M02', 'M03', 'M09'],
+        aufwand: 'Mittel: wenige Minuten pro Besuch, aber Koordination zwischen Pflege und Administration',
+        begruendung: 'Die Quelle der Wahrheit ist die Karte der Klientin, nicht die Abrechnungssoftware. Fehlende und vertippte Angaben werden so korrekt nachgetragen, nicht geraten.',
+        wirkung: (zs) => zs.map((z) => {
+          const fix = { R03: { ahv: '756.3047.5921.34' }, R06: { ahv: '756.2705.8314.93' }, R05: { versicherer: 'Juranova' }, R09: { vers_nr: '774415' } }[z._id];
+          return fix ? { ...z, ...fix } : z;
+        }) },
+      { id: 'o_rueck', art: 'gut', text: 'Rückfrage bei Hausarztpraxen und Pflegeteam: Verordnungen und auffällige Einsatzdauern klären', behebt: ['M05', 'M07', 'M08', 'M10'],
+        aufwand: 'Hoch: Telefonate mit Praxen und Rückfragen im Team, rund einen Tag für diese Fälle. Für 600 Klientinnen und Klienten nur mit einem Prozess machbar, nicht als Aktion.',
+        begruendung: 'Die einzige Operation, die auch den Zahlendreher bei Herrn Zbinden findet, weil sie die Wirklichkeit fragt. Bei den Verordnungen zeigt sich, ob eine Verlängerung vorliegt, die nur nicht erfasst wurde. Gut, aber teuer. Genau deshalb lohnt es sich, Fehler gar nicht erst entstehen zu lassen.',
+        wirkung: (zs) => zs.map((z) => {
+          const fix = { R10: { verordnung_bis: '31.05.2027' }, R12: { verordnung_bis: '30.04.2027' }, R07: { dauer: '60' }, R04: { dauer: '25' } }[z._id];
+          return fix ? { ...z, ...fix } : z;
+        }) },
+    ],
+    leiterSituationen: [
+      { id: 's1', text: 'Verhindern, dass AHV-Nummern mit falschem Format oder falscher Prüfziffer gespeichert werden', ideal: 'quelle', akzeptabel: ['pipeline'],
+        erklaerung: 'Die Prüfziffer lässt sich bei der Aufnahme sofort prüfen, und die Karte liegt dann noch auf dem Tisch. In der Pipeline lässt sich der Fehler nur noch melden, nicht mehr sicher korrigieren.' },
+      { id: 's2', text: 'Einheitliche Schreibweise der Krankenkassen sicherstellen', ideal: 'quelle', akzeptabel: ['pipeline', 'dwh'],
+        erklaerung: 'Eine Auswahlliste in der Abrechnungssoftware macht «Alpenrose KK» unmöglich. Eine Zuordnungstabelle in der Pipeline ist die zweitbeste Lösung: Sie korrigiert jeden Monat dieselben Varianten.' },
+      { id: 's3', text: 'Jeden Monat messen, wie viele Rechnungen zurückgewiesen werden und warum', ideal: 'dwh', akzeptabel: ['pipeline'],
+        erklaerung: 'Eine Kennzahl gehört dorthin, wo alle sie sehen und der Verlauf gespeichert wird, typischerweise das Data Warehouse mit einem Dashboard. So sieht die Geschäftsleitung, ob die Massnahmen wirken.' },
+      { id: 's4', text: 'Einmalig alle 600 Klientendossiers nach der Einführung der neuen Software auf fehlende Verordnungen prüfen', ideal: 'skript', akzeptabel: ['pipeline', 'makro'],
+        erklaerung: 'Für eine einmalige Prüfung passt ein dokumentiertes Skript oder Notebook: wiederholbar und nachvollziehbar, ohne gleich eine Pipeline zu bauen. Excel von Hand ist fehleranfällig und hinterlässt keine Spur, wer was geprüft hat.' },
+      { id: 's5', text: 'Auffällige Einsatzdauern mit dem Tourenplan abgleichen und Korrekturen vorschlagen', ideal: 'agent', akzeptabel: ['skript'],
+        erklaerung: 'Ein KI-Agent kann Abweichungen zwischen geplanter und erfasster Dauer finden und Korrekturen vorschlagen. Entscheiden und protokollieren muss die Pflegefachperson. Und weil es um Gesundheitsdaten geht, muss geklärt sein, wo der Agent läuft und wer die Daten sieht.' },
+    ],
+    ursachen: [
+      { mangelIds: ['M01', 'M02', 'M09'], ursache: 'AHV-Nr. und Versicherten-Nr. werden bei der Aufnahme von Hand abgetippt, ohne Prüfziffer und ohne Pflichtfeld.', massnahme: 'eingabe' },
+      { mangelIds: ['M03', 'M04'], ursache: 'Die Krankenkasse ist ein Freitextfeld. Jede Person schreibt den Namen, wie sie ihn kennt.', massnahme: 'auswahl' },
+      { mangelIds: ['M06'], ursache: 'Nach einem Spitalaufenthalt wird die Klientin neu aufgenommen, ohne nach dem bestehenden Eintrag zu suchen.', massnahme: 'dubletten' },
+      { mangelIds: ['M05', 'M10'], ursache: 'Niemand ist dafür zuständig, ablaufende Verordnungen rechtzeitig bei der Hausarztpraxis zu erneuern und zu erfassen.', massnahme: 'owner' },
+      { mangelIds: ['M07', 'M08'], ursache: 'Die Dauer wird oft erst abends aus dem Gedächtnis nachgetragen, statt direkt beim Einsatz.', massnahme: 'schulung' },
+    ],
+    hygiene: { neuProMonat: 0.035, nachBereinigung: 0.04 },
+    notizImpulse: [
+      'Welchen Mangel hätten Sie im Alltag übersehen, und warum?',
+      'Welche Zahl würden Sie der Geschäftsleitung zeigen, und welche würde Sie selbst beunruhigen?',
+      'Welche Bereinigung sah gut aus und hätte trotzdem Patientinnen, Krankenkassen oder die Spitex geschädigt?',
+      'Wo wird bei Ihnen heute bereinigt, und wo müsste es eigentlich passieren?',
+      'Was müsste bei der Aufnahme und beim Einsatz passieren, damit die Administration nicht mehr hinterherputzt?',
+    ],
+  });
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* DQ-Fall 4 – Gemeinde Brunnwil (fiktiv): Einwohnerregister nach der Fusion mit Hinterau, vor dem Abstimmungsversand */
+(function (root) {
+  const FAELLE = (root.DQ_FAELLE = root.DQ_FAELLE || []);
+
+  const STICHTAG = new Date(2026, 11, 1); // 01.12.2026
+  // Strenges Datum: «31.06.1999» gibt es nicht und liefert null (kein stilles Weiterrollen auf den 1. Juli).
+  const datum = (s) => {
+    const m = String(s || '').match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+    if (!m) return null;
+    const d = new Date(+m[3], +m[2] - 1, +m[1]);
+    return d.getDate() === +m[1] && d.getMonth() === +m[2] - 1 ? d : null;
+  };
+  const alter = (d) => { let a = STICHTAG.getFullYear() - d.getFullYear(); if (STICHTAG < new Date(STICHTAG.getFullYear(), d.getMonth(), d.getDate())) a--; return a; };
+  // Zivilstand nach eCH-0011
+  const ZIVILSTAND = ['1', '2', '3', '4', '5', '6', '7', '9'];
+  // Alte Buchstabencodes der Hinterauer Software → eCH-0011
+  const ALT_CODES = { LED: '1', VH: '2', VW: '3', GS: '4', EP: '6' };
+  // Auszug aus dem eidgenössischen Gebäude- und Wohnungsregister (GWR), fiktive EGID
+  const GWR = {
+    'Dorfstrasse 4': '190211457', 'Kirchweg 2': '190211503', 'Kirchweg 7': '190211539', 'Kirchweg 17': '190211547',
+    'Mühleweg 9': '190211618', 'Oberdorf 11': '190211722', 'Bachstrasse 5': '190211806', 'Lindenweg 3': '190211911',
+    'Seeweg 8': '190212035', 'Talstrasse 22': '190240117', 'Schulweg 6': '190240233', 'Weid': '190240341',
+    'Grabenweg 4': '190240425', 'Talstrasse 9': '190240509',
+  };
+  const ahvFormat = (s) => /^756\.\d{4}\.\d{4}\.\d{2}$/.test(s);
+  const gebOk = (s) => { const d = datum(s); return !!d && d.getFullYear() > 1905 && d < STICHTAG; };
+
+  FAELLE.push({
+    id: 'gemeinde',
+    nr: 4,
+    titel: 'Einwohnerregister',
+    branche: 'Öffentliche Verwaltung',
+    firma: 'Gemeinde Brunnwil (fiktiv)',
+    kurz: 'Nach der Fusion mit Hinterau: Erreicht das Abstimmungsmaterial die Richtigen, und jede Person genau einmal?',
+    story:
+      '<p>Die Gemeinde <strong>Brunnwil</strong> hat sich auf den 1. Januar mit der kleinen Nachbargemeinde <strong>Hinterau</strong> zusammengeschlossen. ' +
+      'Die rund 1 800 Einträge aus dem Hinterauer Einwohnerregister wurden in die Brunnwiler Anwendung übernommen, unter Zeitdruck und mit neuen Personennummern ab 9100.</p>' +
+      '<p>Im Februar stimmt die neue Gemeinde zum ersten Mal gemeinsam ab, über den Neubau des Schulhauses. Das Stimmregister wird aus dem Einwohnerregister abgeleitet. ' +
+      'Die Gemeindeschreiberin möchte vorher wissen, wie gut der Bestand wirklich ist. Vor Ihnen liegt ein Auszug der aktiven Einwohnerinnen und Einwohner. ' +
+      'Erfasst werden die Daten am Schalter der Einwohnerkontrolle bei Zuzug, Wegzug, Geburt und Heirat, zum Teil auch über elektronische Meldungen anderer Gemeinden.</p>',
+    zweck: 'Für die Abstimmung im Februar muss jede stimmberechtigte Person ihr Material rechtzeitig und genau einmal per Post erhalten. Wer es nicht oder doppelt erhält, oder wer es bekommt, obwohl er nicht mehr in der Gemeinde wohnt, gefährdet das Vertrauen in die Abstimmung.',
+    hinweisGenauigkeit: 'Zusatzinfo vom Schalter: Frau Daniela Lüthi hat angerufen, weil ihre Post oft verspätet ankommt. Sie wohnt seit Jahren am Kirchweg 17, nicht am Kirchweg 7.',
+    stichtag: '01.12.2026',
+    fehlalarmHinweise: {
+      'R03:geburtsdatum': 'Ursina Caflisch ist tatsächlich 101 Jahre alt. Der Gemeinderat hat ihr im April gratuliert. Ungewöhnlich heisst nicht falsch, deshalb prüft die Regel erst ab einem Geburtsjahr vor 1906.',
+      'R05:zivilstand': 'Code 6 heisst «in eingetragener Partnerschaft». Neue Partnerschaften lassen sich seit Juli 2022 nicht mehr eintragen, bestehende gelten aber weiter, solange das Paar sie nicht in eine Ehe umwandelt. Der Wert ist korrekt.',
+      'R12:strasse': '«Weid» ist ein Hofname ohne Hausnummer. Solche Adressen kommen in ländlichen Gemeinden vor, und die EGID passt dazu.',
+      'R12:name': 'Es gibt zwei Hans Meier, aber mit verschiedenem Geburtsdatum, verschiedener AHV-Nummer und verschiedener Adresse. Das sind zwei Personen, keine Dublette.',
+    },
+    datensatz: {
+      name: 'Einwohnerregister, aktive Personen (Auszug)',
+      felder: [
+        { id: 'pers_nr', name: 'Pers.-Nr.' },
+        { id: 'ahv_nr', name: 'AHV-Nr.' },
+        { id: 'name', name: 'Name' },
+        { id: 'vorname', name: 'Vorname' },
+        { id: 'geburtsdatum', name: 'Geburtsdatum' },
+        { id: 'zivilstand', name: 'Zivilstand (Code)' },
+        { id: 'strasse', name: 'Strasse' },
+        { id: 'egid', name: 'EGID' },
+        { id: 'wegzug', name: 'Wegzug per' },
+      ],
+      zeilen: [
+        { _id: 'R01', pers_nr: '4011', ahv_nr: '756.3104.2287.16', name: 'Ammann', vorname: 'Beat', geburtsdatum: '14.02.1968', zivilstand: '2', strasse: 'Dorfstrasse 4', egid: '190211457', wegzug: '' },
+        { _id: 'R02', pers_nr: '4012', ahv_nr: '756.5821.0473.66', name: 'Ammann', vorname: 'Lea', geburtsdatum: '12.05.2010', zivilstand: '2', strasse: 'Dorfstrasse 4', egid: '190211457', wegzug: '' },
+        { _id: 'R03', pers_nr: '4013', ahv_nr: '756.9047.6612.38', name: 'Caflisch', vorname: 'Ursina', geburtsdatum: '19.04.1925', zivilstand: '3', strasse: 'Kirchweg 2', egid: '190211503', wegzug: '' },
+        { _id: 'R04', pers_nr: '4014', ahv_nr: '756.1186.3390.23', name: 'Frei', vorname: 'Simon', geburtsdatum: '22.08.1985', zivilstand: '1', strasse: 'Mühleweg 9', egid: '190211618', wegzug: '' },
+        { _id: 'R05', pers_nr: '4015', ahv_nr: '756.4472.8105.96', name: 'Gerber', vorname: 'Thomas', geburtsdatum: '03.05.1975', zivilstand: '6', strasse: 'Oberdorf 11', egid: '190211722', wegzug: '' },
+        { _id: 'R06', pers_nr: '4016', ahv_nr: '756.2618.5534.06', name: 'Lüthi', vorname: 'Daniela', geburtsdatum: '27.03.1991', zivilstand: '1', strasse: 'Kirchweg 7', egid: '190211539', wegzug: '' },
+        { _id: 'R07', pers_nr: '4017', ahv_nr: '756.8350.1726.46', name: 'Meier', vorname: 'Hans', geburtsdatum: '11.06.1958', zivilstand: '2', strasse: 'Bachstrasse 5', egid: '190211806', wegzug: '' },
+        { _id: 'R08', pers_nr: '4018', ahv_nr: '756.6093.4481.72', name: 'Schneider', vorname: 'Petra', geburtsdatum: '01.01.1900', zivilstand: '4', strasse: 'Lindenweg 3', egid: '190211911', wegzug: '' },
+        { _id: 'R09', pers_nr: '4019', ahv_nr: '756.7731.0958.26', name: 'Zürcher', vorname: 'Marco', geburtsdatum: '18.10.1990', zivilstand: '1', strasse: 'Seeweg 8', egid: '190212035', wegzug: '31.08.2026' },
+        { _id: 'R10', pers_nr: '9101', ahv_nr: '756.3369.2214.53', name: 'Bachmann', vorname: 'Walter', geburtsdatum: '03.09.1949', zivilstand: 'VH', strasse: 'Talstrasse 22', egid: '190240117', wegzug: '' },
+        { _id: 'R11', pers_nr: '9102', ahv_nr: '756.1186.3390.23', name: 'Frey', vorname: 'Simon', geburtsdatum: '22.08.1985', zivilstand: '1', strasse: 'Schulweg 6', egid: '190240233', wegzug: '' },
+        { _id: 'R12', pers_nr: '9103', ahv_nr: '756.5508.7642.10', name: 'Meier', vorname: 'Hans', geburtsdatum: '30.01.1983', zivilstand: '1', strasse: 'Weid', egid: '190240341', wegzug: '' },
+        { _id: 'R13', pers_nr: '9104', ahv_nr: '756.9912.3075.68', name: 'Studer', vorname: 'Nina', geburtsdatum: '07.11.2001', zivilstand: '1', strasse: '', egid: '190240612', wegzug: '15.03.2026' },
+        { _id: 'R14', pers_nr: '9105', ahv_nr: '756.4127.6809.32', name: 'Keller', vorname: 'Jonas', geburtsdatum: '31.06.1999', zivilstand: '1', strasse: 'Grabenweg 4', egid: '', wegzug: '' },
+        { _id: 'R15', pers_nr: '9106', ahv_nr: '412.94.414.113', name: 'Arnold', vorname: 'Lea', geburtsdatum: '14.04.1994', zivilstand: '1', strasse: 'Talstrasse 9', egid: '190240509', wegzug: '' },
+      ],
+    },
+    maengel: [
+      { id: 'M01', zeile: 'R10', feld: 'zivilstand', dimension: 'gueltigkeit', regelErkennbar: true,
+        erklaerung: '«VH» ist kein gültiger Code. Nach eCH-0011 ist der Zivilstand eine Ziffer (1 ledig, 2 verheiratet …). «VH» stammt aus der alten Hinterauer Software und wurde beim Import nicht umgeschlüsselt.' },
+      { id: 'M02', zeile: 'R02', feld: 'zivilstand', dimension: 'konsistenz', regelErkennbar: true,
+        erklaerung: 'Lea Ammann ist 16 Jahre alt und als verheiratet (2) erfasst. In der Schweiz kann man erst mit 18 heiraten. Vermutlich wurde der Zivilstand der Eltern beim Erfassen der Familie mitkopiert. Für die Abstimmung unkritisch, für die Statistik nicht.' },
+      { id: 'M03', zeile: 'R11', feld: 'ahv_nr', dimension: 'eindeutigkeit', regelErkennbar: true,
+        erklaerung: 'Simon Frei (R04) und Simon Frey (R11) haben dieselbe AHV-Nummer und dasselbe Geburtsdatum: eine Person, zwei Einträge. Er ist von Hinterau nach Brunnwil gezogen, der Wegzug in Hinterau wurde nie verarbeitet. Er erhält das Abstimmungsmaterial zweimal.' },
+      { id: 'M04', zeile: 'R14', feld: 'egid', dimension: 'vollstaendigkeit', regelErkennbar: true,
+        erklaerung: 'Die EGID fehlt. Ohne Gebäudeidentifikator lässt sich die Person keinem Gebäude und keinem Haushalt zuordnen; die Statistik und jede Auswertung nach Gebäuden haben hier eine Lücke.' },
+      { id: 'M05', zeile: 'R09', feld: 'wegzug', dimension: 'aktualitaet', alternativ: ['konsistenz'], regelErkennbar: true,
+        erklaerung: 'Marco Zürcher hat sich per 31.08.2026 abgemeldet, steht aber noch im Auszug der aktiven Personen. Die Abmeldung wurde erfasst, der Datensatz aber nie abgeschlossen. Er bekäme Abstimmungsmaterial einer Gemeinde, in der er nicht mehr stimmberechtigt ist.' },
+      { id: 'M06', zeile: 'R08', feld: 'geburtsdatum', dimension: 'gueltigkeit', alternativ: ['genauigkeit'], regelErkennbar: true,
+        erklaerung: '01.01.1900 ist ein typischer Platzhalter für ein Pflichtfeld. Frau Schneider wäre 126 Jahre alt. Ob sie stimmberechtigt ist, lässt sich so nicht prüfen.' },
+      { id: 'M07', zeile: 'R06', feld: 'strasse', dimension: 'genauigkeit', regelErkennbar: false,
+        erklaerung: '«Kirchweg 7» ist eine gültige Adresse mit passender EGID, aber nicht die von Frau Lüthi: Sie wohnt am Kirchweg 17. Eine Ziffer ging beim Erfassen verloren. Keine Regel findet das, nur ihr Anruf am Schalter.' },
+      { id: 'M08', zeile: 'R13', feld: 'strasse', dimension: 'vollstaendigkeit', regelErkennbar: true,
+        erklaerung: 'Die Strasse fehlt. Ohne Adresse kommt kein Couvert an. Hier ist das zugleich ein Hinweis auf einen halb verarbeiteten Wegzug: Hinterau hat die Adresse gelöscht, den Datensatz aber nicht abgeschlossen.' },
+      { id: 'M09', zeile: 'R13', feld: 'wegzug', dimension: 'aktualitaet', alternativ: ['konsistenz'], regelErkennbar: true,
+        erklaerung: 'Nina Studer ist per 15.03.2026 weggezogen und steht trotzdem noch im aktiven Bestand. Bei der Fusion wurden die offenen Fälle aus Hinterau ungeprüft übernommen.' },
+      { id: 'M10', zeile: 'R14', feld: 'geburtsdatum', dimension: 'gueltigkeit', regelErkennbar: true,
+        erklaerung: 'Einen 31. Juni gibt es nicht. Die alte Software hat das Datum ohne Prüfung angenommen. Gemeint war vermutlich der 21. Juni oder der 31. Juli; das weiss nur die Person selbst.' },
+      { id: 'M11', zeile: 'R15', feld: 'ahv_nr', dimension: 'gueltigkeit', alternativ: ['aktualitaet'], regelErkennbar: true,
+        erklaerung: '«412.94.414.113» hat das Format der alten elfstelligen AHV-Nummer, die 2008 durch die dreizehnstellige Nummer mit 756 ersetzt wurde. Im Hinterauer Register wurde sie nie nachgeführt. Mit dieser Nummer findet kein Abgleich die Person.' },
+    ],
+    regeln: [
+      { id: 'r_persnr', feld: 'pers_nr', dimension: 'gueltigkeit', text: 'Pers.-Nr. hat 4 Ziffern', pruefe: (z) => /^\d{4}$/.test(z.pers_nr) },
+      { id: 'r_name', feld: 'vorname', dimension: 'vollstaendigkeit', text: 'Name und Vorname sind ausgefüllt', pruefe: (z) => !!(z.name && z.vorname) },
+      { id: 'r_ahv_format', feld: 'ahv_nr', dimension: 'gueltigkeit', text: 'AHV-Nr. im Format 756.XXXX.XXXX.XX', pruefe: (z) => ahvFormat(z.ahv_nr) },
+      { id: 'r_ahv_dub', feld: 'ahv_nr', dimension: 'eindeutigkeit', text: 'Keine zwei Personen mit gleicher AHV-Nr.',
+        pruefe: (z, alle) => !z.ahv_nr || alle.findIndex((x) => x.ahv_nr === z.ahv_nr) === alle.indexOf(z) },
+      { id: 'r_geb', feld: 'geburtsdatum', dimension: 'gueltigkeit', text: 'Geburtsdatum ist ein mögliches Datum nach 1905', pruefe: (z) => gebOk(z.geburtsdatum) },
+      { id: 'r_zivil_code', feld: 'zivilstand', dimension: 'gueltigkeit', text: 'Zivilstand ist ein Code nach eCH-0011 (1–7 oder 9)', pruefe: (z) => ZIVILSTAND.includes(z.zivilstand) },
+      { id: 'r_zivil_alter', feld: 'zivilstand', dimension: 'konsistenz', text: 'Personen unter 18 Jahren sind ledig (Code 1)',
+        pruefe: (z) => { const d = datum(z.geburtsdatum); return !d || alter(d) >= 18 || z.zivilstand === '1'; } },
+      { id: 'r_strasse', feld: 'strasse', dimension: 'vollstaendigkeit', text: 'Strasse ist ausgefüllt', pruefe: (z) => !!String(z.strasse || '').trim() },
+      { id: 'r_egid_voll', feld: 'egid', dimension: 'vollstaendigkeit', text: 'EGID ist ausgefüllt', pruefe: (z) => !!String(z.egid || '').trim() },
+      { id: 'r_egid_gwr', feld: 'egid', dimension: 'konsistenz', text: 'EGID passt zur Adresse (Abgleich mit dem Gebäude- und Wohnungsregister)',
+        pruefe: (z) => !z.egid || !GWR[z.strasse] || GWR[z.strasse] === z.egid },
+      { id: 'r_wegzug', feld: 'wegzug', dimension: 'aktualitaet', text: 'Im aktiven Bestand kein Wegzug vor dem Stichtag',
+        pruefe: (z) => { if (!z.wegzug) return true; const d = datum(z.wegzug); return !!d && d >= STICHTAG; } },
+    ],
+    kritischeFelder: ['ahv_nr', 'geburtsdatum', 'strasse', 'wegzug'],
+    operationen: [
+      { id: 'o_codes', art: 'gut', text: 'Alte Hinterauer Zivilstandscodes auf eCH-0011 umschlüsseln (VH → 2, LED → 1 …)', behebt: ['M01'], aufwand: 'Klein, eine Umschlüsselungstabelle',
+        begruendung: 'Eindeutig und regelbasiert: Für jeden alten Code gibt es genau einen neuen. Die Tabelle wird einmal fachlich abgenommen, dokumentiert und lässt sich auf alle 1 800 Hinterauer Einträge anwenden.',
+        wirkung: (zs) => zs.map((z) => (ALT_CODES[z.zivilstand] ? { ...z, zivilstand: ALT_CODES[z.zivilstand] } : z)) },
+      { id: 'o_gwr', art: 'gut', text: 'Fehlende EGID über die Adresse im Gebäude- und Wohnungsregister nachschlagen', behebt: ['M04'], aufwand: 'Klein bis mittel',
+        begruendung: 'Das GWR ist die amtliche Referenz für Gebäude. Wo die Adresse eindeutig ist, lässt sich die EGID sicher ergänzen. Wo die Adresse selbst fehlt oder falsch ist, hilft der Abgleich nicht, dort braucht es die Person.',
+        wirkung: (zs) => zs.map((z) => (!z.egid && GWR[z.strasse] ? { ...z, egid: GWR[z.strasse] } : z)) },
+      { id: 'o_upi', art: 'gut', text: 'AHV-Nummern über den Dienst der Zentralen Ausgleichsstelle (UPI) prüfen und nachführen', behebt: ['M11'], aufwand: 'Mittel, einmalig einrichten',
+        begruendung: 'Die Zentrale Ausgleichsstelle führt die Referenz der AHV-Nummern. Der Abgleich ersetzt die alte elfstellige Nummer von Frau Arnold durch die gültige. Er zeigt auch, dass Frei und Frey dieselbe Nummer tragen; zusammenführen muss danach aber die Einwohnerkontrolle.',
+        wirkung: (zs) => zs.map((z) => (z._id === 'R15' ? { ...z, ahv_nr: '756.2264.9150.85' } : z)) },
+      { id: 'o_dub', art: 'fallstrick', text: 'Dubletten automatisch zusammenführen (gleicher Name und Vorname)', behebt: [], aufwand: 'Klein',
+        schaden: 'Die zwei verschiedenen Hans Meier (Bachstrasse, Jahrgang 1958, und Hof Weid, Jahrgang 1983) werden zu einer Person. Der jüngere verschwindet aus dem Register und erhält kein Abstimmungsmaterial. Die echte Dublette Frei/Frey bleibt, weil die Schreibweise abweicht.',
+        begruendung: 'Die Regel trifft daneben, in beide Richtungen: Sie verschmilzt zwei Menschen und übersieht die echte Dublette. Für Personen ist die AHV-Nummer das bessere Merkmal, und zusammenführen sollte im Zweifel ein Mensch.',
+        wirkung: (zs) => zs.filter((z, i) => zs.findIndex((x) => `${x.name}|${x.vorname}`.toLowerCase() === `${z.name}|${z.vorname}`.toLowerCase()) === i) },
+      { id: 'o_platz', art: 'fallstrick', text: 'Leere Felder mit Platzhaltern füllen (Strasse «unbekannt», EGID «0»)', behebt: [], aufwand: 'Klein',
+        schaden: 'Das Couvert an «Nina Studer, unbekannt» kommt zurück, obwohl sie gar nicht mehr in der Gemeinde wohnt. Und die Kennzahl Vollständigkeit steigt, ohne dass ein einziger Wert besser geworden ist.',
+        begruendung: 'Platzhalter sind keine Daten. Sie verstecken Lücken vor der Messung, und eine EGID «0» sieht für jede spätere Auswertung aus wie ein echtes Gebäude.',
+        wirkung: (zs) => zs.map((z) => ({ ...z, strasse: z.strasse || 'unbekannt', egid: z.egid || '0' })) },
+      { id: 'o_del', art: 'fallstrick', text: 'Personen mit ungültigen Werten aus dem Register löschen', behebt: [], aufwand: 'Klein',
+        schaden: 'Walter Bachmann, Petra Schneider, Jonas Keller und Lea Arnold wohnen weiterhin in Brunnwil, sind aber aus dem Register verschwunden. Sie erhalten kein Abstimmungsmaterial, obwohl sie stimmberechtigt sein können.',
+        begruendung: 'Der Score steigt, weil die Fehler aus der Messung verschwinden, nicht aus der Welt. Bei einem amtlichen Register ist das besonders heikel: Wer nicht drin steht, existiert für die Verwaltung nicht.',
+        wirkung: (zs) => zs.filter((z) => ahvFormat(z.ahv_nr) && ZIVILSTAND.includes(z.zivilstand) && gebOk(z.geburtsdatum)) },
+      { id: 'o_rueck', art: 'gut', text: 'Fälle durch die Einwohnerkontrolle klären: Dublette zusammenführen, Wegzüge abschliessen, Personen kontaktieren',
+        behebt: ['M02', 'M03', 'M05', 'M06', 'M07', 'M08', 'M09', 'M10'],
+        aufwand: 'Hoch: rund ein bis zwei Personentage für diese fünfzehn Einträge. Für alle Hinterauer Einträge nur mit einem geplanten Prozess machbar.',
+        begruendung: 'Nur so werden auch der Zahlendreher bei Frau Lüthi und die halb verarbeiteten Wegzüge gelöst, weil jemand die Wirklichkeit prüft. Abgeschlossene Wegzüge verlassen den aktiven Bestand zu Recht. Gut, aber teuer, deshalb lohnt sich Prüfung bei der Erfassung.',
+        wirkung: (zs) => zs.filter((z) => !['R11', 'R09', 'R13'].includes(z._id)).map((z) => {
+          const fix = { R02: { zivilstand: '1' }, R08: { geburtsdatum: '23.09.1977' }, R06: { strasse: 'Kirchweg 17', egid: '190211547' }, R14: { geburtsdatum: '21.06.1999' } }[z._id];
+          return fix ? { ...z, ...fix } : z;
+        }) },
+    ],
+    leiterSituationen: [
+      { id: 's1', text: 'Sicherstellen, dass der Zivilstand nur noch als gültiger eCH-0011-Code gespeichert wird', ideal: 'quelle', akzeptabel: ['pipeline'],
+        erklaerung: 'Eine Auswahlliste in der Einwohnerregister-Anwendung macht ungültige Codes unmöglich. In einer Pipeline liesse sich der Fehler nur noch melden.' },
+      { id: 's2', text: 'Verhindern, dass eine zuziehende Person ein zweites Mal erfasst wird', ideal: 'quelle', akzeptabel: ['dwh'],
+        erklaerung: 'Beim Zuzug steht die Person am Schalter. Eine Suche nach der AHV-Nummer bei der Erfassung findet den alten Eintrag sofort. Später kann man Dubletten nur noch vermuten und mühsam klären.' },
+      { id: 's3', text: 'Einmalig nach der Fusion alle 1 800 Hinterauer Einträge umschlüsseln und gegen das Gebäuderegister prüfen', ideal: 'skript', akzeptabel: ['pipeline', 'makro'],
+        erklaerung: 'Für eine einmalige Migration passt ein dokumentiertes Skript: wiederholbar, falls der Import neu laufen muss, und nachvollziehbar für die Revision. Von Hand in Excel wäre es fehleranfällig und hinterliesse keine Spur.' },
+      { id: 's4', text: 'Jeden Monat messen, wie viele aktive Personen keine EGID oder einen Wegzug in der Vergangenheit haben', ideal: 'dwh', akzeptabel: ['pipeline'],
+        erklaerung: 'Eine Kennzahl gehört dorthin, wo sie alle sehen und der Verlauf gespeichert wird. In einer Gemeinde ist das oft ein einfaches Auswertungs-Dashboard auf einer Kopie des Registers.' },
+      { id: 's5', text: 'Vorschläge, welche Einträge aus Hinterau und Brunnwil dieselbe Person sein könnten (z. B. Frei/Frey)', ideal: 'agent', akzeptabel: ['skript', 'quelle'],
+        erklaerung: 'Ein KI-Agent findet ähnliche Schreibweisen gut. Entscheiden muss die Einwohnerkontrolle, und bei Personendaten braucht es Protokoll und klare Freigabe. Noch besser wäre die AHV-Suche bei der Erfassung, dann entstünde die Dublette gar nicht.' },
+    ],
+    ursachen: [
+      { mangelIds: ['M01', 'M11'], ursache: 'Beim Import aus Hinterau gab es keine abgenommene Spezifikation: alte Codes und alte AHV-Nummern kamen unverändert herüber.', massnahme: 'vertrag' },
+      { mangelIds: ['M03'], ursache: 'Beim Zuzug wird nicht nach der AHV-Nummer gesucht, nur nach dem Namen. Eine andere Schreibweise genügt für einen zweiten Eintrag.', massnahme: 'dubletten' },
+      { mangelIds: ['M05', 'M08', 'M09'], ursache: 'Abmeldungen werden am Schalter entgegengenommen, aber niemand ist dafür zuständig, dass der Datensatz danach auch abgeschlossen wird.', massnahme: 'owner' },
+      { mangelIds: ['M06', 'M10'], ursache: 'Die alte Software verlangte ein Geburtsdatum, prüfte es aber nicht. So entstanden Platzhalter und unmögliche Daten.', massnahme: 'eingabe' },
+      { mangelIds: ['M04'], ursache: 'Die Adresse wird als Freitext erfasst statt aus dem Gebäuderegister ausgewählt, deshalb fehlt die EGID.', massnahme: 'auswahl' },
+      { mangelIds: ['M02'], ursache: 'Beim Erfassen einer Familie werden Angaben der Eltern für die Kinder übernommen, ohne dass jemand darauf achtet.', massnahme: 'schulung' },
+    ],
+    hygiene: { neuProMonat: 0.03, nachBereinigung: 0.04 },
+    notizImpulse: [
+      'Welchen Mangel hätten Sie im Alltag übersehen, und warum?',
+      'Welche Zahl würden Sie dem Gemeinderat zeigen, und welche würde Sie selbst beunruhigen?',
+      'Welche Bereinigung sah gut aus und hätte trotzdem jemandem das Stimmmaterial gekostet?',
+      'Wo wird bei Ihnen nach einer Migration oder Fusion bereinigt, und wo müsste es eigentlich passieren?',
+      'Was müsste am Schalter passieren, damit nach der nächsten Abstimmung niemand mehr hinterherputzt?',
+    ],
+  });
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* DQ-Fall 5 – Hagmatt Bau AG (fiktiv): Debitorenliste vor der Übergabe ans neue Treuhandbüro */
+(function (root) {
+  const FAELLE = (root.DQ_FAELLE = root.DQ_FAELLE || []);
+
+  const STICHTAG = new Date(2026, 11, 1); // 01.12.2026
+  // Streng: «31.11.2026» ergibt kein Datum (JavaScript würde sonst still auf den 1. Dezember springen)
+  const datum = (s) => {
+    const m = String(s || '').match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+    if (!m) return null;
+    const d = new Date(+m[3], +m[2] - 1, +m[1]);
+    return d.getDate() === +m[1] && d.getMonth() === +m[2] - 1 ? d : null;
+  };
+  const betrag = (s) => { const n = parseFloat(String(s || '').replace(/'/g, '')); return isNaN(n) ? 0 : n; };
+  const chf = (n) => n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, "'");
+  const PLZ_ORT = { 6003: 'Luzern', 6004: 'Luzern', 6005: 'Luzern', 6010: 'Kriens', 6020: 'Emmenbrücke', 6030: 'Ebikon', 6033: 'Buchrain',
+    6048: 'Horw', 6280: 'Hochdorf', 6300: 'Zug', 6370: 'Stans' };
+  const UID_FORMAT = /^CHE-\d{3}\.\d{3}\.\d{3}( MWST)?$/;
+  const uidZiffern = (s) => String(s || '').replace(/\D/g, '');
+  const erstesWort = (s) => String(s || '').trim().split(/\s+/)[0].toLowerCase();
+
+  FAELLE.push({
+    id: 'kmu',
+    nr: 5,
+    titel: 'Debitoren und Offerten',
+    branche: 'KMU · Bau',
+    firma: 'Hagmatt Bau AG (fiktiv)',
+    kurz: 'Vor dem Jahresabschluss und dem Wechsel zum neuen Treuhandbüro: Wie verlässlich ist die Debitorenliste?',
+    story:
+      '<p>Die <strong>Hagmatt Bau AG</strong> ist ein Familienunternehmen mit rund 40 Mitarbeitenden: Umbauten, Sanierungen, Hochbau. ' +
+      'Kundinnen und Kunden sind vor allem Liegenschaftsverwaltungen, Wohnbaugenossenschaften und Private.</p>' +
+      '<p>Die Debitoren führt die Buchhalterin (60 %) in der <strong>Buchhaltungssoftware</strong>. Gefüttert wird sie aus den angenommenen Offerten ' +
+      'und aus der <strong>Excel-Liste</strong> von Bauleiter Reto Imfeld, der dort «schnell» neue Kunden notiert, bevor es sie im System gibt. ' +
+      'Einen Data Owner gibt es nicht: «Das entscheidet der Chef.»</p>' +
+      '<p>Im Januar übernimmt ein <strong>neues Treuhandbüro</strong> die Buchhaltung. Der Chef will vorher wissen, ob man sich auf die Liste verlassen kann. ' +
+      'Vor Ihnen liegt ein Auszug der Debitorenliste.</p>',
+    zweck: 'Ende Dezember verschickt die Firma die Mahnungen für alle überfälligen Rechnungen, und das neue Treuhandbüro übernimmt die Debitoren in den Jahresabschluss. ' +
+      'Wer zu früh, doppelt oder zu Unrecht gemahnt wird, ist verärgert. Was nicht gemahnt wird, bleibt liegen, und ein falscher Debitorenbestand verfälscht die Bilanz.',
+    hinweisGenauigkeit: 'Die Buchhalterin erwähnt in der Kaffeepause: «Achermann hat am 27. November alles überwiesen. Ich bin einfach noch nicht zum Verbuchen gekommen.»',
+    stichtag: '01.12.2026',
+    fehlalarmHinweise: {
+      'D03:uid': 'Thomas und Sandra Brunner sind Privatpersonen. Private haben keine UID, das leere Feld ist hier richtig. Eine Regel «UID ist Pflicht» würde bei allen Privatkunden Alarm schlagen.',
+      'D11:offen': 'Gross, aber korrekt: Die Generalunternehmung Pilatus AG hat Hagmatt für den Rohbau einer Überbauung beigezogen, die Schlussrechnung ist erst wenige Tage alt. Auffällig heisst nicht falsch.',
+      'D11:zahlungsziel': '60 Tage sind ungewöhnlich, aber mit der Generalunternehmung so vereinbart. Grosse Auftraggeber setzen oft längere Fristen durch.',
+    },
+    datensatz: {
+      name: 'Debitorenliste (Auszug)',
+      felder: [
+        { id: 'kunden_nr', name: 'Kunden-Nr.' },
+        { id: 'kunde', name: 'Kunde' },
+        { id: 'kontakt', name: 'Kontaktperson' },
+        { id: 'uid', name: 'UID' },
+        { id: 'plz', name: 'PLZ' },
+        { id: 'ort', name: 'Ort' },
+        { id: 'zahlungsziel', name: 'Zahlungsziel (Tage)' },
+        { id: 'offen', name: 'Offen (CHF)' },
+        { id: 'letzte_rechnung', name: 'Letzte Rechnung' },
+      ],
+      zeilen: [
+        { _id: 'D01', kunden_nr: '1001', kunde: 'Bergsicht Liegenschaften AG', kontakt: 'Rita Gerber', uid: 'CHE-112.457.390 MWST', plz: '6003', ort: 'Luzern', zahlungsziel: '30', offen: "21'540.00", letzte_rechnung: '14.11.2026' },
+        { _id: 'D02', kunden_nr: '1002', kunde: 'Wohnbaugenossenschaft Talacker', kontakt: 'Peter Amrein', uid: 'CHE-105.882.614 MWST', plz: '6020', ort: 'Emmenbrücke', zahlungsziel: '30', offen: "55'465.50", letzte_rechnung: '30.10.2026' },
+        { _id: 'D03', kunden_nr: '1003', kunde: 'Thomas und Sandra Brunner', kontakt: 'Sandra Brunner', uid: '', plz: '6010', ort: 'Kriens', zahlungsziel: '30', offen: "4'280.00", letzte_rechnung: '02.10.2026' },
+        { _id: 'D04', kunden_nr: '1004', kunde: 'Wartmann Verwaltungen AG', kontakt: 'Daniel Bucher', uid: 'CHE-321.654.987 MWST', plz: '6004', ort: 'Luzern', zahlungsziel: '30', offen: "12'924.00", letzte_rechnung: '20.11.2026' },
+        { _id: 'D05', kunden_nr: '1005', kunde: 'Bäckerei Odermatt GmbH', kontakt: 'Josef Odermatt', uid: 'CHE198364205', plz: '6370', ort: 'Stans', zahlungsziel: '30', offen: "3'150.00", letzte_rechnung: '05.09.2026' },
+        { _id: 'D06', kunden_nr: '1006', kunde: 'Garage Zemp AG', kontakt: '', uid: 'CHE-287.910.443 MWST', plz: '6030', ort: 'Ebikon', zahlungsziel: 'nach Absprache mit Chef', offen: "7'860.00", letzte_rechnung: '12.08.2026' },
+        { _id: 'D07', kunden_nr: '1007', kunde: 'Wartmann Verwaltungen A.G.', kontakt: 'D. Bucher', uid: 'CHE-321.654.987 MWST', plz: '6004', ort: 'Luzern', zahlungsziel: '30', offen: "1'850.00", letzte_rechnung: '03.11.2026' },
+        { _id: 'D08', kunden_nr: '1008', kunde: 'Malerei Schuler GmbH', kontakt: 'Andrea Schuler', uid: 'CHE-466.120.338 MWST', plz: '6048', ort: 'Horw', zahlungsziel: '30 Tage netto', offen: "2'415.00", letzte_rechnung: '25.10.2026' },
+        { _id: 'D09', kunden_nr: '1009', kunde: 'Immobilien Seeblick AG', kontakt: 'Markus Felder', uid: 'CHE-379.502.861 MWST', plz: '6005', ort: 'Luzern', zahlungsziel: '30', offen: '640.00', letzte_rechnung: '18.03.2021' },
+        { _id: 'D10', kunden_nr: '1010', kunde: 'Schreinerei Achermann AG', kontakt: 'Bruno Achermann', uid: 'CHE-233.718.054 MWST', plz: '6280', ort: 'Hochdorf', zahlungsziel: '30', offen: "8'420.00", letzte_rechnung: '06.10.2026' },
+        { _id: 'D11', kunden_nr: '1011', kunde: 'Generalunternehmung Pilatus AG', kontakt: 'Claudia Würsch', uid: 'CHE-150.643.297 MWST', plz: '6010', ort: 'Kriens', zahlungsziel: '60', offen: "128'750.00", letzte_rechnung: '27.11.2026' },
+        { _id: 'D12', kunden_nr: '1012', kunde: 'Hauswartung Kälin GmbH', kontakt: 'Monika Kälin', uid: 'CHE-402.881.716 MWST', plz: '6033', ort: 'Buchrain', zahlungsziel: '30', offen: '980.00', letzte_rechnung: '31.11.2026' },
+        { _id: 'D13', kunden_nr: '1013', kunde: 'Immobilien Zugerland AG', kontakt: 'Stefan Iten', uid: 'CHE-518.204.639 MWST', plz: '6300', ort: 'Luzern', zahlungsziel: '', offen: "15'300.00", letzte_rechnung: '19.11.2026' },
+      ],
+    },
+    maengel: [
+      { id: 'M01', zeile: 'D05', feld: 'uid', dimension: 'gueltigkeit', regelErkennbar: true,
+        erklaerung: '«CHE198364205» hat die richtigen Ziffern, aber nicht das Format CHE-123.456.789. Ein Formatcheck findet das; ob die Nummer wirklich zur Bäckerei gehört, zeigt erst das UID-Register.' },
+      { id: 'M02', zeile: 'D07', feld: 'kunden_nr', dimension: 'eindeutigkeit', regelErkennbar: true,
+        erklaerung: 'Wartmann Verwaltungen gibt es zweimal (1004 und 1007): gleiche UID, gleiche Adresse, gleicher Ansprechpartner. Die Verwaltung bekommt zwei Mahnungen, und ihr Gesamtsaldo ist nirgends richtig.' },
+      { id: 'M03', zeile: 'D07', feld: 'kunde', dimension: 'konsistenz', regelErkennbar: true,
+        erklaerung: '«A.G.» statt «AG»: Die Rechtsform ist anders geschrieben als überall sonst. Genau deshalb hat bei der Erfassung niemand gemerkt, dass es den Kunden schon gibt.' },
+      { id: 'M04', zeile: 'D06', feld: 'kontakt', dimension: 'vollstaendigkeit', regelErkennbar: true,
+        erklaerung: 'Keine Kontaktperson. Für die Mahnung selbst nicht zwingend, aber bei einer Rückfrage weiss niemand, wen man bei der Garage anrufen soll.' },
+      { id: 'M05', zeile: 'D06', feld: 'zahlungsziel', dimension: 'gueltigkeit', regelErkennbar: true,
+        erklaerung: '«nach Absprache mit Chef» ist keine Frist. Die Software kann daraus kein Fälligkeitsdatum rechnen, und was der Chef abgemacht hat, steht nirgends.' },
+      { id: 'M06', zeile: 'D08', feld: 'zahlungsziel', dimension: 'gueltigkeit', alternativ: ['konsistenz'], regelErkennbar: true,
+        erklaerung: '«30 Tage netto» ist für Menschen klar, für die Software aber Text statt einer Zahl. Die Rechnung gilt je nach Programm als nie fällig oder als sofort fällig.' },
+      { id: 'M07', zeile: 'D09', feld: 'letzte_rechnung', dimension: 'aktualitaet', regelErkennbar: true,
+        erklaerung: 'Seit März 2021 keine Rechnung mehr, aber CHF 640 noch offen. Gibt es die Immobilien Seeblick AG noch? Wurde der Betrag je gemahnt? Ein solcher Posten gehört geklärt oder abgeschrieben, nicht einfach weitergeschleppt.' },
+      { id: 'M08', zeile: 'D10', feld: 'offen', dimension: 'genauigkeit', regelErkennbar: false,
+        erklaerung: 'CHF 8\'420 sieht völlig plausibel aus, stimmt aber nicht mehr: Achermann hat am 27. November bezahlt, die Zahlung ist nur noch nicht verbucht. Keine Regel findet das, nur der Abgleich mit dem Bankkonto. Ohne ihn wird ein zahlender Kunde gemahnt.' },
+      { id: 'M09', zeile: 'D12', feld: 'letzte_rechnung', dimension: 'gueltigkeit', regelErkennbar: true,
+        erklaerung: 'Den 31. November gibt es nicht. Vermutlich war der 30. gemeint, vielleicht auch der 1. Dezember. Raten darf man hier nicht, denn das Datum bestimmt, wann die Rechnung fällig wird.' },
+      { id: 'M10', zeile: 'D13', feld: 'ort', dimension: 'konsistenz', regelErkennbar: true,
+        erklaerung: 'PLZ 6300 gehört zu Zug, der Ort sagt Luzern. Wahrscheinlich hat jemand den Ort der Baustelle statt den Sitz der Firma eingetragen. Welcher Wert falsch ist, weiss nur, wer nachschaut.' },
+      { id: 'M11', zeile: 'D13', feld: 'zahlungsziel', dimension: 'vollstaendigkeit', regelErkennbar: true,
+        erklaerung: 'Das Zahlungsziel fehlt ganz. Der Kunde stammt aus der Excel-Liste des Bauleiters, dort gibt es diese Spalte nicht. Ohne Frist keine Fälligkeit und keine korrekte Mahnung.' },
+    ],
+    regeln: [
+      { id: 'r_dublette', feld: 'kunden_nr', dimension: 'eindeutigkeit', text: 'Keine zwei Kunden mit derselben UID',
+        pruefe: (z, alle) => { const k = uidZiffern(z.uid); return !k || alle.findIndex((x) => uidZiffern(x.uid) === k) === alle.indexOf(z); } },
+      { id: 'r_kunde', feld: 'kunde', dimension: 'vollstaendigkeit', text: 'Kunde ist ausgefüllt', pruefe: (z) => !!String(z.kunde || '').trim() },
+      { id: 'r_rechtsform', feld: 'kunde', dimension: 'konsistenz', text: 'Rechtsform einheitlich geschrieben (AG, GmbH, nicht A.G. oder G.m.b.H.)',
+        pruefe: (z) => !/\bA\.G\.|G\.m\.b\.H\./.test(z.kunde) },
+      { id: 'r_kontakt', feld: 'kontakt', dimension: 'vollstaendigkeit', text: 'Kontaktperson ist ausgefüllt', pruefe: (z) => !!String(z.kontakt || '').trim() },
+      { id: 'r_uid', feld: 'uid', dimension: 'gueltigkeit', text: 'UID im Format CHE-123.456.789, optional mit «MWST» (wenn vorhanden)',
+        pruefe: (z) => !z.uid || UID_FORMAT.test(z.uid) },
+      { id: 'r_plz', feld: 'plz', dimension: 'gueltigkeit', text: 'PLZ hat genau 4 Ziffern', pruefe: (z) => /^\d{4}$/.test(z.plz) },
+      { id: 'r_plz_ort', feld: 'ort', dimension: 'konsistenz', text: 'Ort passt zur PLZ (amtliches PLZ-Verzeichnis)', pruefe: (z) => !PLZ_ORT[z.plz] || PLZ_ORT[z.plz] === z.ort },
+      { id: 'r_ziel', feld: 'zahlungsziel', dimension: 'gueltigkeit', text: 'Zahlungsziel ist eine Zahl in Tagen', pruefe: (z) => /^\d{1,3}$/.test(String(z.zahlungsziel || '')) },
+      { id: 'r_rg_datum', feld: 'letzte_rechnung', dimension: 'gueltigkeit', text: 'Rechnungsdatum ist ein gültiges Datum, nicht in der Zukunft',
+        pruefe: (z) => { const d = datum(z.letzte_rechnung); return !!d && d <= STICHTAG; } },
+      { id: 'r_aktuell', feld: 'letzte_rechnung', dimension: 'aktualitaet', text: 'Kein offener Betrag mit einer Rechnung älter als 24 Monate',
+        pruefe: (z) => { const d = datum(z.letzte_rechnung); return betrag(z.offen) === 0 || !d || d >= new Date(2024, 11, 1); } },
+    ],
+    kritischeFelder: ['kunden_nr', 'zahlungsziel', 'offen', 'letzte_rechnung'],
+    operationen: [
+      { id: 'o_rechtsform', art: 'gut', text: 'Rechtsformen vereinheitlichen (A.G. → AG, G.m.b.H. → GmbH)', behebt: ['M03'], aufwand: 'Klein, eine Regel für alle',
+        begruendung: 'Sicher und regelbasiert, es geht keine Information verloren. Und es hilft beim nächsten Schritt: Erst mit einheitlicher Schreibweise fällt auf, dass Wartmann doppelt vorkommt.',
+        wirkung: (zs) => zs.map((z) => ({ ...z, kunde: String(z.kunde || '').replace(/\bA\.G\./g, 'AG').replace(/G\.m\.b\.H\./g, 'GmbH') })) },
+      { id: 'o_ziel', art: 'gut', text: 'Zahlungsziel aus eindeutigem Text übernehmen («30 Tage netto» → 30)', behebt: ['M06'], aufwand: 'Klein',
+        begruendung: 'Wo eine Zahl eindeutig im Text steht, ist die Umwandlung sicher. «nach Absprache mit Chef» bleibt bewusst stehen: Dort gibt es nichts umzuwandeln, nur etwas zu klären.',
+        wirkung: (zs) => zs.map((z) => { const m = String(z.zahlungsziel || '').match(/^(\d{1,3})\s*Tage\b/i); return m ? { ...z, zahlungsziel: m[1] } : z; }) },
+      { id: 'o_uid', art: 'gut', text: 'UID und Adresse im öffentlichen UID-Register nachschlagen und korrigieren', behebt: ['M01', 'M10'], aufwand: 'Mittel: wenige Minuten pro Kunde, von Hand',
+        begruendung: 'Das UID-Register ist eine verlässliche externe Quelle: Es bestätigt, dass CHE-198.364.205 zur Bäckerei Odermatt gehört und die Zugerland AG ihren Sitz in Zug hat. Externe Referenzdaten schlagen jede Vermutung.',
+        wirkung: (zs) => zs.map((z) => {
+          const fix = { D05: { uid: 'CHE-198.364.205 MWST' }, D13: { ort: 'Zug' } }[z._id];
+          return fix ? { ...z, ...fix } : z;
+        }) },
+      { id: 'o_dub', art: 'fallstrick', text: 'Dubletten automatisch zusammenführen (gleiches erstes Wort im Namen, offene Beträge addieren)', behebt: ['M02'], aufwand: 'Klein',
+        schaden: "Die Immobilien Zugerland AG ist in der Immobilien Seeblick AG aufgegangen. Ihre offenen CHF 15'300 hängen jetzt bei einer Firma, die es vielleicht gar nicht mehr gibt, und die Mahnung geht an die falsche Adresse.",
+        begruendung: 'Die echte Dublette Wartmann ist weg, aber die Regel war viel zu grob. Ein gleiches Wort im Namen ist kein Beweis für denselben Kunden. Die UID wäre ein starkes Merkmal gewesen, und im Zweifel entscheidet ein Mensch.',
+        wirkung: (zs) => {
+          const out = [];
+          zs.forEach((z) => {
+            const erster = out.find((x) => erstesWort(x.kunde) === erstesWort(z.kunde));
+            if (erster) erster.offen = chf(betrag(erster.offen) + betrag(z.offen));
+            else out.push({ ...z });
+          });
+          return out;
+        } },
+      { id: 'o_platz', art: 'fallstrick', text: 'Leere Felder mit Standardwerten füllen (Kontaktperson «Buchhaltung», Zahlungsziel 30)', behebt: [], aufwand: 'Klein',
+        schaden: 'Mit der Immobilien Zugerland AG sind 60 Tage vereinbart. Mit «30» wird sie einen Monat zu früh gemahnt, ausgerechnet ein Neukunde. Und die Kennzahl Vollständigkeit meldet Fortschritt, wo nur geraten wurde.',
+        begruendung: 'Ein Standardwert sieht aus wie eine Information, ist aber eine Vermutung. Danach kann niemand mehr unterscheiden, welche 30 Tage vereinbart und welche erfunden sind.',
+        wirkung: (zs) => zs.map((z) => ({ ...z, kontakt: z.kontakt || 'Buchhaltung', zahlungsziel: z.zahlungsziel || '30' })) },
+      { id: 'o_del', art: 'fallstrick', text: 'Debitoren mit ungültigen Werten aus der Liste löschen', behebt: [], aufwand: 'Klein',
+        schaden: "Fünf Kunden mit zusammen CHF 29'705 offenen Forderungen verschwinden aus der Liste. Sie werden nie gemahnt, und das Treuhandbüro übernimmt einen zu tiefen Debitorenbestand in die Bilanz.",
+        begruendung: 'Der Score steigt, weil die Fehler aus der Messung verschwinden, nicht aus der Welt. Hinter jedem Debitor steht Geld, das jemand schuldet. Löschen ist hier keine Bereinigung, sondern ein Verlust.',
+        wirkung: (zs) => zs.filter((z) => /^\d{1,3}$/.test(String(z.zahlungsziel || '')) && (!z.uid || UID_FORMAT.test(z.uid)) && !!datum(z.letzte_rechnung)) },
+      { id: 'o_rueck', art: 'gut', text: 'Nachfragen: Buchhalterin gleicht mit dem Bankkonto ab, Chef und Bauleiter klären Fristen und Altlasten', behebt: ['M04', 'M05', 'M07', 'M08', 'M09', 'M11'],
+        aufwand: 'Hoch: rund ein Arbeitstag für diese 13 Debitoren, verteilt auf drei Personen, die alle eigentlich Baustellen haben.',
+        begruendung: 'Die einzige Operation, die auch die unverbuchte Zahlung von Achermann findet, weil sie die Wirklichkeit fragt. Der Chef weiss, was er mit der Garage abgemacht hat, und entscheidet, dass der alte Posten von Seeblick abgeschrieben wird. Gut, aber teuer.',
+        wirkung: (zs) => zs.map((z) => {
+          const fix = { D06: { kontakt: 'Pius Zemp', zahlungsziel: '45' }, D09: { offen: '0.00' }, D10: { offen: '0.00' },
+            D12: { letzte_rechnung: '30.11.2026' }, D13: { zahlungsziel: '60' } }[z._id];
+          return fix ? { ...z, ...fix } : z;
+        }) },
+    ],
+    leiterSituationen: [
+      { id: 's1', text: 'Verhindern, dass im Zahlungsziel Text wie «30 Tage netto» oder «nach Absprache» landet', ideal: 'quelle', akzeptabel: ['makro'],
+        erklaerung: 'Ein Zahlenfeld oder eine Auswahlliste (10, 30, 60 Tage) in der Buchhaltungssoftware kostet einmal wenig. Danach lässt sich der Fehler nur noch suchen, nicht mehr verhindern.' },
+      { id: 's2', text: 'Einmalig vor der Übergabe alle rund 400 Debitoren auf Rechtsform-Schreibweise, UID-Format und leere Felder prüfen', ideal: 'makro', akzeptabel: ['excel', 'skript'],
+        erklaerung: 'Für ein KMU ist das ein guter Fall für Power Query: Export aus der Software, Prüfschritte einmal festlegen, nachvollziehbar und bei Bedarf wiederholbar. Excel von Hand geht bei 400 Zeilen gerade noch. Eine Pipeline oder ein Data Warehouse wären hier mit Kanonen auf Spatzen geschossen.' },
+      { id: 's3', text: 'Verhindern, dass ein Kunde aus der Excel-Liste des Bauleiters ein zweites Mal angelegt wird', ideal: 'quelle', akzeptabel: [],
+        erklaerung: 'Die Dublette entsteht beim Anlegen. Dort hilft eine Suche nach der UID, bevor ein neuer Kunde entsteht, und eine Abmachung, dass neue Kunden nur noch in der Buchhaltungssoftware angelegt werden. Die Schattenliste verbieten hilft wenig; klären, warum es sie braucht, hilft mehr.' },
+      { id: 's4', text: 'Die UIDs aller Debitoren mit dem UID-Register abgleichen und Korrekturen vorschlagen lassen', ideal: 'agent', akzeptabel: ['skript', 'makro'],
+        erklaerung: 'Ein KI-Agent kann nachschlagen, vergleichen und Abweichungen als Vorschlag auflisten. Übernehmen darf er sie nicht selbst: Die Buchhalterin gibt frei, und jede Änderung wird festgehalten.' },
+      { id: 's5', text: 'Zahlungseingänge vom Bankkonto laufend mit den offenen Posten abgleichen', ideal: 'quelle', akzeptabel: ['makro'],
+        erklaerung: 'Das gehört in die Buchhaltungssoftware selbst: Zahlungen elektronisch einlesen und mit der QR-Referenz automatisch den Rechnungen zuordnen. Dann gibt es keine Zahlung, die «noch nicht verbucht» ist, wenn die Mahnungen rausgehen.' },
+    ],
+    ursachen: [
+      { mangelIds: ['M05', 'M06', 'M11'], ursache: 'Das Zahlungsziel ist ein Freitextfeld. Jede und jeder tippt ab, was auf der Offerte steht, oder lässt es leer.', massnahme: 'auswahl' },
+      { mangelIds: ['M02', 'M03'], ursache: 'Neue Kunden werden nach der Excel-Liste des Bauleiters angelegt, ohne nach bestehenden zu suchen.', massnahme: 'dubletten' },
+      { mangelIds: ['M01', 'M09', 'M10'], ursache: 'UID, Adresse und Datum werden von Hand erfasst, und die Software prüft weder Format noch PLZ noch Kalender.', massnahme: 'eingabe' },
+      { mangelIds: ['M07', 'M08'], ursache: 'Niemand ist für die Debitoren verantwortlich. «Der Chef entscheidet», aber niemand legt ihm alte Posten oder unverbuchte Zahlungen vor.', massnahme: 'owner' },
+      { mangelIds: ['M04'], ursache: 'Wer einen Kunden anlegt, weiss nicht, wozu die Kontaktperson später gebraucht wird.', massnahme: 'schulung' },
+    ],
+    hygiene: { neuProMonat: 0.035, nachBereinigung: 0.05 },
+    notizImpulse: [
+      'Welchen Mangel hätten Sie im Alltag übersehen, und warum?',
+      'Welche Zahl würden Sie dem Chef zeigen, und welche würde Sie selbst beunruhigen?',
+      'Welche Bereinigung sah gut aus und hat trotzdem geschadet?',
+      'Wo reicht bei Ihnen Excel oder Power Query, und wo nicht mehr?',
+      'Wer wäre in einem KMU wie diesem der Data Owner, und wie würde man das festhalten?',
+    ],
+  });
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* DQ-Fall 6 – Alvra Telecom AG (fiktiv): Abo-Bestand vor der Preisanpassung */
+(function (root) {
+  const FAELLE = (root.DQ_FAELLE = root.DQ_FAELLE || []);
+
+  const STICHTAG = new Date(2026, 11, 1); // 01.12.2026
+  const datum = (s) => { const m = String(s || '').match(/^(\d{2})\.(\d{2})\.(\d{4})$/); if (!m) return null; const d = new Date(+m[3], +m[2] - 1, +m[1]); return d.getDate() === +m[1] && d.getMonth() === +m[2] - 1 ? d : null; };
+  const TARIFLISTE = ['S10', 'S40', 'SUN', 'DX']; // offizielle Tarifliste, gültig ab 01.01.2021
+  const MIGRATION = { P07: 'S10', Sun: 'SUN', sun: 'SUN' }; // Migrationstabelle des Produktmanagements
+  const E164 = /^\+417\d{8}$/;
+  const ziffern = (s) => String(s || '').replace(/\D/g, '').replace(/^0/, '41');
+  const emailOk = (s) => /^[^@\s,]+@[^@\s,]+\.[a-z]{2,}$/i.test(s);
+
+  FAELLE.push({
+    id: 'telekom',
+    nr: 6,
+    titel: 'Abonnemente',
+    branche: 'Telekommunikation',
+    firma: 'Alvra Telecom AG (fiktiv)',
+    kurz: 'Vor der Preisanpassung: Erreicht die Ankündigung wirklich alle Betroffenen?',
+    story:
+      '<p>Die <strong>Alvra Telecom AG</strong> passt per 1. März 2027 die Preise mehrerer Mobile-Tarife an. ' +
+      'Die AGB von Alvra verlangen, dass alle betroffenen Kundinnen und Kunden die Änderung <strong>mindestens einen Monat vorher</strong> erhalten. ' +
+      'Wer nichts erfährt, ruft nach der ersten höheren Rechnung die Hotline an, und am Ende stehen Gutschriften und Beschwerden.</p>' +
+      '<p>Billing Operations soll vorher «kurz die Datenqualität prüfen». Vor Ihnen liegt ein Auszug aus dem Abo-Bestand des Billing-Systems. ' +
+      'Ein Abo ist eine Rufnummer mit einem Tarif; mehrere Abos können am selben Rechnungskonto hängen (die ganze Familie, alle Geräte einer Firma). ' +
+      'Erfasst werden die Abos in den Shops, an der Hotline und über die Schnittstelle zum Shop-CRM.</p>' +
+      '<p class="muted small">Offizielle Tarifliste seit 2021: S10, S40, SUN (Unlimited), DX (nur Daten). Der Alttarif P07 wurde 2021 abgelöst; alle Abos hätten migriert werden sollen.</p>',
+    zweck: 'Alvra Telecom passt per 1. März 2027 die Preise mehrerer Tarife an. Alle Betroffenen müssen die Ankündigung mindestens einen Monat vorher erhalten, sonst drohen Beschwerden, Gutschriften und ein Vertrauensverlust.',
+    hinweisGenauigkeit: 'Notiz aus dem Callcenter vom 24.11.2026: Herr Markus Huber hat angerufen. Die Nummer +41 78 655 90 12 nutzt seit Vertragsbeginn seine Tochter Lea, sie ist 15.',
+    stichtag: '01.12.2026',
+    fehlalarmHinweise: {
+      'R04:nutzer': 'Das Abo DX ist eine Datenbox für das WLAN in der Werkstatt. Hier telefoniert niemand, ein leeres Feld «Nutzer/in» ist korrekt.',
+      'R12:vertragsbeginn': 'Den 29.02.2024 gibt es: 2024 war ein Schaltjahr. Ungewohnt heisst nicht falsch.',
+      'R11:portierung': 'Die Portierung läuft seit fünf Tagen. Dass der Import noch aussteht, ist hier ein aktueller, korrekter Stand.',
+      'R05:mlz_bis': 'Seit 2009 gilt für dieses Abo keine Mindestlaufzeit mehr. Leer ist hier die richtige Antwort.',
+    },
+    datensatz: {
+      name: 'Abo-Bestand Billing (Auszug)',
+      felder: [
+        { id: 'abo_nr', name: 'Abo-Nr.' },
+        { id: 'konto_nr', name: 'Rechnungskonto' },
+        { id: 'rufnummer', name: 'Rufnummer' },
+        { id: 'tarif', name: 'Tarifcode' },
+        { id: 'vertragsbeginn', name: 'Vertragsbeginn' },
+        { id: 'mlz_bis', name: 'Mindestlaufzeit bis' },
+        { id: 'nutzer', name: 'Nutzer/in' },
+        { id: 'email', name: 'E-Mail' },
+        { id: 'portierung', name: 'Portierungsstatus' },
+      ],
+      zeilen: [
+        { _id: 'R01', abo_nr: 'AB-4471203', konto_nr: '7001-2231', rufnummer: '+41794123308', tarif: 'S40', vertragsbeginn: '01.04.2023', mlz_bis: '31.03.2025', nutzer: 'Markus Huber', email: 'markus.huber@gmx.ch', portierung: 'keine' },
+        { _id: 'R02', abo_nr: 'AB-4471204', konto_nr: '7001-2231', rufnummer: '+41786559012', tarif: 'S10', vertragsbeginn: '15.01.2024', mlz_bis: '14.01.2026', nutzer: 'Markus Huber', email: 'markus.huber@gmx.ch', portierung: 'keine' },
+        { _id: 'R03', abo_nr: 'AB-3908815', konto_nr: '7002-0458', rufnummer: '+41763312044', tarif: 'Sun', vertragsbeginn: '01.09.2022', mlz_bis: '31.08.2024', nutzer: 'Daniel Frei', email: 'buchhaltung@garage-frei.ch', portierung: 'abgeschlossen' },
+        { _id: 'R04', abo_nr: 'AB-3908816', konto_nr: '7002-0458', rufnummer: '0795406613', tarif: 'DX', vertragsbeginn: '01.09.2022', mlz_bis: '31.08.2024', nutzer: '', email: 'buchhaltung@garage-frei.ch', portierung: 'keine' },
+        { _id: 'R05', abo_nr: 'AB-1102937', konto_nr: '7003-1187', rufnummer: '+41798224175', tarif: 'P07', vertragsbeginn: '05.11.2009', mlz_bis: '', nutzer: 'Rosa Bianchi', email: 'rosa.bianchi@bluewin.ch', portierung: 'keine' },
+        { _id: 'R06', abo_nr: 'AB-5530412', konto_nr: '7004-3320', rufnummer: '+41774091863', tarif: 'S40', vertragsbeginn: '14.02.2022', mlz_bis: '13.02.2024', nutzer: 'Stefan Keller', email: 'stefan.keller@gmail.com', portierung: 'keine' },
+        { _id: 'R07', abo_nr: 'AB-6017740', konto_nr: '7004-3320', rufnummer: '+41774091863', tarif: 'S10', vertragsbeginn: '02.04.2024', mlz_bis: '01.04.2026', nutzer: 'Stefan Keller', email: 'stefan.keller@gmail.com', portierung: 'keine' },
+        { _id: 'R08', abo_nr: 'AB-6020018', konto_nr: '7005-0912', rufnummer: '+41762187740', tarif: 'SUN', vertragsbeginn: '10.04.2024', mlz_bis: '09.04.2026', nutzer: 'Jasmin Okafor', email: '', portierung: 'abgeschlossen' },
+        { _id: 'R09', abo_nr: 'AB-6104452', konto_nr: '7006-1044', rufnummer: '+41791180235', tarif: 'S40', vertragsbeginn: '01.03.2025', mlz_bis: '28.02.2024', nutzer: 'Thomas Wyss', email: 't.wyss@hispeed.ch', portierung: 'keine' },
+        { _id: 'R10', abo_nr: 'AB-6230871', konto_nr: '7007-2290', rufnummer: '+41782240517', tarif: 'S10', vertragsbeginn: '20.08.2026', mlz_bis: '19.08.2028', nutzer: 'Nadia Berisha', email: 'nadia.berisha@gmail.com', portierung: 'Import ausstehend' },
+        { _id: 'R11', abo_nr: 'AB-6301125', konto_nr: '7008-0377', rufnummer: '+41779035561', tarif: 'SUN', vertragsbeginn: '26.11.2026', mlz_bis: '25.11.2028', nutzer: 'Corinne Vögeli', email: 'c.voegeli@proton.me', portierung: 'Import ausstehend' },
+        { _id: 'R12', abo_nr: 'AB-5899310', konto_nr: '7009-1530', rufnummer: '+41793367702', tarif: 'S40', vertragsbeginn: '29.02.2024', mlz_bis: '28.02.2026', nutzer: 'Beat Zürcher', email: 'beat.zuercher@bluewin,ch', portierung: 'keine' },
+      ],
+    },
+    maengel: [
+      { id: 'M01', zeile: 'R04', feld: 'rufnummer', dimension: 'gueltigkeit', regelErkennbar: true,
+        erklaerung: '«0795406613» steht in nationaler Schreibweise. Alle anderen Nummern sind im internationalen Format E.164 (+41…). Der SMS-Versand und die Suche an der Hotline finden diese Nummer nicht.' },
+      { id: 'M02', zeile: 'R05', feld: 'tarif', dimension: 'gueltigkeit', alternativ: ['aktualitaet'], regelErkennbar: true,
+        erklaerung: 'P07 ist seit 2021 abgelöst und steht nicht mehr in der offiziellen Tarifliste. Die Preisanpassung ist pro Tarif definiert: Für P07 gibt es keinen neuen Preis, Frau Bianchi fällt durch jede Auswahl.' },
+      { id: 'M03', zeile: 'R07', feld: 'rufnummer', dimension: 'eindeutigkeit', regelErkennbar: true,
+        erklaerung: 'Die Nummer +41774091863 hängt an zwei aktiven Abos (R06 und R07). Beim Tarifwechsel im Shop wurde ein neues Abo eröffnet, das alte aber nicht geschlossen. Herr Keller erhält zwei Ankündigungen mit zwei verschiedenen Preisen.' },
+      { id: 'M04', zeile: 'R08', feld: 'email', dimension: 'vollstaendigkeit', regelErkennbar: true,
+        erklaerung: 'Keine E-Mail-Adresse. Die Ankündigung geht per E-Mail: Frau Okafor erfährt nichts von der Preisanpassung.' },
+      { id: 'M05', zeile: 'R09', feld: 'mlz_bis', dimension: 'konsistenz', regelErkennbar: true,
+        erklaerung: 'Die Mindestlaufzeit endet am 28.02.2024, ein Jahr vor dem Vertragsbeginn am 01.03.2025. Gemeint war wohl 28.02.2027, aber welches der beiden Daten stimmt, zeigt nur der Vertrag.' },
+      { id: 'M06', zeile: 'R10', feld: 'portierung', dimension: 'aktualitaet', regelErkennbar: true,
+        erklaerung: '«Import ausstehend» seit August. Eine Portierung dauert in der Regel wenige Arbeitstage. Der Status wurde nach dem Abschluss schlicht nicht nachgeführt, und das Abo landet in keiner Liste der aktiven Kunden.' },
+      { id: 'M07', zeile: 'R02', feld: 'nutzer', dimension: 'genauigkeit', regelErkennbar: false,
+        erklaerung: '«Markus Huber» sieht völlig plausibel aus, ist aber falsch: Laut Callcenter nutzt seine 15-jährige Tochter Lea die Nummer. Formal ist alles korrekt, keine Regel findet das. Nur das Wissen aus dem Kundengespräch zeigt den Fehler.' },
+      { id: 'M08', zeile: 'R12', feld: 'email', dimension: 'gueltigkeit', regelErkennbar: true,
+        erklaerung: '«beat.zuercher@bluewin,ch» enthält ein Komma statt eines Punkts. Die E-Mail kommt nie an, und der Versand meldet nur einen von vielen Bounces.' },
+      { id: 'M09', zeile: 'R03', feld: 'tarif', dimension: 'konsistenz', alternativ: ['gueltigkeit'], regelErkennbar: true,
+        erklaerung: '«Sun» statt «SUN»: Die Schnittstelle zum Shop-CRM übernimmt den Code so, wie er dort getippt wurde. Eine Auswahl «tarif = SUN» findet die Garage Frei nicht.' },
+    ],
+    regeln: [
+      { id: 'r_abonr', feld: 'abo_nr', dimension: 'gueltigkeit', text: 'Abo-Nr. hat das Format AB- und 7 Ziffern', pruefe: (z) => /^AB-\d{7}$/.test(z.abo_nr) },
+      { id: 'r_konto', feld: 'konto_nr', dimension: 'gueltigkeit', text: 'Rechnungskonto hat das Format 9999-9999', pruefe: (z) => /^\d{4}-\d{4}$/.test(z.konto_nr) },
+      { id: 'r_e164', feld: 'rufnummer', dimension: 'gueltigkeit', text: 'Rufnummer im Format E.164 (+417 und 8 Ziffern)', pruefe: (z) => E164.test(z.rufnummer) },
+      { id: 'r_nummer_eindeutig', feld: 'rufnummer', dimension: 'eindeutigkeit', text: 'Jede Rufnummer gehört zu höchstens einem aktiven Abo',
+        pruefe: (z, alle) => alle.findIndex((x) => ziffern(x.rufnummer) === ziffern(z.rufnummer)) === alle.indexOf(z) },
+      { id: 'r_tarif', feld: 'tarif', dimension: 'gueltigkeit', text: 'Tarifcode steht in der offiziellen Tarifliste', pruefe: (z) => TARIFLISTE.includes(z.tarif) },
+      { id: 'r_beginn', feld: 'vertragsbeginn', dimension: 'gueltigkeit', text: 'Vertragsbeginn ist ein mögliches Datum, nicht in der Zukunft',
+        pruefe: (z) => { const d = datum(z.vertragsbeginn); return !!d && d <= STICHTAG; } },
+      { id: 'r_mlz', feld: 'mlz_bis', dimension: 'konsistenz', text: 'Mindestlaufzeit endet nach dem Vertragsbeginn (wenn vorhanden)',
+        pruefe: (z) => { if (!z.mlz_bis) return true; const b = datum(z.vertragsbeginn), e = datum(z.mlz_bis); return !!b && !!e && e > b; } },
+      { id: 'r_nutzer', feld: 'nutzer', dimension: 'vollstaendigkeit', text: 'Nutzer/in ist ausgefüllt (ausser bei reinen Daten-Abos DX)', pruefe: (z) => z.tarif === 'DX' || !!String(z.nutzer || '').trim() },
+      { id: 'r_email_voll', feld: 'email', dimension: 'vollstaendigkeit', text: 'E-Mail ist ausgefüllt', pruefe: (z) => !!z.email },
+      { id: 'r_email_format', feld: 'email', dimension: 'gueltigkeit', text: 'E-Mail hat ein gültiges Format (wenn vorhanden)', pruefe: (z) => !z.email || emailOk(z.email) },
+      { id: 'r_portierung', feld: 'portierung', dimension: 'aktualitaet', text: 'Keine Portierung länger als 30 Tage «ausstehend»',
+        pruefe: (z) => { if (!/ausstehend/i.test(z.portierung)) return true; const d = datum(z.vertragsbeginn); return !!d && (STICHTAG - d) / 86400000 <= 30; } },
+    ],
+    kritischeFelder: ['rufnummer', 'tarif', 'email'],
+    operationen: [
+      { id: 'o_e164', art: 'gut', text: 'Rufnummern ins Format E.164 vereinheitlichen (079… → +4179…)', behebt: ['M01'], aufwand: 'Klein, eine Regel für alle',
+        begruendung: 'Sicher und regelbasiert: Aus «0795406613» wird «+41795406613». Es geht keine Information verloren, und die Regel lässt sich dokumentieren und bei jedem Import wiederholen.',
+        wirkung: (zs) => zs.map((z) => {
+          if (E164.test(z.rufnummer)) return z;
+          const d = String(z.rufnummer || '').replace(/\D/g, '');
+          if (/^0\d{9}$/.test(d)) return { ...z, rufnummer: '+41' + d.slice(1) };
+          if (/^41\d{9}$/.test(d)) return { ...z, rufnummer: '+' + d };
+          return z;
+        }) },
+      { id: 'o_tarif', art: 'gut', text: 'Tarifcodes über die offizielle Migrationstabelle abgleichen (P07 → S10, «Sun» → SUN)', behebt: ['M02', 'M09'], aufwand: 'Klein bis mittel',
+        begruendung: 'Die Zuordnung kommt aus einer verbindlichen Quelle, der Migrationstabelle des Produktmanagements, nicht aus Bauchgefühl. Wichtig: Ein Tarifwechsel ändert den Vertrag. Frau Bianchi muss darüber informiert werden, die Korrektur gehört protokolliert.',
+        wirkung: (zs) => zs.map((z) => (MIGRATION[z.tarif] ? { ...z, tarif: MIGRATION[z.tarif] } : z)) },
+      { id: 'o_platz', art: 'fallstrick', text: 'Leere Felder mit Platzhaltern füllen (keine@alvra.ch, «unbekannt»)', behebt: [], aufwand: 'Klein',
+        schaden: 'Die Ankündigung an Frau Okafor geht an keine@alvra.ch und erreicht niemanden. Die Kennzahl Vollständigkeit meldet trotzdem 100 %, und die Lücke ist in keiner Auswertung mehr sichtbar.',
+        begruendung: 'Platzhalter sind keine Daten. Sie verstecken die Lücke vor jeder Messung, und im schlimmsten Fall gilt die Ankündigung als «zugestellt».',
+        wirkung: (zs) => zs.map((z) => ({ ...z, email: z.email || 'keine@alvra.ch', nutzer: z.nutzer || 'unbekannt' })) },
+      { id: 'o_del', art: 'fallstrick', text: 'Abos mit ungültigen Werten löschen (Rufnummer, Tarifcode, E-Mail)', behebt: [], aufwand: 'Klein',
+        schaden: 'Vier zahlende Abos fehlen im Versand, darunter Frau Bianchi mit dem Alttarif, die von der Preisanpassung am stärksten betroffen ist. Die Abos laufen weiter, nur die Ankündigung kommt nicht.',
+        begruendung: 'Der Score steigt, weil die Fehler aus der Messung verschwinden, nicht aus der Welt. Ein Abo zu löschen, weil ein Feld falsch ist, ist fast nie die richtige Bereinigung.',
+        wirkung: (zs) => zs.filter((z) => E164.test(z.rufnummer) && TARIFLISTE.includes(z.tarif) && (!z.email || emailOk(z.email))) },
+      { id: 'o_merge', art: 'fallstrick', text: 'Abos automatisch zusammenführen (gleiches Rechnungskonto und gleiche Nutzer/in)', behebt: [], aufwand: 'Klein',
+        schaden: 'Das Abo von Lea Huber (R02) verschwindet in dem ihres Vaters, ihre Nummer erhält keine Ankündigung mehr. Bei Stefan Keller bleibt ausgerechnet das gekündigte alte Abo (R06) stehen, das aktuelle (R07) ist weg.',
+        begruendung: 'Gleiches Konto und gleicher Name beweisen nicht, dass es dasselbe Abo ist: Eine Familie hat oft mehrere Nummern auf einem Konto. Zusammenführen braucht mehrere Merkmale und im Zweifel einen Menschen.',
+        wirkung: (zs) => zs.filter((z, i) => zs.findIndex((x) => `${x.konto_nr}|${x.nutzer}`.toLowerCase() === `${z.konto_nr}|${z.nutzer}`.toLowerCase()) === i) },
+      { id: 'o_rueck', art: 'gut', text: 'Rückfrage bei Kundendienst und Shops: Kontaktdaten, Vertragsdaten und Nutzer/in bestätigen lassen', behebt: ['M04', 'M05', 'M06', 'M07', 'M08'],
+        aufwand: 'Hoch: rund ein Personentag für diese zwölf Abos. Für 300 000 Abos nur mit einem Prozess machbar, nicht als Aktion.',
+        begruendung: 'Die einzige Operation, die auch die falsche Nutzerin bei Familie Huber und den Widerspruch bei der Mindestlaufzeit löst, weil sie die Wirklichkeit fragt. Die doppelte Nummer von Herrn Keller bleibt: Das alte Abo muss im Billing ordentlich geschlossen werden. Gut, aber teuer.',
+        wirkung: (zs) => zs.map((z) => {
+          const fix = { R08: { email: 'j.okafor@outlook.com' }, R09: { mlz_bis: '28.02.2027' }, R10: { portierung: 'abgeschlossen' },
+            R02: { nutzer: 'Lea Huber' }, R12: { email: 'beat.zuercher@bluewin.ch' } }[z._id];
+          return fix ? { ...z, ...fix } : z;
+        }) },
+    ],
+    leiterSituationen: [
+      { id: 's1', text: 'Verhindern, dass Rufnummern in nationaler Schreibweise oder mit Leerschlägen erfasst werden', ideal: 'quelle', akzeptabel: ['pipeline'],
+        erklaerung: 'Eine Eingabemaske, die jede Schreibweise annimmt und als E.164 speichert, kostet einmal wenig. Später, in der Pipeline, lässt sich zwar umformatieren, aber jedes neue System muss das wieder tun.' },
+      { id: 's2', text: 'Beim Tarifwechsel im Shop verhindern, dass eine Nummer an zwei aktiven Abos hängt', ideal: 'quelle', akzeptabel: ['dwh'],
+        erklaerung: 'Nur im Billing selbst lässt sich sicherstellen, dass das alte Abo beim Wechsel geschlossen wird. Im Data Warehouse kann man die doppelte Nummer nur noch melden, wenn die Rechnung schon zweimal verschickt ist.' },
+      { id: 's3', text: 'Jeden Monat messen, wie viele Portierungen länger als 30 Tage «ausstehend» sind', ideal: 'dwh', akzeptabel: ['pipeline'],
+        erklaerung: 'Eine Kennzahl gehört dorthin, wo alle sie sehen und der Verlauf gespeichert wird. Das ist typischerweise das Data Warehouse mit einem Dashboard.' },
+      { id: 's4', text: 'Einmalig alle Abos mit Alttarifen vor der Preisanpassung über die Migrationstabelle zuordnen', ideal: 'skript', akzeptabel: ['pipeline', 'makro'],
+        erklaerung: 'Für eine einmalige, grosse Aktion passt ein dokumentiertes Skript oder Notebook: wiederholbar und nachvollziehbar, ohne gleich eine Pipeline zu bauen. Von Hand in Excel geht bei Zehntausenden Abos etwas verloren, und niemand sieht später, was geändert wurde.' },
+      { id: 's5', text: 'Callcenter-Notizen durchsuchen und Korrekturen für das Feld Nutzer/in vorschlagen', ideal: 'agent', akzeptabel: ['skript', 'quelle'],
+        erklaerung: 'Ein KI-Agent findet in Freitext-Notizen Hinweise wie «nutzt seine Tochter». Entscheiden und protokollieren muss trotzdem ein Mensch, es geht um Personendaten einer Minderjährigen. Noch besser: im Shop bei Vertragsabschluss fragen, wer die Nummer nutzt.' },
+    ],
+    ursachen: [
+      { mangelIds: ['M01', 'M08'], ursache: 'Rufnummer und E-Mail sind im Shop-Tool Freitextfelder ohne Formatprüfung.', massnahme: 'eingabe' },
+      { mangelIds: ['M09'], ursache: 'Das Shop-CRM kennt den Tarif als Freitext, die Schnittstelle übernimmt ihn ungeprüft.', massnahme: 'auswahl' },
+      { mangelIds: ['M02'], ursache: 'Die Migration der Alttarife 2021 wurde nie abgeschlossen. Niemand ist für den Tarifbestand verantwortlich.', massnahme: 'owner' },
+      { mangelIds: ['M03'], ursache: 'Beim Tarifwechsel eröffnet der Shop ein neues Abo, ohne zu prüfen, ob die Nummer schon aktiv ist.', massnahme: 'dubletten' },
+      { mangelIds: ['M06'], ursache: 'Der Portierungsstatus wird von Hand nachgeführt; der Portierungsprozess meldet den Abschluss nicht ans Billing zurück.', massnahme: 'vertrag' },
+      { mangelIds: ['M04', 'M07', 'M05'], ursache: 'Im Shop fragt niemand systematisch nach E-Mail und Nutzer/in, und Vertragsdaten werden nicht gegengelesen.', massnahme: 'schulung' },
+    ],
+    hygiene: { neuProMonat: 0.03, nachBereinigung: 0.05 },
+    notizImpulse: [
+      'Welchen Mangel hätten Sie im Alltag übersehen, und warum?',
+      'Welche Zahl würden Sie Ihrem Management zeigen, und welche würde Sie selbst beunruhigen?',
+      'Welche Bereinigung sah gut aus und hat trotzdem geschadet?',
+      'Wo wird bei Ihnen heute bereinigt, und wo müsste es eigentlich passieren?',
+      'Wer bei Ihnen weiss, wer ein Produkt tatsächlich nutzt, und wie kommt dieses Wissen ins System?',
+    ],
+  });
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* DQ-Fall 7 – Brückenstein Versicherungen AG (fiktiv): offene UVG-Schadenfälle vor der Rückstellungsberechnung */
+(function (root) {
+  const FAELLE = (root.DQ_FAELLE = root.DQ_FAELLE || []);
+
+  const datum = (s) => { const m = String(s || '').match(/^(\d{2})\.(\d{2})\.(\d{4})$/); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; };
+  const FALLARTEN = ['BU', 'NBU', 'BK'];
+  const KANTONE = ['AG', 'AI', 'AR', 'BE', 'BL', 'BS', 'FR', 'GE', 'GL', 'GR', 'JU', 'LU', 'NE', 'NW', 'OW', 'SG', 'SH', 'SO', 'SZ', 'TG', 'TI', 'UR', 'VD', 'VS', 'ZG', 'ZH'];
+  const FALLART_CODE = { bu: 'BU', nbu: 'NBU', bk: 'BK', berufsunfall: 'BU', freizeit: 'NBU', freizeitunfall: 'NBU', nichtberufsunfall: 'NBU', berufskrankheit: 'BK' };
+  const taggeldOk = (s) => /^\d+\.\d{2}$/.test(String(s || ''));
+  const dublKey = (x) => `${x.betrieb_nr}|${x.unfalldatum}|${x.fallart}|${x.taggeld}`.toLowerCase();
+
+  FAELLE.push({
+    id: 'versicherung',
+    nr: 7,
+    titel: 'Schadenfälle',
+    branche: 'Versicherung',
+    firma: 'Brückenstein Versicherungen AG (fiktiv)',
+    kurz: 'Vor dem Jahresabschluss: Kann das Aktuariat den offenen Schadenfällen trauen?',
+    story:
+      '<p>Die <strong>Brückenstein Versicherungen AG</strong> versichert Betriebe gegen Unfall nach UVG. ' +
+      'Per 31. Dezember berechnet das <strong>Aktuariat</strong> die Rückstellungen für alle noch offenen Schadenfälle.</p>' +
+      '<p>Die Leiterin Aktuariat bittet Sie, vorher «kurz die Datenqualität anzuschauen». Vor Ihnen liegt ein Auszug aus dem Schadensystem. ' +
+      'Erfasst werden die Fälle aus Unfallmeldungen der Arbeitgeber, aus dem Online-Portal für Versicherte und von den Fallführenden, ' +
+      'die jeden Fall begleiten. Namen und Diagnosen stehen bewusst nicht im Auszug: Für die Berechnung braucht es sie nicht.</p>',
+    zweck: 'Per 31. Dezember berechnet das Aktuariat die Rückstellungen für alle offenen Schadenfälle. Zu tiefe Rückstellungen verfälschen den Jahresabschluss und die Solvenzrechnung gegenüber der Aufsicht, zu hohe binden unnötig Kapital.',
+    hinweisGenauigkeit: 'Zusatzinfo aus der Fallführung: Zu Schaden 2026-20233 steht in der Notiz vom 21.11.2026: «Nach dem Bericht der Kreisärztin Reserve auf CHF 46\'000 erhöht.»',
+    stichtag: '01.12.2026',
+    fehlalarmHinweise: {
+      'R10:kanton': 'AI ist korrekt: das Kürzel für Appenzell Innerrhoden. Ein kleiner Kanton mit wenigen Fällen, aber ein gültiger Code.',
+      'R10:taggeld': 'Ein Taggeld von 0.00 ist hier richtig. Das Taggeld der Unfallversicherung beginnt erst am dritten Tag nach dem Unfall. Wer früher wieder arbeitet, erhält keines, und es fallen nur Heilungskosten an.',
+      'R12:fall_nr': 'Keine Dublette: Am 14.08.2026 sind auf derselben Baustelle zwei Personen verunfallt. Gleicher Betrieb und gleiches Datum, aber unterschiedliches Taggeld, also zwei Fälle.',
+    },
+    datensatz: {
+      name: 'Offene Schadenfälle UVG (Auszug)',
+      felder: [
+        { id: 'fall_nr', name: 'Schaden-Nr.' },
+        { id: 'betrieb_nr', name: 'Betriebs-Nr.' },
+        { id: 'unfalldatum', name: 'Unfalldatum' },
+        { id: 'meldedatum', name: 'Meldedatum' },
+        { id: 'fallart', name: 'Fallart' },
+        { id: 'kanton', name: 'Kanton' },
+        { id: 'taggeld', name: 'Taggeld (CHF/Tag)' },
+        { id: 'reserve', name: 'Reserve (CHF)' },
+        { id: 'letzte_pruefung', name: 'Letzte Fallprüfung' },
+      ],
+      zeilen: [
+        { _id: 'R01', fall_nr: '2026-20114', betrieb_nr: '48812', unfalldatum: '03.02.2026', meldedatum: '05.02.2026', fallart: 'BU', kanton: 'LU', taggeld: '171.20', reserve: "12'400.00", letzte_pruefung: '14.10.2026' },
+        { _id: 'R02', fall_nr: '2026-20187', betrieb_nr: '51207', unfalldatum: '11.02.2026', meldedatum: '20.02.2026', fallart: 'NBU', kanton: 'BE', taggeld: '202.30', reserve: "38'500.00", letzte_pruefung: '02.11.2026' },
+        { _id: 'R03', fall_nr: '2026-20219', betrieb_nr: '27740', unfalldatum: '21.03.2026', meldedatum: '16.03.2026', fallart: 'NBU', kanton: 'NW', taggeld: '231.40', reserve: "27'000.00", letzte_pruefung: '25.09.2026' },
+        { _id: 'R04', fall_nr: '2026-20233', betrieb_nr: '40219', unfalldatum: '06.04.2026', meldedatum: '09.04.2026', fallart: 'BU', kanton: 'SG', taggeld: '189.90', reserve: "16'000.00", letzte_pruefung: '21.11.2026' },
+        { _id: 'R05', fall_nr: '2026-20291', betrieb_nr: '33015', unfalldatum: '22.04.2026', meldedatum: '29.04.2026', fallart: 'NBU', kanton: 'ZH', taggeld: '145.60', reserve: '', letzte_pruefung: '03.08.2026' },
+        { _id: 'R06', fall_nr: '2026-20305', betrieb_nr: '61123', unfalldatum: '05.05.2026', meldedatum: '07.05.2026', fallart: 'Freizeit', kanton: 'AG', taggeld: '98.70', reserve: "5'200.00", letzte_pruefung: '30.06.2026' },
+        { _id: 'R07', fall_nr: '2024-15520', betrieb_nr: '27740', unfalldatum: '12.09.2024', meldedatum: '16.09.2024', fallart: 'BU', kanton: 'NW', taggeld: '254.80', reserve: "92'000.00", letzte_pruefung: '18.03.2025' },
+        { _id: 'R08', fall_nr: '2026-20358', betrieb_nr: '48812', unfalldatum: '19.06.2026', meldedatum: '22.06.2026', fallart: 'NBU', kanton: 'LZ', taggeld: '133.10', reserve: "9'800.00", letzte_pruefung: '10.10.2026' },
+        { _id: 'R09', fall_nr: '2026-20412', betrieb_nr: '51207', unfalldatum: '11.02.2026', meldedatum: '13.03.2026', fallart: 'NBU', kanton: 'BE', taggeld: '202.30', reserve: "38'500.00", letzte_pruefung: '02.11.2026' },
+        { _id: 'R10', fall_nr: '2026-20466', betrieb_nr: '70456', unfalldatum: '08.07.2026', meldedatum: '09.07.2026', fallart: 'BU', kanton: 'AI', taggeld: '0.00', reserve: "1'800.00", letzte_pruefung: '15.09.2026' },
+        { _id: 'R11', fall_nr: '2026-20511', betrieb_nr: '39908', unfalldatum: '14.08.2026', meldedatum: '17.08.2026', fallart: 'BU', kanton: 'VS', taggeld: '210,10', reserve: "54'000.00", letzte_pruefung: '20.11.2026' },
+        { _id: 'R12', fall_nr: '2026-20512', betrieb_nr: '39908', unfalldatum: '14.08.2026', meldedatum: '17.08.2026', fallart: 'BU', kanton: 'VS', taggeld: '168.40', reserve: "31'000.00", letzte_pruefung: '20.11.2026' },
+        { _id: 'R13', fall_nr: '2025-19077', betrieb_nr: '61123', unfalldatum: '03.03.2025', meldedatum: '06.03.2025', fallart: 'BK', kanton: 'AG', taggeld: '187.50', reserve: "41'000.00", letzte_pruefung: '12.06.2025' },
+        { _id: 'R14', fall_nr: '2026-20580', betrieb_nr: '52310', unfalldatum: '02.09.2026', meldedatum: '04.09.2026', fallart: 'nbu', kanton: 'TI', taggeld: '176.40', reserve: "14'500.00", letzte_pruefung: '28.10.2026' },
+      ],
+    },
+    maengel: [
+      { id: 'M01', zeile: 'R03', feld: 'unfalldatum', dimension: 'konsistenz', regelErkennbar: true,
+        erklaerung: 'Der Unfall am 21.03. wurde schon am 16.03. gemeldet. Das geht nicht. Vermutlich ein Zahlendreher (12.03. statt 21.03.), aber welches Datum falsch ist, weiss nur die Fallführung. Das Unfalldatum bestimmt, zu welchem Anfalljahr der Fall in der Berechnung gehört.' },
+      { id: 'M02', zeile: 'R05', feld: 'reserve', dimension: 'vollstaendigkeit', regelErkennbar: true,
+        erklaerung: 'Für einen offenen Fall mit laufendem Taggeld fehlt die Reserve. In der Rückstellung zählt dieser Fall heute mit null Franken.' },
+      { id: 'M03', zeile: 'R06', feld: 'fallart', dimension: 'gueltigkeit', regelErkennbar: true,
+        erklaerung: '«Freizeit» ist kein Code. Gültig sind BU (Berufsunfall), NBU (Nichtberufsunfall) und BK (Berufskrankheit). Gemeint ist wohl NBU, aber ein Freitext fällt aus jeder Auswertung nach Fallart heraus.' },
+      { id: 'M04', zeile: 'R09', feld: 'fall_nr', dimension: 'eindeutigkeit', regelErkennbar: true,
+        erklaerung: 'Derselbe Unfall ist zweimal erfasst (R02 und R09): gleicher Betrieb, gleiches Unfalldatum, gleiches Taggeld. Einmal hat der Arbeitgeber gemeldet, einmal die versicherte Person über das Portal. Die Reserve von CHF 38\'500 zählt doppelt.' },
+      { id: 'M05', zeile: 'R07', feld: 'letzte_pruefung', dimension: 'aktualitaet', regelErkennbar: true,
+        erklaerung: 'Ein grosser Fall (Reserve CHF 92\'000), zuletzt im März 2025 geprüft. Ob die Reserve nach über zwanzig Monaten noch stimmt, weiss niemand.' },
+      { id: 'M06', zeile: 'R08', feld: 'kanton', dimension: 'gueltigkeit', regelErkennbar: true,
+        erklaerung: '«LZ» gibt es nicht als Kantonskürzel. Gemeint ist vermutlich LU, der Betrieb 48812 ist in R01 mit LU erfasst. Sicher ist das aber erst nach einer Rückfrage.' },
+      { id: 'M07', zeile: 'R04', feld: 'reserve', dimension: 'genauigkeit', regelErkennbar: false,
+        erklaerung: 'CHF 16\'000 sieht plausibel aus und besteht jede Regel. Laut Notiz der Fallführung wurde die Reserve nach dem Bericht der Kreisärztin aber auf CHF 46\'000 erhöht, im System kam die Änderung nie an. Das findet nur, wer mit der Wirklichkeit abgleicht.' },
+      { id: 'M08', zeile: 'R13', feld: 'letzte_pruefung', dimension: 'aktualitaet', regelErkennbar: true,
+        erklaerung: 'Zuletzt im Juni 2025 geprüft, also seit fast eineinhalb Jahren nicht mehr angeschaut. Die Grenze von zwölf Monaten ist eine fachliche Festlegung des Hauses, keine Naturkonstante.' },
+      { id: 'M09', zeile: 'R11', feld: 'taggeld', dimension: 'gueltigkeit', alternativ: ['konsistenz'], regelErkennbar: true,
+        erklaerung: '«210,10» mit Komma statt Punkt. Ein Programm liest das je nach Einstellung als Text, als 210 oder gar nicht, und das Taggeld fehlt in der Hochrechnung.' },
+      { id: 'M10', zeile: 'R14', feld: 'fallart', dimension: 'gueltigkeit', alternativ: ['konsistenz'], regelErkennbar: true,
+        erklaerung: '«nbu» in Kleinbuchstaben. Für Menschen eindeutig, für einen exakten Abgleich mit der Codeliste nicht: Der Fall fehlt in der Gruppe NBU.' },
+    ],
+    regeln: [
+      { id: 'r_fallnr', feld: 'fall_nr', dimension: 'gueltigkeit', text: 'Schaden-Nr. hat das Format JJJJ-NNNNN', pruefe: (z) => /^\d{4}-\d{5}$/.test(z.fall_nr) },
+      { id: 'r_betrieb', feld: 'betrieb_nr', dimension: 'gueltigkeit', text: 'Betriebs-Nr. hat 5 Ziffern', pruefe: (z) => /^\d{5}$/.test(z.betrieb_nr) },
+      { id: 'r_melde', feld: 'meldedatum', dimension: 'gueltigkeit', text: 'Meldedatum ist ein gültiges Datum', pruefe: (z) => !!datum(z.meldedatum) },
+      { id: 'r_folge', feld: 'unfalldatum', dimension: 'konsistenz', text: 'Unfalldatum liegt nicht nach dem Meldedatum',
+        pruefe: (z) => { const u = datum(z.unfalldatum), m = datum(z.meldedatum); return !u || !m || u <= m; } },
+      { id: 'r_fallart', feld: 'fallart', dimension: 'gueltigkeit', text: 'Fallart ist BU, NBU oder BK', pruefe: (z) => FALLARTEN.includes(z.fallart) },
+      { id: 'r_kanton', feld: 'kanton', dimension: 'gueltigkeit', text: 'Kanton ist eines der 26 amtlichen Kürzel', pruefe: (z) => KANTONE.includes(z.kanton) },
+      { id: 'r_taggeld', feld: 'taggeld', dimension: 'gueltigkeit', text: 'Taggeld ist ein Betrag mit Punkt und zwei Nachkommastellen', pruefe: (z) => taggeldOk(z.taggeld) },
+      { id: 'r_reserve', feld: 'reserve', dimension: 'vollstaendigkeit', text: 'Reserve ist ausgefüllt', pruefe: (z) => !!String(z.reserve || '').trim() },
+      { id: 'r_pruefung', feld: 'letzte_pruefung', dimension: 'aktualitaet', text: 'Fall in den letzten 12 Monaten geprüft',
+        pruefe: (z) => { const d = datum(z.letzte_pruefung); return !!d && d >= new Date(2025, 11, 1); } },
+      { id: 'r_dublette', feld: 'fall_nr', dimension: 'eindeutigkeit', text: 'Kein Unfall doppelt (gleicher Betrieb, Unfalldatum, Fallart und Taggeld)',
+        pruefe: (z, alle) => alle.findIndex((x) => dublKey(x) === dublKey(z)) === alle.indexOf(z) },
+    ],
+    kritischeFelder: ['unfalldatum', 'fallart', 'reserve', 'letzte_pruefung'],
+    operationen: [
+      { id: 'o_codes', art: 'gut', text: 'Fallart über eine Codeliste vereinheitlichen («Freizeit», «nbu» → NBU)', behebt: ['M03', 'M10'], aufwand: 'Klein, eine Zuordnungstabelle',
+        begruendung: 'Sicher und dokumentierbar: Jeder bekannte Freitext erhält genau einen Code. Was nicht in der Tabelle steht, bleibt stehen und geht an die Fallführung, statt geraten zu werden.',
+        wirkung: (zs) => zs.map((z) => (FALLARTEN.includes(z.fallart) || !FALLART_CODE[String(z.fallart).toLowerCase()] ? z : { ...z, fallart: FALLART_CODE[String(z.fallart).toLowerCase()] })) },
+      { id: 'o_format', art: 'gut', text: 'Beträge standardisieren (Dezimalkomma → Dezimalpunkt)', behebt: ['M09'], aufwand: 'Klein',
+        begruendung: 'Aus «210,10» kann nur 210.10 gemeint sein. Die Regel ist eindeutig, wiederholbar und verändert keinen Betrag. Die Korrektur trotzdem protokollieren.',
+        wirkung: (zs) => zs.map((z) => (/^\d+,\d{2}$/.test(z.taggeld) ? { ...z, taggeld: z.taggeld.replace(',', '.') } : z)) },
+      { id: 'o_platz', art: 'fallstrick', text: 'Fehlende Reserven mit 0.00 auffüllen', behebt: [], aufwand: 'Klein',
+        schaden: 'Der Fall R05 zählt in der Rückstellung weiterhin mit null Franken, obwohl jeden Tag Taggeld fliesst. Nur sieht es jetzt niemand mehr, denn die Kennzahl Vollständigkeit meldet 100 %.',
+        begruendung: 'Eine Null ist eine Aussage («dieser Fall kostet nichts»), kein Platzhalter. Sie versteckt die Lücke vor jeder Messung.',
+        wirkung: (zs) => zs.map((z) => (String(z.reserve || '').trim() ? z : { ...z, reserve: '0.00' })) },
+      { id: 'o_del', art: 'fallstrick', text: 'Schadenfälle mit ungültigen Werten aus dem Auszug löschen', behebt: [], aufwand: 'Klein',
+        schaden: 'Vier offene Fälle mit Reserven von zusammen über CHF 80\'000 fehlen in der Berechnung, darunter der Baustellenunfall R11. Die Rückstellung ist zu tief, die Fälle laufen aber weiter.',
+        begruendung: 'Der Score steigt, weil die Fehler aus der Messung verschwinden, nicht aus der Welt. Ein offener Schadenfall bleibt eine Verpflichtung, auch wenn sein Kantonscode falsch ist.',
+        wirkung: (zs) => zs.filter((z) => FALLARTEN.includes(z.fallart) && KANTONE.includes(z.kanton) && taggeldOk(z.taggeld)) },
+      { id: 'o_dub', art: 'fallstrick', text: 'Dubletten automatisch zusammenführen (gleicher Betrieb und gleiches Unfalldatum, neuester Eintrag bleibt)', behebt: ['M04'], aufwand: 'Klein',
+        schaden: 'Die echte Dublette R02/R09 ist bereinigt. Aber auf der Baustelle im Wallis sind zwei Personen verunfallt: Der Fall R11 mit einer Reserve von CHF 54\'000 ist verschwunden.',
+        begruendung: 'Gleicher Betrieb und gleicher Tag sind kein Beweis für denselben Unfall. Zusammenführen braucht mehr Merkmale und im Zweifel die Bestätigung der Fallführung.',
+        wirkung: (zs) => zs.filter((z, i) => !zs.some((x, j) => j > i && x.betrieb_nr === z.betrieb_nr && x.unfalldatum === z.unfalldatum)) },
+      { id: 'o_rueck', art: 'gut', text: 'Rückfrage bei der Fallführung: Daten, Reserven und mögliche Dubletten bestätigen lassen',
+        behebt: ['M01', 'M02', 'M04', 'M05', 'M06', 'M07', 'M08'],
+        aufwand: 'Hoch: rund ein Tag für diese vierzehn Fälle. Für mehrere tausend offene Fälle nur mit einem Prozess machbar, nicht als Aktion vor dem Jahresabschluss.',
+        begruendung: 'Die einzige Operation, die auch die nicht nachgetragene Reserve-Erhöhung findet, weil sie die Fallführung fragt. Die bestätigte Dublette R09 wird storniert, nicht gelöscht. Gut, aber teuer. Genau deshalb lohnt es sich, Fehler gar nicht erst entstehen zu lassen.',
+        wirkung: (zs) => zs.filter((z) => z._id !== 'R09').map((z) => {
+          const fix = { R03: { unfalldatum: '12.03.2026' }, R05: { reserve: "22'000.00" }, R08: { kanton: 'LU' }, R04: { reserve: "46'000.00" },
+            R07: { letzte_pruefung: '01.12.2026' }, R13: { letzte_pruefung: '01.12.2026' } }[z._id];
+          return fix ? { ...z, ...fix } : z;
+        }) },
+    ],
+    leiterSituationen: [
+      { id: 's1', text: 'Verhindern, dass ein Meldedatum vor dem Unfalldatum erfasst wird', ideal: 'quelle', akzeptabel: ['pipeline'],
+        erklaerung: 'Eine Plausibilitätsprüfung in der Erfassungsmaske kostet einmal wenig, und wer erfasst, kann den Fehler sofort klären. Später lässt er sich nur noch melden, nicht mehr sicher korrigieren.' },
+      { id: 's2', text: 'Fallart nur noch als Code BU, NBU oder BK zulassen, auch im Online-Portal', ideal: 'quelle', akzeptabel: ['pipeline'],
+        erklaerung: 'Eine Auswahlliste statt Freitext beseitigt die Ursache. Eine Zuordnungstabelle in der Pipeline fängt nur ab, was man schon kennt.' },
+      { id: 's3', text: 'Jeden Monat messen, wie viele offene Fälle seit über zwölf Monaten nicht geprüft wurden', ideal: 'dwh', akzeptabel: ['pipeline'],
+        erklaerung: 'Eine Kennzahl gehört dorthin, wo Fallführung, Aktuariat und Management sie sehen und der Verlauf gespeichert wird. Das ist typischerweise das Data Warehouse mit einem Dashboard.' },
+      { id: 's4', text: 'Einmalig vor dem Jahresabschluss alle offenen Fälle auf mögliche Dubletten prüfen und eine Liste für die Fallführung erstellen', ideal: 'skript', akzeptabel: ['pipeline', 'makro'],
+        erklaerung: 'Für eine einmalige Prüfung passt ein dokumentiertes Skript oder Notebook: nachvollziehbar und wiederholbar. Entscheiden, was wirklich eine Dublette ist, muss die Fallführung.' },
+      { id: 's5', text: 'Notizen der Fallführung mit der erfassten Reserve abgleichen und Abweichungen vorschlagen', ideal: 'agent', akzeptabel: ['skript'],
+        erklaerung: 'Ein KI-Agent kann Freitext-Notizen lesen und auf Widersprüche hinweisen, etwa «Reserve erhöht», aber keine Änderung im System. Entscheiden muss ein Mensch. Die Notizen enthalten Gesundheitsdaten, also besonders schützenswerte Personendaten: Der Agent darf nur in einer geschützten, freigegebenen Umgebung laufen.' },
+    ],
+    ursachen: [
+      { mangelIds: ['M03', 'M10'], ursache: 'Die Fallart ist im Online-Portal und bei Nacherfassungen ein Freitextfeld.', massnahme: 'auswahl' },
+      { mangelIds: ['M01', 'M06', 'M09'], ursache: 'Die Erfassungsmaske prüft weder die Reihenfolge der Daten noch Kantonskürzel oder Zahlenformat.', massnahme: 'eingabe' },
+      { mangelIds: ['M04'], ursache: 'Arbeitgeber und Versicherte melden über getrennte Kanäle, und neue Meldungen werden nicht mit offenen Fällen abgeglichen.', massnahme: 'dubletten' },
+      { mangelIds: ['M02', 'M07'], ursache: 'Fallführende halten neue Erkenntnisse in der Notiz fest, passen die Reserve im System aber nicht nach.', massnahme: 'schulung' },
+      { mangelIds: ['M05', 'M08'], ursache: 'Niemand ist dafür verantwortlich, dass offene Fälle regelmässig geprüft werden. Grosse, ruhige Fälle geraten in Vergessenheit.', massnahme: 'owner' },
+    ],
+    hygiene: { neuProMonat: 0.03, nachBereinigung: 0.04 },
+    notizImpulse: [
+      'Welchen Mangel hätten Sie im Alltag übersehen, und warum?',
+      'Welche Zahl würden Sie dem Aktuariat zeigen, und welche würde Sie selbst beunruhigen?',
+      'Welche Bereinigung sah gut aus und hätte die Rückstellung trotzdem verfälscht?',
+      'Wo wird bei Ihnen heute bereinigt, und wo müsste es eigentlich passieren?',
+      'Was müsste an der Quelle passieren, damit vor dem Jahresabschluss niemand mehr hinterherputzt?',
+    ],
+  });
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* DQ-Fall 8 – Sonnhalde Immobilien AG (fiktiv): Mietobjekte vor dem Portfoliobericht an die Eigentümerin */
+(function (root) {
+  const FAELLE = (root.DQ_FAELLE = root.DQ_FAELLE || []);
+
+  const datum = (s) => { const m = String(s || '').match(/^(\d{2})\.(\d{2})\.(\d{4})$/); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; };
+  const zahl = (s) => { const t = String(s ?? '').replace(/'/g, '').trim(); return t === '' || isNaN(Number(t)) ? null : Number(t); };
+  const CODES = ['BU', 'VK', 'WO', 'LA', 'PP'];
+  const CODE_STANDARD = { WOH: 'WO', WOHNEN: 'WO', BUERO: 'BU', 'BÜRO': 'BU' };
+  // Auszug aus dem Gebäude- und Wohnungsregister (GWR): EGID → Gebäudeadresse (fiktive Nummern)
+  const GWR = {
+    502318: 'Baarerstrasse 57, 6300 Zug',
+    1504221: 'Allmendstrasse 40, 6010 Kriens',
+    1504236: 'Allmendstrasse 40a, 6010 Kriens',
+    2203348: 'Rebhaldenweg 3, 6340 Baar',
+  };
+  const GWR_NACH_ADRESSE = Object.fromEntries(Object.entries(GWR).map(([egid, adr]) => [adr, egid]));
+  const mieteOk = (z) => {
+    const m = zahl(z.miete);
+    if (m == null || m <= 0) return false;
+    const f = zahl(z.flaeche);
+    if (z.nutzung === 'PP' || f == null || f <= 0) return true;
+    return m / f >= 5 && m / f <= 80;
+  };
+
+  FAELLE.push({
+    id: 'immobilien',
+    nr: 8,
+    titel: 'Mietobjekte',
+    branche: 'Immobilien',
+    firma: 'Sonnhalde Immobilien AG (fiktiv)',
+    kurz: 'Vor dem Portfoliobericht an die Eigentümerin: Wie gut sind die Mietobjekte erfasst?',
+    story:
+      '<p>Die <strong>Sonnhalde Immobilien AG</strong> bewirtschaftet in der Zentralschweiz Wohn-, Büro- und Gewerbeliegenschaften. ' +
+      'Die grösste Kundin, die <strong>Anlagestiftung Rigiblick</strong> (ebenfalls fiktiv), erwartet im Januar den <strong>jährlichen Portfoliobericht</strong>. ' +
+      'Die Zahlen fliessen in die Bewertung der Liegenschaften und in den Bericht an den Stiftungsrat.</p>' +
+      '<p>Das Portfolio-Management soll vorher «kurz die Datenqualität prüfen». Vor Ihnen liegt ein Auszug aus der <strong>Bewirtschaftungssoftware</strong>: eine Zeile pro Mieteinheit. ' +
+      'Erfasst werden die Daten von den Bewirtschafterinnen und Bewirtschaftern, bei Neuvermietungen, bei Umbauten und bei der Übernahme neuer Mandate.</p>' +
+      '<p class="muted small">EGID ist der eidgenössische Gebäudeidentifikator, EWID der eidgenössische Wohnungsidentifikator, beide aus dem Gebäude- und Wohnungsregister (GWR) des Bundesamts für Statistik. ' +
+      'Nutzungsart: BU = Büro, VK = Verkauf, WO = Wohnen, LA = Lager, PP = Parkplatz. Laut Erfassungsrichtlinie werden Parkplätze pro Stück geführt, ohne Fläche.</p>',
+    zweck: 'Die Anlagestiftung erhält jedes Jahr den Portfoliobericht: Sollmietertrag des kommenden Jahres und Ertrag pro Quadratmeter, getrennt nach Wohnen, Büro, Verkauf, Lager und Parkierung. Die Zahlen fliessen in die Bewertung der Liegenschaften und in den Bericht an den Stiftungsrat.',
+    hinweisGenauigkeit: 'Zusatzinfo aus dem Mieterdossier: Im unterschriebenen Mietvertrag für die Wohnung 6120.01.012 (seit 1. April 2026) steht eine Nettomiete von CHF 2\'150 pro Monat.',
+    stichtag: '01.12.2026',
+    fehlalarmHinweise: {
+      'R02:ewid': 'Ein leerer EWID ist hier korrekt: Das GWR vergibt den EWID nur für Wohnungen. Ein Ladenlokal (VK) oder ein Büro hat keinen.',
+      'R04:adresse': 'Allmendstrasse 40a ist eine eigene Gebäudeadresse mit eigenem EGID. Hausnummern mit Buchstabenzusatz sind in der Schweiz üblich.',
+      'R08:mietbeginn': 'Der 01.01.2027 liegt in der Zukunft, ist aber korrekt: Der neue Mietvertrag ist im November unterschrieben worden. Für den Sollmietertrag des kommenden Jahres muss er sogar drin sein.',
+    },
+    datensatz: {
+      name: 'Mietobjekte (Auszug Bewirtschaftungssoftware)',
+      felder: [
+        { id: 'einheit_nr', name: 'Einheit-Nr.' },
+        { id: 'egid', name: 'EGID' },
+        { id: 'ewid', name: 'EWID' },
+        { id: 'adresse', name: 'Adresse' },
+        { id: 'nutzung', name: 'Nutzungsart' },
+        { id: 'flaeche', name: 'Fläche m²' },
+        { id: 'miete', name: 'Nettomiete mtl. CHF' },
+        { id: 'mietbeginn', name: 'Mietbeginn' },
+        { id: 'flaeche_geprueft', name: 'Fläche geprüft am' },
+      ],
+      zeilen: [
+        { _id: 'R01', einheit_nr: '4102.01.001', egid: '502318', ewid: '', adresse: 'Baarerstrasse 57, 6300 Zug', nutzung: 'BU', flaeche: '245.0', miete: "6'125.00", mietbeginn: '01.04.2019', flaeche_geprueft: '12.03.2023' },
+        { _id: 'R02', einheit_nr: '4102.01.002', egid: '502318', ewid: '', adresse: 'Baarerstrasse 57, 6300 Zug', nutzung: 'VK', flaeche: '180.0', miete: "7'500.00", mietbeginn: '01.10.2021', flaeche_geprueft: '12.03.2023' },
+        { _id: 'R03', einheit_nr: '5310.01.001', egid: '1504221', ewid: '', adresse: 'Allmendstrasse 40, 6010 Kriens', nutzung: 'LA', flaeche: '620.0', miete: "5'425.00", mietbeginn: '01.01.2016', flaeche_geprueft: '20.06.2015' },
+        { _id: 'R04', einheit_nr: '5310.02.001', egid: '1504236', ewid: '', adresse: 'Allmendstrasse 40a, 6010 Kriens', nutzung: 'BU', flaeche: '0', miete: "2'800.00", mietbeginn: '01.01.2016', flaeche_geprueft: '08.09.2021' },
+        { _id: 'R05', einheit_nr: '6120.01.011', egid: '', ewid: '11', adresse: 'Rebhaldenweg 3, 6340 Baar', nutzung: 'WO', flaeche: '78.5', miete: "1'890.00", mietbeginn: '01.07.2020', flaeche_geprueft: '05.05.2022' },
+        { _id: 'R06', einheit_nr: '6120.01.012', egid: '2203348', ewid: '12', adresse: 'Rebhaldenweg 3, 6340 Baar', nutzung: 'WO', flaeche: '101.0', miete: "2'510.00", mietbeginn: '01.04.2026', flaeche_geprueft: '05.05.2022' },
+        { _id: 'R07', einheit_nr: '6120.01.021', egid: '2203348', ewid: '21', adresse: 'Rebhaldenweg 3, 6340 Baar', nutzung: 'WO', flaeche: '78.5', miete: "22'680.00", mietbeginn: '01.02.2018', flaeche_geprueft: '05.05.2022' },
+        { _id: 'R08', einheit_nr: '6120.01.022', egid: '2203348', ewid: '22', adresse: 'Rebhaldenweg 3, 6340 Baar', nutzung: 'WOH', flaeche: '101.0', miete: "2'240.00", mietbeginn: '01.01.2027', flaeche_geprueft: '05.05.2022' },
+        { _id: 'R09', einheit_nr: '6120.01.011', egid: '2203348', ewid: '11', adresse: 'Rebhaldenweg 3, 6340 Baar', nutzung: 'WO', flaeche: '78.5', miete: "1'890.00", mietbeginn: '01.07.2020', flaeche_geprueft: '05.05.2022' },
+        { _id: 'R10', einheit_nr: '6120.90.105', egid: '2203348', ewid: '', adresse: 'Rebhaldenweg 3, 6340 Baar', nutzung: 'PP', flaeche: '12.5', miete: '140.00', mietbeginn: '01.07.2020', flaeche_geprueft: '' },
+        { _id: 'R11', einheit_nr: '6120.90.106', egid: '2203348', ewid: '', adresse: 'Rebhaldenweg 3, 6340 Baar', nutzung: 'PP', flaeche: '', miete: '140.00', mietbeginn: '01.07.2062', flaeche_geprueft: '' },
+        { _id: 'R12', einheit_nr: '4102.01.003', egid: '502318', ewid: '', adresse: 'Baarerstrasse 57, 6300 Zug', nutzung: '', flaeche: '95.0', miete: "2'280.00", mietbeginn: '01.03.2024', flaeche_geprueft: '14.02.2009' },
+      ],
+    },
+    maengel: [
+      { id: 'M01', zeile: 'R05', feld: 'egid', dimension: 'vollstaendigkeit', regelErkennbar: true,
+        erklaerung: 'Der EGID fehlt. Ohne ihn lässt sich die Wohnung keinem Gebäude im GWR zuordnen, und Auswertungen pro Gebäude zählen sie nicht mit. Die Nachbarwohnungen im selben Haus haben den EGID 2203348.' },
+      { id: 'M02', zeile: 'R09', feld: 'einheit_nr', dimension: 'eindeutigkeit', regelErkennbar: true,
+        erklaerung: 'Die Wohnung 6120.01.011 steht zweimal im Bestand (R05 und R09), gleicher EWID, gleiche Fläche, gleiche Miete. Im Bericht würde ihr Sollmietertrag doppelt gezählt.' },
+      { id: 'M03', zeile: 'R08', feld: 'nutzung', dimension: 'gueltigkeit', regelErkennbar: true,
+        erklaerung: '«WOH» ist kein gültiger Code. Gemeint ist wohl WO (Wohnen), aber im Bericht landet die Wohnung in keiner Nutzungsgruppe oder in einer eigenen.' },
+      { id: 'M04', zeile: 'R12', feld: 'nutzung', dimension: 'vollstaendigkeit', alternativ: ['gueltigkeit'], regelErkennbar: true,
+        erklaerung: 'Die Nutzungsart fehlt. Die Einheit mit 95 m² und CHF 2\'280 Miete fällt damit aus jeder Gruppe im Bericht heraus.' },
+      { id: 'M05', zeile: 'R06', feld: 'miete', dimension: 'genauigkeit', regelErkennbar: false,
+        erklaerung: 'CHF 2\'510 sieht völlig plausibel aus, ist aber falsch: Im Mietvertrag stehen CHF 2\'150, ein Zahlendreher. Keine Regel findet das, nur der Abgleich mit dem Vertrag.' },
+      { id: 'M06', zeile: 'R07', feld: 'miete', dimension: 'gueltigkeit', alternativ: ['genauigkeit'], regelErkennbar: true,
+        erklaerung: 'CHF 22\'680 pro Monat für eine 78,5-m²-Wohnung sind rund 290 Franken pro m² und Monat. Das ist genau das Zwölffache von 1\'890: Hier wurde die Jahresmiete ins Monatsfeld eingetragen.' },
+      { id: 'M07', zeile: 'R04', feld: 'flaeche', dimension: 'vollstaendigkeit', alternativ: ['gueltigkeit'], regelErkennbar: true,
+        erklaerung: 'Ein Büro mit 0 m² gibt es nicht. Die 0 steht für «nicht erfasst», ein Pflichtfeld wurde einfach überbrückt. Der Ertrag pro m² lässt sich nicht berechnen.' },
+      { id: 'M08', zeile: 'R10', feld: 'flaeche', dimension: 'konsistenz', regelErkennbar: true,
+        erklaerung: 'Parkplätze werden laut Erfassungsrichtlinie pro Stück geführt, ohne Fläche. Die 12,5 m² passen nicht zur Nutzungsart PP und verzerren die Flächensumme des Gebäudes.' },
+      { id: 'M09', zeile: 'R11', feld: 'mietbeginn', dimension: 'gueltigkeit', regelErkennbar: true,
+        erklaerung: 'Mietbeginn 01.07.2062, gemeint ist sehr wahrscheinlich 2026. So wie erfasst, zählt der Parkplatz für die nächsten Jahrzehnte nicht zum Sollmietertrag.' },
+      { id: 'M10', zeile: 'R03', feld: 'flaeche_geprueft', dimension: 'aktualitaet', regelErkennbar: true,
+        erklaerung: 'Die Fläche wurde zuletzt 2015 geprüft, vor dem Einzug der heutigen Mieterin. Die Grenze von zehn Jahren hat die Eigentümerin festgelegt, sie ist eine fachliche Festlegung.' },
+      { id: 'M11', zeile: 'R12', feld: 'flaeche_geprueft', dimension: 'aktualitaet', regelErkennbar: true,
+        erklaerung: 'Zuletzt 2009 geprüft. Ob die 95 m² nach den Umbauten im Haus noch stimmen, weiss niemand.' },
+    ],
+    regeln: [
+      { id: 'r_einheit', feld: 'einheit_nr', dimension: 'gueltigkeit', text: 'Einheit-Nr. im Format Liegenschaft.Gebäude.Einheit (z. B. 4102.01.001)', pruefe: (z) => /^\d{4}\.\d{2}\.\d{3}$/.test(z.einheit_nr) },
+      { id: 'r_dublette', feld: 'einheit_nr', dimension: 'eindeutigkeit', text: 'Jede Einheit-Nr. kommt nur einmal vor',
+        pruefe: (z, alle) => alle.findIndex((x) => x.einheit_nr === z.einheit_nr) === alle.indexOf(z) },
+      { id: 'r_egid_voll', feld: 'egid', dimension: 'vollstaendigkeit', text: 'EGID ist ausgefüllt', pruefe: (z) => !!String(z.egid || '').trim() },
+      { id: 'r_egid_format', feld: 'egid', dimension: 'gueltigkeit', text: 'EGID ist eine Zahl (wenn vorhanden)', pruefe: (z) => !z.egid || /^\d+$/.test(z.egid) },
+      { id: 'r_adresse', feld: 'adresse', dimension: 'konsistenz', text: 'Adresse passt zum EGID (Abgleich mit dem GWR)', pruefe: (z) => !GWR[z.egid] || GWR[z.egid] === z.adresse },
+      { id: 'r_nutzung', feld: 'nutzung', dimension: 'gueltigkeit', text: 'Nutzungsart ist ein gültiger Code (BU, VK, WO, LA, PP)', pruefe: (z) => CODES.includes(z.nutzung) },
+      { id: 'r_flaeche', feld: 'flaeche', dimension: 'vollstaendigkeit', text: 'Fläche grösser als 0 (ausser Parkplätze)', pruefe: (z) => z.nutzung === 'PP' || (zahl(z.flaeche) || 0) > 0 },
+      { id: 'r_pp', feld: 'flaeche', dimension: 'konsistenz', text: 'Parkplätze ohne Fläche (Erfassungsrichtlinie)', pruefe: (z) => z.nutzung !== 'PP' || !String(z.flaeche || '').trim() },
+      { id: 'r_miete', feld: 'miete', dimension: 'gueltigkeit', text: 'Monatsmiete plausibel: 5 bis 80 Franken pro m²', pruefe: mieteOk },
+      { id: 'r_mietbeginn', feld: 'mietbeginn', dimension: 'gueltigkeit', text: 'Mietbeginn ist ein Datum und liegt höchstens ein Jahr nach dem Stichtag',
+        pruefe: (z) => { const d = datum(z.mietbeginn); return !!d && d.getFullYear() >= 1950 && d <= new Date(2027, 11, 1); } },
+      { id: 'r_geprueft', feld: 'flaeche_geprueft', dimension: 'aktualitaet', text: 'Fläche in den letzten 10 Jahren geprüft (ausser Parkplätze)',
+        pruefe: (z) => { if (z.nutzung === 'PP') return true; const d = datum(z.flaeche_geprueft); return !!d && d >= new Date(2016, 11, 1); } },
+    ],
+    kritischeFelder: ['nutzung', 'flaeche', 'miete', 'mietbeginn', 'flaeche_geprueft'],
+    operationen: [
+      { id: 'o_std', art: 'gut', text: 'Codes vereinheitlichen (WOH → WO) und Parkplatzflächen gemäss Richtlinie leeren', behebt: ['M03', 'M08'], aufwand: 'Klein, eine dokumentierte Regel',
+        begruendung: 'Sicher und regelbasiert: «WOH» kann nur Wohnen meinen, und die Richtlinie sagt klar, dass Parkplätze keine Fläche haben. Die Änderungen werden protokolliert, das Original bleibt nachvollziehbar.',
+        wirkung: (zs) => zs.map((z) => {
+          const n = CODE_STANDARD[String(z.nutzung || '').toUpperCase()] || z.nutzung;
+          return { ...z, nutzung: n, flaeche: n === 'PP' ? '' : z.flaeche };
+        }) },
+      { id: 'o_gwr', art: 'gut', text: 'Fehlende EGID über die Adresse im Gebäude- und Wohnungsregister (GWR) nachschlagen', behebt: ['M01'], aufwand: 'Klein bis mittel',
+        begruendung: 'Das GWR ist die amtliche Referenz für Gebäude. Für Rebhaldenweg 3 in Baar liefert es eindeutig einen EGID, und die Nachbarwohnungen bestätigen ihn. Bei mehreren Gebäuden unter einer Adresse braucht es aber einen Menschen.',
+        wirkung: (zs) => zs.map((z) => (!z.egid && GWR_NACH_ADRESSE[z.adresse] ? { ...z, egid: GWR_NACH_ADRESSE[z.adresse] } : z)) },
+      { id: 'o_platz', art: 'fallstrick', text: 'Leere Felder mit Platzhaltern und Standardwerten füllen (EGID 999999999, Nutzungsart WO)', behebt: [], aufwand: 'Klein',
+        schaden: 'Das Büro an der Baarerstrasse 57 erscheint im Bericht als Wohnung und drückt den Wohnertrag pro m². Und der EGID 999999999 gehört zu keinem Gebäude: Jede spätere Verknüpfung mit dem GWR geht ins Leere, ohne dass es jemand merkt.',
+        begruendung: 'Platzhalter sind keine Daten. Die Kennzahl Vollständigkeit steigt, die Lücke ist aber noch da, nur unsichtbar. Ein Standardwert ist schlimmer als ein leeres Feld, weil er wie eine echte Angabe aussieht.',
+        wirkung: (zs) => zs.map((z) => ({ ...z, egid: z.egid || '999999999', nutzung: z.nutzung || 'WO' })) },
+      { id: 'o_del', art: 'fallstrick', text: 'Mieteinheiten mit ungültigen Werten aus dem Bericht löschen', behebt: [], aufwand: 'Klein',
+        schaden: 'Vier vermietete Einheiten fehlen im Bericht: zwei Wohnungen am Rebhaldenweg, ein Parkplatz und das Büro an der Baarerstrasse. Der Sollmietertrag ist um über CHF 6\'500 pro Monat zu tief, und die Stiftung bewertet ihre Liegenschaften zu niedrig.',
+        begruendung: 'Der Score steigt, weil die Fehler aus der Messung verschwinden, nicht aus der Welt. Die Mietverträge laufen weiter, auch wenn die Zeile gelöscht ist.',
+        wirkung: (zs) => zs.filter((z) => CODES.includes(z.nutzung) && mieteOk(z) && (() => { const d = datum(z.mietbeginn); return !!d && d <= new Date(2027, 11, 1); })()) },
+      { id: 'o_dub', art: 'fallstrick', text: 'Dubletten automatisch zusammenführen (gleiche Adresse, Nutzungsart und Fläche)', behebt: ['M02'], aufwand: 'Klein',
+        schaden: 'Die Wohnung 6120.01.021 (EWID 21) verschwindet, weil sie denselben Grundriss hat wie die Wohnung 6120.01.011 ein Stockwerk tiefer. Eine bewohnte Wohnung fehlt im Bestand, ihr Mietertrag auch.',
+        begruendung: 'Die echte Dublette ist weg, aber die Regel war zu grob. In einem Mehrfamilienhaus haben viele Wohnungen gleiche Fläche und Nutzung. Zusammenführen braucht eindeutige Merkmale wie EGID und EWID, im Zweifel einen Menschen.',
+        wirkung: (zs) => zs.filter((z, i) => zs.findIndex((x) => `${x.adresse}|${x.nutzung}|${x.flaeche}` === `${z.adresse}|${z.nutzung}|${z.flaeche}`) === i) },
+      { id: 'o_rueck', art: 'gut', text: 'Rückfrage bei der Bewirtschaftung: Mietverträge prüfen, Dublette stilllegen, alte Flächen nachmessen lassen', behebt: ['M02', 'M04', 'M05', 'M06', 'M07', 'M09', 'M10', 'M11'],
+        aufwand: 'Hoch: rund zwei Personentage plus Flächenmessungen vor Ort. Für ein Portfolio mit Tausenden Einheiten nur als laufender Prozess machbar.',
+        begruendung: 'Die einzige Operation, die auch den Zahlendreher in der Miete findet, weil sie mit dem Vertrag vergleicht, also mit der Wirklichkeit. Gut, aber teuer. Genau deshalb lohnt es sich, Fehler bei der Erfassung zu verhindern.',
+        wirkung: (zs) => zs.filter((z) => z._id !== 'R09').map((z) => {
+          const fix = { R06: { miete: "2'150.00" }, R07: { miete: "1'890.00" }, R04: { flaeche: '140.0' }, R11: { mietbeginn: '01.07.2026' },
+            R12: { nutzung: 'BU', flaeche_geprueft: '01.12.2026' }, R03: { flaeche_geprueft: '01.12.2026' } }[z._id];
+          return fix ? { ...z, ...fix } : z;
+        }) },
+    ],
+    leiterSituationen: [
+      { id: 's1', text: 'Verhindern, dass ungültige Nutzungsarten oder Jahresmieten im Monatsfeld landen', ideal: 'quelle', akzeptabel: ['pipeline'],
+        erklaerung: 'Eine Auswahlliste für die Nutzungsart und eine Plausibilitätsprüfung (Miete pro m²) in der Bewirtschaftungssoftware kosten einmal wenig. Wer erfasst, hat den Vertrag vor sich und kann sofort korrigieren.' },
+      { id: 's2', text: 'Einmalig für 3 000 Mieteinheiten eines neu übernommenen Mandats den EGID aus dem GWR ergänzen', ideal: 'skript', akzeptabel: ['pipeline', 'makro'],
+        erklaerung: 'Für eine einmalige, grosse Aktion passt ein dokumentiertes Skript: wiederholbar und nachvollziehbar, ohne gleich eine Pipeline zu bauen. Fälle ohne eindeutigen Treffer gehen an die Bewirtschaftung.' },
+      { id: 's3', text: 'Jeden Monat messen, wie viele Flächen seit mehr als zehn Jahren nicht geprüft wurden', ideal: 'dwh', akzeptabel: ['pipeline'],
+        erklaerung: 'Eine Kennzahl gehört dorthin, wo alle sie sehen und der Verlauf gespeichert wird, typischerweise ins Data Warehouse mit einem Dashboard für die Eigentümerin.' },
+      { id: 's4', text: 'Vor jeder Lieferung an die Eigentümerin prüfen, ob Dubletten oder fehlende Codes mitgehen', ideal: 'pipeline', akzeptabel: ['dwh'],
+        erklaerung: 'Ein automatischer Test in der Lieferstrecke hält fehlerhafte Lieferungen auf und protokolliert, was fehlt. Beheben muss man es trotzdem an der Quelle.' },
+      { id: 's5', text: 'Mieten in der Software mit den eingescannten Mietverträgen abgleichen und Abweichungen vorschlagen', ideal: 'agent', akzeptabel: ['skript'],
+        erklaerung: 'Ein KI-Agent kann Verträge lesen und Abweichungen wie 2\'510 statt 2\'150 vorschlagen. Weil die Miete rechtlich bindend ist, entscheidet und protokolliert ein Mensch jede Korrektur.' },
+    ],
+    ursachen: [
+      { mangelIds: ['M03', 'M04'], ursache: 'Die Nutzungsart ist ein Freitextfeld ohne Pflicht, jede Person tippt ihre eigene Abkürzung.', massnahme: 'auswahl' },
+      { mangelIds: ['M05', 'M06', 'M07', 'M09'], ursache: 'Miete, Fläche und Datum werden ohne Plausibilitätsprüfung übernommen. Die Maske fragt «Miete» ohne Hinweis «pro Monat».', massnahme: 'eingabe' },
+      { mangelIds: ['M02'], ursache: 'Bei der Migration des Mandats wurde die Wohnung neu angelegt, statt die bestehende zu suchen.', massnahme: 'dubletten' },
+      { mangelIds: ['M10', 'M11'], ursache: 'Niemand ist für die Flächenprüfung zuständig. Nach Umbauten meldet die Bauleitung neue Flächen nicht an die Bewirtschaftung.', massnahme: 'owner' },
+      { mangelIds: ['M08'], ursache: 'Die Erfassungsrichtlinie zu Parkplätzen kennen nicht alle Bewirtschafterinnen und Bewirtschafter.', massnahme: 'schulung' },
+      { mangelIds: ['M01'], ursache: 'Die Vorgängerverwaltung hat beim Mandatswechsel nicht für alle Einheiten den EGID mitgeliefert.', massnahme: 'vertrag' },
+    ],
+    hygiene: { neuProMonat: 0.03, nachBereinigung: 0.04 },
+    notizImpulse: [
+      'Welchen Mangel hätten Sie im Alltag übersehen, und warum?',
+      'Welche Zahl würden Sie der Eigentümerin zeigen, und welche würde Sie selbst beunruhigen?',
+      'Welche Bereinigung sah gut aus und hat trotzdem geschadet?',
+      'Wo wird bei Ihnen heute bereinigt, und wo müsste es eigentlich passieren?',
+      'Was müsste an der Quelle passieren, damit bei Ihnen niemand mehr hinterherputzt?',
+    ],
+  });
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* DQ-Fall 9 – Hochschule Lindenberg (fiktiv): Archivmetadaten vor der Veröffentlichung im Forschungskatalog */
+(function (root) {
+  const FAELLE = (root.DQ_FAELLE = root.DQ_FAELLE || []);
+
+  const STICHTAG = '2026-12-01'; // 01.12.2026, ISO-Daten lassen sich als Text vergleichen
+  const istIso = (s) => {
+    const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return false;
+    const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3];
+  };
+  // ORCID: Prüfziffer nach ISO 7064 MOD 11-2 über die ersten 15 Ziffern; Rest 10 wird als «X» geschrieben.
+  const orcidOk = (o) => {
+    const s = String(o || '').replace(/-/g, '');
+    if (!/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/.test(String(o || ''))) return false;
+    let t = 0;
+    for (const c of s.slice(0, 15)) t = (t + Number(c)) * 2;
+    const r = (12 - (t % 11)) % 11;
+    return (r === 10 ? 'X' : String(r)) === s[15];
+  };
+  const ISO639_1 = ['de', 'fr', 'it', 'rm', 'en', 'es', 'pt'];
+  const SPRACHE = { deutsch: 'de', französisch: 'fr', italienisch: 'it', rätoromanisch: 'rm', englisch: 'en' };
+  const ZUGANG = ['offen', 'eingeschränkt', 'gesperrt'];
+  const beschraenkt = (z) => z.zugang === 'eingeschränkt' || z.zugang === 'gesperrt';
+  const fristOk = (z) => (beschraenkt(z) ? istIso(z.schutzfrist_bis) : !z.schutzfrist_bis || istIso(z.schutzfrist_bis));
+
+  FAELLE.push({
+    id: 'archiv',
+    nr: 9,
+    titel: 'Archivmetadaten',
+    branche: 'Forschung · Archiv',
+    firma: 'Hochschule Lindenberg (fiktiv)',
+    kurz: 'Vor dem Start des öffentlichen Forschungskatalogs: Darf jedes Dossier so erscheinen, wie es erfasst ist?',
+    story:
+      '<p>Das Institut für Regionalgeschichte der <strong>Hochschule Lindenberg</strong> hat ein Oral-History-Projekt zur Uhrenindustrie abgeschlossen. ' +
+      'Interviews, Transkripte, Fotografien und Berichte liegen im <strong>Langzeitrepositorium</strong> der Hochschule. Im Februar geht der neue <strong>öffentliche Forschungskatalog</strong> online, ' +
+      'der die Metadaten aller Dossiers anzeigt und freie Inhalte direkt zum Herunterladen anbietet.</p>' +
+      '<p>Die Metadaten erfassen die Forschenden bei der Ablieferung in einem Webformular. Einige Dossiers hat eine Kuratorin während eines Pilots von Hand nachgetragen, ältere stammen aus einem Vorgängersystem. ' +
+      'Die Leiterin der Bibliothek möchte vor dem Start wissen: «Können wir die Daten so freischalten?» Vor Ihnen liegt ein Auszug aus dem Repositorium.</p>',
+    zweck: 'Ab Februar zeigt der öffentliche Forschungskatalog alle Dossiers und bietet freie Inhalte zum Herunterladen an. Geschützte Interviews dürfen dabei nicht öffentlich werden, und was frei ist, soll der Forschung nicht unnötig verschlossen bleiben. Der Geldgeber verlangt zudem, dass jedes Dossier mit dem Profil der verantwortlichen Forscherin oder des Forschers verknüpft ist.',
+    hinweisGenauigkeit: 'Zusatzinfo, E-Mail der Projektleiterin Lea Brunner: «Die Interviews mit den Uhrmacherinnen im Jura hat Sophie Haller geführt und ausgewertet. Ich war in dieser Zeit im Mutterschaftsurlaub.»',
+    stichtag: '01.12.2026',
+    fehlalarmHinweise: {
+      'R09:sprache': '«rm» ist korrekt: Rätoromanisch hat in ISO 639-1 den Code «rm». Ungewohnt heisst nicht falsch.',
+      'R10:sprache': '«rm» ist korrekt: Die Bildlegenden sind rätoromanisch, und «rm» ist der ISO-639-1-Code dafür.',
+      'R09:orcid': 'Die ORCID endet mit «X», und das ist richtig: Ergibt die Prüfziffer den Wert 10, schreibt ORCID ein X. Die Prüfziffer stimmt.',
+      'R10:orcid': 'Die ORCID endet mit «X», und das ist richtig: Ergibt die Prüfziffer den Wert 10, schreibt ORCID ein X. Die Prüfziffer stimmt.',
+      'R08:orcid': 'Leer ist hier korrekt: Walter Zbinden hat die Aufnahmen 1985 gemacht, ORCID gibt es erst seit 2012. Nicht jede Lücke ist ein Mangel, darum prüft die Regel die ORCID nur, wenn eine vorhanden ist.',
+      'R05:schutzfrist_bis': 'Leer ist hier korrekt: Der Projektbericht ist offen zugänglich und hat keine Schutzfrist.',
+      'R13:orcid': 'Die ORCID ist formal gültig und gehört zu Lea Brunner. Falsch ist die Urheberschaft; dieser Mangel ist bei «Urheber/in» erfasst. Wer die Person korrigiert, muss die ORCID mitkorrigieren.',
+    },
+    datensatz: {
+      name: 'Dossiers im Langzeitrepositorium (Auszug)',
+      felder: [
+        { id: 'dossier_id', name: 'Dossier-ID' },
+        { id: 'titel', name: 'Titel' },
+        { id: 'urheber', name: 'Urheber/in' },
+        { id: 'orcid', name: 'ORCID' },
+        { id: 'sprache', name: 'Sprache (ISO 639-1)' },
+        { id: 'erstellt', name: 'Erstellt (ISO 8601)' },
+        { id: 'zugang', name: 'Zugang' },
+        { id: 'schutzfrist_bis', name: 'Schutzfrist bis' },
+        { id: 'geprueft', name: 'Zuletzt geprüft' },
+      ],
+      zeilen: [
+        { _id: 'R01', dossier_id: 'IRG-2019-014-01', titel: 'Interview mit Rosa Steiner, Uhrmacherin', urheber: 'Brunner, Lea', orcid: '0000-0002-4817-3256', sprache: 'de', erstellt: '2019-05-14', zugang: 'gesperrt', schutzfrist_bis: '2071-12-31', geprueft: '2026-03-10' },
+        { _id: 'R02', dossier_id: 'IRG-2019-014-02', titel: 'Interview mit einem Werkmeister (anonymisiert)', urheber: 'Brunner, Lea', orcid: '0000-0002-4817-3256', sprache: 'fr', erstellt: '2019-06-03', zugang: 'gesperrt', schutzfrist_bis: '', geprueft: '2026-03-10' },
+        { _id: 'R03', dossier_id: 'IRG-2019-014-03', titel: 'Transkripte und Codierung, Projekt Uhrenindustrie', urheber: 'Okafor, Daniel', orcid: '0000-0003-0592-1186', sprache: 'de', erstellt: '2020-11-30', zugang: 'eingeschränkt', schutzfrist_bis: '2051-12-31', geprueft: '2026-03-10' },
+        { _id: 'R04', dossier_id: 'IRG-2021-099-01', titel: 'Transkripte und Codierung, Projekt Uhrenindustrie', urheber: 'Okafor, Daniel', orcid: '0000-0003-0592-1186', sprache: 'de', erstellt: '2020-11-30', zugang: 'eingeschränkt', schutzfrist_bis: '2051-12-31', geprueft: '2025-06-02' },
+        { _id: 'R05', dossier_id: 'IRG-2020-007-01', titel: 'Projektbericht «Uhrenindustrie im Wandel»', urheber: 'Brunner, Lea', orcid: '0000-0002-4817-3256', sprache: 'de', erstellt: '2022-02-15', zugang: 'offen', schutzfrist_bis: '', geprueft: '2026-05-02' },
+        { _id: 'R06', dossier_id: 'IRG-2020-007-02', titel: 'Gruppengespräch ehemalige Lehrlinge', urheber: 'Haller, Sophie', orcid: '0000-0001-7730-2646', sprache: 'Deutsch', erstellt: '2021-10-02', zugang: 'eingeschränkt', schutzfrist_bis: '2052-12-31', geprueft: '2026-05-02' },
+        { _id: 'R07', dossier_id: 'IRG-2021-003-01', titel: 'Interview mit Marco Ferrari, Gewerkschaftssekretär', urheber: 'Okafor, Daniel', orcid: '0000-0003-0592-1187', sprache: 'it', erstellt: '2021-03-09', zugang: 'gesperrt', schutzfrist_bis: '2073-12-31', geprueft: '2026-05-02' },
+        { _id: 'R08', dossier_id: 'IRG-1985-002-01', titel: 'Tonbandaufnahmen Fabrikfest 1984', urheber: 'Zbinden, Walter', orcid: '', sprache: 'de', erstellt: '1985-06-14', zugang: 'gesperrt', schutzfrist_bis: '2015-12-31', geprueft: '2024-02-01' },
+        { _id: 'R09', dossier_id: 'IRG-2022-011-01', titel: 'Interview mit Gion Caduff, Senn', urheber: 'Cathomen, Ursina', orcid: '0000-0002-5093-101X', sprache: 'rm', erstellt: '2022-08-19', zugang: 'gesperrt', schutzfrist_bis: '2072-12-31', geprueft: '2026-05-02' },
+        { _id: 'R10', dossier_id: 'IRG-2022-011-02', titel: 'Fotografien Alpbetrieb mit Bildlegenden', urheber: 'Cathomen, Ursina', orcid: '0000-0002-5093-101X', sprache: 'rm', erstellt: '2022-08-19', zugang: 'eingeschränkt', schutzfrist_bis: '31.12.2052', geprueft: '2026-05-02' },
+        { _id: 'R11', dossier_id: 'IRG-2023-004-01', titel: 'Umfrage Arbeitsbedingungen Uhrenindustrie, Rohdaten', urheber: 'Okafor, Daniel', orcid: '0000-0003-0592-1186', sprache: 'de', erstellt: '2023-05-12', zugang: 'offen', schutzfrist_bis: '2053-12-31', geprueft: '2026-05-02' },
+        { _id: 'R12', dossier_id: 'IRG-2023-004-02', titel: 'Fragebogen und Codebuch zur Umfrage', urheber: 'Okafor, Daniel', orcid: '0000-0003-0592-1186', sprache: 'de', erstellt: '2023-05-12', zugang: '', schutzfrist_bis: '', geprueft: '2026-05-02' },
+        { _id: 'R13', dossier_id: 'IRG-2024-001-01', titel: 'Interviews mit Uhrmacherinnen im Jura', urheber: 'Brunner, Lea', orcid: '0000-0002-4817-3256', sprache: 'fr', erstellt: '2024-04-22', zugang: 'gesperrt', schutzfrist_bis: '2074-12-31', geprueft: '2026-05-02' },
+      ],
+    },
+    maengel: [
+      { id: 'M01', zeile: 'R06', feld: 'sprache', dimension: 'gueltigkeit', alternativ: ['konsistenz'], regelErkennbar: true,
+        erklaerung: '«Deutsch» ist kein ISO-639-1-Code; richtig wäre «de». Der Katalog filtert nach Codes, dieses Dossier fehlt darum bei der Suche nach deutschsprachigen Quellen.' },
+      { id: 'M02', zeile: 'R07', feld: 'orcid', dimension: 'gueltigkeit', regelErkennbar: true,
+        erklaerung: 'Die letzte Stelle einer ORCID ist eine Prüfziffer (ISO 7064 MOD 11-2). Bei «…-1187» geht die Rechnung nicht auf, richtig wäre «…-1186» wie in den übrigen Dossiers von Daniel Okafor. Ein Tippfehler, und die Verknüpfung zum Profil zeigt ins Leere.' },
+      { id: 'M03', zeile: 'R10', feld: 'schutzfrist_bis', dimension: 'gueltigkeit', regelErkennbar: true,
+        erklaerung: '«31.12.2052» ist das Schweizer Datumsformat, nicht ISO 8601 (2052-12-31). Der Katalog kann das Datum nicht lesen und weiss nicht, bis wann die Fotos geschützt sind.' },
+      { id: 'M04', zeile: 'R04', feld: 'dossier_id', dimension: 'eindeutigkeit', regelErkennbar: true,
+        erklaerung: 'Dieselben Transkripte stehen zweimal im Repositorium: R03 und R04 haben gleichen Titel, gleiche Urheberschaft und gleiches Datum, aber zwei IDs. Die Kuratorin hatte das Dossier im Pilot von Hand erfasst, später kam es mit dem Import nochmals.' },
+      { id: 'M05', zeile: 'R02', feld: 'schutzfrist_bis', dimension: 'vollstaendigkeit', regelErkennbar: true,
+        erklaerung: 'Das Interview ist gesperrt, aber die Schutzfrist fehlt. Niemand kann sagen, wann es frei wird, und eine automatische Freigabe nach Fristablauf ist unmöglich.' },
+      { id: 'M06', zeile: 'R12', feld: 'zugang', dimension: 'vollstaendigkeit', regelErkennbar: true,
+        erklaerung: 'Kein Zugangscode. Der Katalog weiss nicht, ob er Fragebogen und Codebuch zeigen darf. Je nach Einstellung erscheinen sie gar nicht oder ungewollt offen.' },
+      { id: 'M07', zeile: 'R11', feld: 'zugang', dimension: 'konsistenz', regelErkennbar: true,
+        erklaerung: 'Die Rohdaten der Umfrage sind als «offen» erfasst, haben aber eine Schutzfrist bis 2053. Beides zusammen geht nicht. Ist «offen» falsch, landen geschützte Rohdaten im öffentlichen Katalog, und das ist für diesen Zweck der schwerste Fehler.' },
+      { id: 'M08', zeile: 'R08', feld: 'schutzfrist_bis', dimension: 'aktualitaet', alternativ: ['konsistenz'], regelErkennbar: true,
+        erklaerung: 'Die Schutzfrist ist Ende 2015 abgelaufen, das Dossier ist trotzdem noch gesperrt. Niemand hat nach Fristablauf nachgeführt. Die Aufnahmen bleiben der Forschung unnötig verschlossen.' },
+      { id: 'M09', zeile: 'R13', feld: 'urheber', dimension: 'genauigkeit', regelErkennbar: false,
+        erklaerung: '«Brunner, Lea» sieht korrekt aus, sie leitet ja das Projekt. Laut ihrer E-Mail hat aber Sophie Haller diese Interviews geführt. Mit der Person ist auch die ORCID dieser Zeile falsch. Keine Regel findet das, nur das Wissen der Beteiligten.' },
+    ],
+    regeln: [
+      { id: 'r_id', feld: 'dossier_id', dimension: 'gueltigkeit', text: 'Dossier-ID im Format IRG-JJJJ-NNN-NN', pruefe: (z) => /^IRG-\d{4}-\d{3}-\d{2}$/.test(z.dossier_id) },
+      { id: 'r_urheber', feld: 'urheber', dimension: 'vollstaendigkeit', text: 'Urheber/in ist ausgefüllt', pruefe: (z) => !!String(z.urheber || '').trim() },
+      { id: 'r_orcid', feld: 'orcid', dimension: 'gueltigkeit', text: 'ORCID hat Format und Prüfziffer nach ISO 7064 MOD 11-2 (wenn vorhanden)', pruefe: (z) => !z.orcid || orcidOk(z.orcid) },
+      { id: 'r_sprache', feld: 'sprache', dimension: 'gueltigkeit', text: 'Sprache ist ein Code nach ISO 639-1 (zwei Kleinbuchstaben)', pruefe: (z) => ISO639_1.includes(z.sprache) },
+      { id: 'r_erstellt', feld: 'erstellt', dimension: 'gueltigkeit', text: 'Erstelldatum ist ein gültiges Datum im Format JJJJ-MM-TT (ISO 8601)', pruefe: (z) => istIso(z.erstellt) && z.erstellt <= STICHTAG },
+      { id: 'r_dublette', feld: 'dossier_id', dimension: 'eindeutigkeit', text: 'Keine zwei Dossiers mit gleichem Titel, gleicher Urheberschaft und gleichem Erstelldatum',
+        pruefe: (z, alle) => { const k = (x) => `${x.titel}|${x.urheber}|${x.erstellt}`.toLowerCase(); return alle.findIndex((x) => k(x) === k(z)) === alle.indexOf(z); } },
+      { id: 'r_zugang', feld: 'zugang', dimension: 'vollstaendigkeit', text: 'Zugang ist ausgefüllt', pruefe: (z) => !!String(z.zugang || '').trim() },
+      { id: 'r_zugang_frist', feld: 'zugang', dimension: 'konsistenz', text: '«offen» nur, wenn keine Schutzfrist mehr läuft',
+        pruefe: (z) => z.zugang !== 'offen' || !istIso(z.schutzfrist_bis) || z.schutzfrist_bis < STICHTAG },
+      { id: 'r_frist', feld: 'schutzfrist_bis', dimension: 'gueltigkeit', text: 'Schutzfrist im Format JJJJ-MM-TT, Pflicht bei «eingeschränkt» und «gesperrt»', pruefe: fristOk },
+      { id: 'r_frist_aktuell', feld: 'schutzfrist_bis', dimension: 'aktualitaet', text: 'Eingeschränkt oder gesperrt nur, solange die Schutzfrist läuft',
+        pruefe: (z) => !beschraenkt(z) || !istIso(z.schutzfrist_bis) || z.schutzfrist_bis >= STICHTAG },
+      { id: 'r_geprueft', feld: 'geprueft', dimension: 'aktualitaet', text: 'Metadaten in den letzten 3 Jahren geprüft', pruefe: (z) => istIso(z.geprueft) && z.geprueft >= '2023-12-01' },
+    ],
+    kritischeFelder: ['orcid', 'zugang', 'schutzfrist_bis'],
+    operationen: [
+      { id: 'o_sprache', art: 'gut', text: 'Sprachangaben auf ISO-639-1-Codes abbilden («Deutsch» → de)', behebt: ['M01'], aufwand: 'Klein, eine Zuordnungstabelle für alle',
+        begruendung: 'Sicher und regelbasiert: Zu «Deutsch» gibt es genau einen Code. Die Zuordnungstabelle lässt sich dokumentieren und bei jedem Import wiederverwenden. Bei «Mundart» oder «gemischt» müsste ein Mensch entscheiden, die Tabelle darf solche Werte nicht raten.',
+        wirkung: (zs) => zs.map((z) => (SPRACHE[String(z.sprache).toLowerCase()] ? { ...z, sprache: SPRACHE[String(z.sprache).toLowerCase()] } : z)) },
+      { id: 'o_datum', art: 'gut', text: 'Datumsangaben ins Format ISO 8601 umwandeln (TT.MM.JJJJ → JJJJ-MM-TT)', behebt: ['M03'], aufwand: 'Klein',
+        begruendung: 'Eindeutig: «31.12.2052» kann nur 2052-12-31 bedeuten. Heikel wäre nur ein Format wie 03/04/2052, das je nach Land März oder April heisst. Die Umwandlung protokollieren, das Original aufbewahren.',
+        wirkung: (zs) => zs.map((z) => { const m = String(z.schutzfrist_bis).match(/^(\d{2})\.(\d{2})\.(\d{4})$/); return m ? { ...z, schutzfrist_bis: `${m[3]}-${m[2]}-${m[1]}` } : z; }) },
+      { id: 'o_orcid', art: 'gut', text: 'Ungültige ORCID im ORCID-Register nachschlagen (Name und Institution)', behebt: ['M02'], aufwand: 'Mittel, einige Minuten pro Eintrag',
+        begruendung: 'Die Prüfziffer sagt nur, dass etwas falsch ist, nicht was richtig wäre. Erst der Abgleich mit dem Register zeigt, dass Daniel Okafor die ID …-1186 hat. Raten wäre gefährlich: Eine andere gültige ID gehört vielleicht einer fremden Person.',
+        wirkung: (zs) => zs.map((z) => (z._id === 'R07' ? { ...z, orcid: '0000-0003-0592-1186' } : z)) },
+      { id: 'o_rueck', art: 'gut', text: 'Rückfrage bei Projektleitung und Data Steward: Zugang, Schutzfrist und Urheberschaft klären', behebt: ['M04', 'M05', 'M06', 'M07', 'M08', 'M09'],
+        aufwand: 'Hoch: rund ein Personentag für diese 13 Dossiers, dazu Wartezeit auf Antworten. Für 4000 Dossiers nur mit einem Prozess machbar, nicht als Aktion.',
+        begruendung: 'Die einzige Operation, die auch die falsche Urheberschaft und den widersprüchlichen Zugang löst, weil sie bei den Menschen nachfragt, die es wissen. Ob die Rohdaten offen sein dürfen, entscheidet die Projektleitung mit Blick auf die Einwilligungen, kein Algorithmus. Gut, aber teuer.',
+        wirkung: (zs) => zs.filter((z) => z._id !== 'R04').map((z) => {
+          const fix = { R02: { schutzfrist_bis: '2071-12-31' }, R12: { zugang: 'offen' }, R11: { zugang: 'eingeschränkt' }, R08: { zugang: 'offen', geprueft: '2026-12-01' },
+            R13: { urheber: 'Haller, Sophie', orcid: '0000-0001-7730-2646' } }[z._id];
+          return fix ? { ...z, ...fix } : z;
+        }) },
+      { id: 'o_platz', art: 'fallstrick', text: 'Leere Felder mit Platzhaltern füllen (Zugang «unbekannt», Schutzfrist 9999-12-31)', behebt: [], aufwand: 'Klein',
+        schaden: 'Der Katalog kennt den Code «unbekannt» nicht und zeigt Fragebogen und Codebuch je nach Einstellung gar nicht oder offen an. Und das Werkmeister-Interview ist mit 9999-12-31 faktisch für immer gesperrt, obwohl das Reglement eine Frist vorsieht.',
+        begruendung: 'Platzhalter sind keine Daten. Die Vollständigkeit steigt auf 100 %, aber die eigentliche Frage «Darf das öffentlich sein?» ist so offen wie vorher, nur nicht mehr sichtbar.',
+        wirkung: (zs) => zs.map((z) => {
+          const zugang = z.zugang || 'unbekannt';
+          const frist = (zugang === 'eingeschränkt' || zugang === 'gesperrt') && !z.schutzfrist_bis ? '9999-12-31' : z.schutzfrist_bis;
+          return { ...z, zugang, schutzfrist_bis: frist };
+        }) },
+      { id: 'o_del', art: 'fallstrick', text: 'Dossiers mit ungültigen oder fehlenden Werten nicht in den Katalog übernehmen', behebt: [], aufwand: 'Klein',
+        schaden: 'Fünf Dossiers fehlen im Katalog, darunter das Gruppengespräch, das Interview mit Marco Ferrari und Fragebogen und Codebuch der Umfrage. Der Geldgeber verlangt, dass alle Forschungsdaten auffindbar sind.',
+        begruendung: 'Der Score steigt, weil die Fehler aus der Messung verschwinden, nicht aus der Welt. Und die gefährlichen Fälle bleiben drin: Die Rohdaten mit «offen» trotz Schutzfrist haben formal gültige Werte.',
+        wirkung: (zs) => zs.filter((z) => z.zugang && ZUGANG.includes(z.zugang) && fristOk(z) && ISO639_1.includes(z.sprache) && (!z.orcid || orcidOk(z.orcid))) },
+      { id: 'o_dub', art: 'fallstrick', text: 'Dubletten automatisch zusammenführen (gleiche Urheberschaft und gleiches Erstelldatum)', behebt: ['M04'], aufwand: 'Klein',
+        schaden: 'Die echte Dublette der Transkripte ist weg, aber auch die Fotografien gehen im Interview mit Gion Caduff auf, und Fragebogen und Codebuch verschwinden in den Rohdaten der Umfrage. Zwei eigenständige Dossiers sind aus dem Katalog verschwunden.',
+        begruendung: 'Die Regel war zu grob: Wer an einem Tag zwei Dossiers abliefert, hat nicht zweimal dasselbe abgeliefert. Zusammenführen braucht mehrere Merkmale, mindestens den Titel, und im Zweifel einen Menschen.',
+        wirkung: (zs) => zs.filter((z, i) => zs.findIndex((x) => `${x.urheber}|${x.erstellt}` === `${z.urheber}|${z.erstellt}`) === i) },
+    ],
+    leiterSituationen: [
+      { id: 's1', text: 'Verhindern, dass Sprachangaben als Freitext («Deutsch», «Franz.») erfasst werden', ideal: 'quelle', akzeptabel: ['pipeline'],
+        erklaerung: 'Eine Auswahlliste mit ISO-639-1-Codes im Ablieferungsformular kostet einmal wenig, und der Fehler entsteht nicht mehr. In der Pipeline lässt er sich nur übersetzen, solange der Freitext eindeutig ist.' },
+      { id: 's2', text: 'ORCID bei der Ablieferung prüfen, damit sie zur abliefernden Person gehört', ideal: 'quelle', akzeptabel: ['pipeline'],
+        erklaerung: 'Am besten übernimmt das Formular die ORCID per Anmeldung bei ORCID, statt sie abtippen zu lassen. Dann stimmen Prüfziffer und Person. Später lässt sich nur noch die Prüfziffer kontrollieren.' },
+      { id: 's3', text: 'Jeden Monat melden, welche Dossiers noch gesperrt sind, obwohl ihre Schutzfrist abgelaufen ist', ideal: 'dwh', akzeptabel: ['pipeline'],
+        erklaerung: 'Eine Kennzahl mit Liste gehört dorthin, wo der Data Steward sie sieht und der Verlauf gespeichert wird. Entscheiden, ob ein Dossier frei wird, muss trotzdem ein Mensch.' },
+      { id: 's4', text: 'Einmalig 4000 Altdossiers aus dem Vorgängersystem vor dem Katalogstart auf ISO-Codes und ISO-Daten umstellen', ideal: 'skript', akzeptabel: ['pipeline', 'makro'],
+        erklaerung: 'Für eine einmalige, grosse Umstellung passt ein dokumentiertes Skript: wiederholbar, nachvollziehbar und mit Protokoll, welche Werte geändert wurden. Von Hand in Excel wäre bei 4000 Dossiers fehleranfällig und ohne Spur.' },
+      { id: 's5', text: 'Einwilligungserklärungen (PDF) lesen und einen Zugangscode für Dossiers ohne Angabe vorschlagen', ideal: 'agent', akzeptabel: ['quelle'],
+        erklaerung: 'Ein KI-Agent kann Einwilligungen gut zusammenfassen und einen Code vorschlagen. Weil ein Fehler Personendaten öffentlich machen kann, muss ein Mensch jeden Vorschlag freigeben, und alles wird protokolliert. Noch besser: Der Zugang ist bei der Ablieferung ein Pflichtfeld.' },
+    ],
+    ursachen: [
+      { mangelIds: ['M01', 'M03'], ursache: 'Sprache und Datum waren im alten Ablieferungsformular Freitextfelder ohne Vorgabe.', massnahme: 'auswahl' },
+      { mangelIds: ['M02', 'M05', 'M06'], ursache: 'Zugang und Schutzfrist sind keine Pflichtfelder, und die ORCID wird abgetippt statt geprüft übernommen.', massnahme: 'eingabe' },
+      { mangelIds: ['M04'], ursache: 'Im Pilot hat die Kuratorin Dossiers von Hand erfasst; der spätere Import hat nicht geprüft, ob es sie schon gibt.', massnahme: 'dubletten' },
+      { mangelIds: ['M07', 'M08'], ursache: 'Niemand ist dafür zuständig, Zugang und Schutzfristen zu überwachen und nach Fristablauf nachzuführen.', massnahme: 'owner' },
+      { mangelIds: ['M09'], ursache: 'Das Formular füllt die Projektleitung als Urheberin vor, und die Abliefernden ändern das selten.', massnahme: 'schulung' },
+    ],
+    hygiene: { neuProMonat: 0.03, nachBereinigung: 0.04 },
+    notizImpulse: [
+      'Welchen Mangel hätten Sie im Alltag übersehen, und warum?',
+      'Welche Zahl würden Sie der Bibliotheksleitung zeigen, und welche würde Sie selbst beunruhigen?',
+      'Welche Bereinigung sah gut aus und hätte trotzdem Dossiers verschwinden lassen oder falsch freigegeben?',
+      'Wo werden bei Ihnen Metadaten heute korrigiert, und wo müsste es eigentlich passieren?',
+      'Wer müsste bei Ihnen für Zugang und Fristen zuständig sein, damit niemand mehr hinterherputzt?',
+    ],
+  });
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
 /* Datenqualitäts-Übung – Oberfläche. Wird vom Router in src/app.js aufgerufen; nutzt window.Shell und window.DQEngine. */
 (function () {
   'use strict';
@@ -3251,7 +4683,7 @@ tr.quer td { background: var(--accent-soft-2); }
       <div class="card task"><p class="label">Aufgabe</p><h3>Welche Bereinigungen wenden Sie an?</h3>${ops}
         <div class="actions"><span class="score">Score ${pct(vorher)} → ${pct(nachher)}</span><span class="muted small">${delta > 0 ? `+${Math.round(delta * 1000) / 10} Prozentpunkte` : 'unverändert'} (alle Regeln aus Schritt 2)</span>
         ${z.s3.bewertet ? '' : '<button class="btn" data-act="dq-bewerten">Sind die Daten wirklich besser?</button>'}</div>
-        ${z.s3.bewertet ? `<div class="${b.schaeden.length ? 'warn' : 'good'}"><strong>Wirklich behoben: ${b.behoben.length} von ${fall.maengel.length} Mängeln. Neue Schäden: ${b.schaeden.length}.</strong> ${b.schaeden.length ? 'Der Score ist trotzdem gestiegen: Er belohnt Platzhalter, Löschen und grobes Zusammenführen, weil die Fehler aus der Messung verschwinden, nicht aus der Welt.' : 'Saubere Arbeit. Achten Sie auf den Aufwand: Was nur mit Rückfragen lösbar ist, wird bei 40 000 Datensätzen teuer.'}</div>` : ''}
+        ${z.s3.bewertet ? `<div class="${b.schaeden.length ? 'warn' : 'good'}"><strong>Wirklich behoben: ${b.behoben.length} von ${fall.maengel.length} Mängeln. Neue Schäden: ${b.schaeden.length}.</strong> ${b.schaeden.length ? (delta > 0 ? 'Der Score ist trotzdem gestiegen: Er belohnt Platzhalter, Löschen und grobes Zusammenführen, weil die Fehler aus der Messung verschwinden, nicht aus der Welt.' : 'Der Score hat sich hier kaum bewegt, die Schäden sind trotzdem real. Probieren Sie Platzhalter oder Löschen: Dann steigt der Score, obwohl die Daten schlechter werden.') : 'Saubere Arbeit. Achten Sie auf den Aufwand: Was nur mit Rückfragen lösbar ist, wird bei 40 000 Datensätzen teuer.'}</div>` : ''}
       </div>
       <h3>Der Datenbestand nach Ihrer Bereinigung</h3>
       <p class="small muted">Geänderte Zellen sind markiert.${b.entfernt.length ? ` <strong>Entfernt:</strong> ${b.entfernt.map((id) => `${esc(id)} (${esc(zeile(id).nachname || zeile(id)[fall.datensatz.felder[1].id] || '')})`).join(', ')}.` : ''}</p>
@@ -3578,7 +5010,7 @@ tr.quer td { background: var(--accent-soft-2); }
       <div class="ex-grid">
         <a class="exercise" href="#qualitaet"><span class="nr">Übung 1</span><h2>Datenqualität</h2><p class="ex-sub">Vom Aufräumen zur Datenhygiene</p>
           <p>Mängel finden, Qualität messen, bereinigen, und herausfinden, warum Bereinigen allein nie reicht. Mit der Frage, was an der Quelle passieren muss.</p>
-          <span class="go">Zur Übung →</span><span class="muted small">${nQ} von 9 Fällen verfügbar</span></a>
+          <span class="go">Zur Übung →</span><span class="muted small">${nQ >= 9 ? nQ + ' Fälle' : nQ + ' von 9 Fällen verfügbar'}</span></a>
         <a class="exercise" href="#mapping"><span class="nr">Übung 2</span><h2>Data Catalogue Mapping</h2><p class="ex-sub">Zwei Systeme, ein Mapping</p>
           <p>Zwei Systeme mit unterschiedlichen Feldern, Formaten und Codes verbinden, und merken, dass die schwierigen Fragen Governance-Fragen sind.</p>
           <span class="go">Zur Übung →</span><span class="muted small">${FAELLE.length} Fälle</span></a>
