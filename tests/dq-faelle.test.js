@@ -45,6 +45,10 @@ FAELLE.forEach((fall) => {
     fall.ursachen.forEach((u) => { u.mangelIds.forEach((id) => assert.ok(fall.maengel.some((m) => m.id === id), `Ursache → ${id}`)); assert.ok(E.MASSNAHMEN.some((m) => m.id === u.massnahme), `Massnahme ${u.massnahme}`); });
     assert.ok(fall.ursachen.length >= 3);
     assert.ok(fall.hinweisGenauigkeit, 'Hinweis, woher man vom Genauigkeits-Mangel weiss');
+    fall.kritischeFelder.forEach((f) => {
+      const name = fall.datensatz.felder.find((x) => x.id === f).name;
+      assert.ok(!fall.zweck.toLowerCase().includes(name.toLowerCase()), `Zweck verrät kritisches Feld «${name}»`);
+    });
   });
 
   test(`DQ ${fall.id}: Messen täuscht, Genauigkeit unmessbar`, () => {

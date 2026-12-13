@@ -80,17 +80,37 @@
 
   /* ---------- Routing ---------- */
   function route() {
-    const m = (location.hash || '').match(/^#f\/([a-z0-9-]+)\/(\d|e)$/);
-    if (!m) return { view: 'start' };
-    return { view: 'fall', id: m[1], schritt: m[2] === 'e' ? 'e' : Number(m[2]) };
+    const h = location.hash || '';
+    let m = h.match(/^#f\/([a-z0-9-]+)\/(\d|e)$/);
+    if (m) return { view: 'fall', id: m[1], schritt: m[2] === 'e' ? 'e' : Number(m[2]) };
+    m = h.match(/^#q\/([a-z0-9-]+)\/(\d|e)$/);
+    if (m) return { view: 'q', id: m[1], schritt: m[2] === 'e' ? 'e' : Number(m[2]) };
+    if (h === '#mapping') return { view: 'start' };
+    if (h === '#qualitaet') return { view: 'qstart' };
+    return { view: 'hub' };
   }
   const link = (schritt) => `#f/${fall.id}/${schritt}`;
 
   function render(scroll) {
     const r = route();
+    if (r.view === 'q' || r.view === 'qstart' || r.view === 'hub') {
+      fall = null; z = null;
+      const out = r.view === 'hub' ? { html: viewHub(), crumb: 'CAS Data Governance · Selbstlern-Übungen', steps: '', right: '', nav: '', title: '' } : window.DQApp.render(r);
+      if (!out) return;
+      app.innerHTML = out.html;
+      document.getElementById('crumb').textContent = out.crumb;
+      const st = document.getElementById('steps');
+      st.innerHTML = out.steps; st.hidden = !out.steps;
+      document.getElementById('top-right').innerHTML = out.right;
+      document.getElementById('nav').innerHTML = out.nav;
+      document.querySelectorAll('[data-saved]').forEach(zeigeGespeichert);
+      if (scroll) window.scrollTo(0, 0);
+      document.title = (out.title ? out.title + ' · ' : '') + 'Data-Governance-Übungen';
+      return;
+    }
     if (r.view === 'fall') {
       if (!fall || fall.id !== r.id) ladeFall(r.id);
-      if (!fall) { location.hash = ''; return; }
+      if (!fall) { location.hash = '#mapping'; return; }
     }
     let html;
     if (r.view === 'start') { fall = null; z = null; html = viewStart(); }
@@ -101,7 +121,7 @@
     renderNav(r);
     document.querySelectorAll('[data-saved]').forEach(zeigeGespeichert);
     if (scroll) window.scrollTo(0, 0);
-    document.title = (fall ? fall.titel + ' · ' : '') + 'Zwei Systeme, ein Mapping';
+    document.title = (fall ? fall.titel + ' · ' : '') + 'Data Catalogue Mapping · Data-Governance-Übungen';
   }
   const rerender = () => { const y = window.scrollY; render(false); window.scrollTo(0, y); };
 
@@ -109,12 +129,12 @@
     const crumb = document.getElementById('crumb');
     const steps = document.getElementById('steps');
     const right = document.getElementById('top-right');
-    if (!fall) { crumb.textContent = 'CAS Data Governance · Selbstlern-Übung'; steps.innerHTML = ''; steps.hidden = true; right.innerHTML = ''; return; }
-    crumb.textContent = `Fall ${fall.nr}: ${fall.titel}`;
+    if (!fall) { crumb.textContent = 'Übung 2 · Data Catalogue Mapping'; steps.innerHTML = ''; steps.hidden = true; right.innerHTML = ''; return; }
+    crumb.textContent = `Mapping · Fall ${fall.nr}: ${fall.titel}`;
     steps.hidden = false;
     steps.innerHTML = E.SCHRITTE.map((s) => `<a href="${link(s.nr)}" class="${schrittErledigt(s.nr) ? 'done' : ''}" ${r.schritt === s.nr ? 'aria-current="step"' : ''}><span class="n">${schrittErledigt(s.nr) ? '✓' : s.nr}</span>${esc(s.titel)}</a>`).join('') +
       `<a href="${link('e')}" ${r.schritt === 'e' ? 'aria-current="step"' : ''}><span class="n">★</span>Meine Erkenntnisse</a>`;
-    right.innerHTML = '<a class="btn-ghost" href="#">Fall wechseln</a><button class="btn-ghost" data-act="reset">Zurücksetzen</button>';
+    right.innerHTML = '<a class="btn-ghost" href="#mapping">Fall wechseln</a><button class="btn-ghost" data-act="reset">Zurücksetzen</button>';
   }
   function renderNav(r) {
     const nav = document.getElementById('nav');
@@ -122,7 +142,7 @@
     const ziele = [1, 2, 3, 4, 5, 'e'];
     const i = ziele.indexOf(r.schritt);
     const titel = (s) => (s === 'e' ? 'Meine Erkenntnisse' : E.SCHRITTE[s - 1].titel);
-    const prev = i > 0 ? `<a href="${link(ziele[i - 1])}"><span class="k">← Zurück</span><span class="t">${esc(titel(ziele[i - 1]))}</span></a>` : '<a href="#"><span class="k">← Zurück</span><span class="t">Fallauswahl</span></a>';
+    const prev = i > 0 ? `<a href="${link(ziele[i - 1])}"><span class="k">← Zurück</span><span class="t">${esc(titel(ziele[i - 1]))}</span></a>` : '<a href="#mapping"><span class="k">← Zurück</span><span class="t">Fallauswahl</span></a>';
     const next = i < ziele.length - 1 ? `<a class="next" href="${link(ziele[i + 1])}"><span class="k">Weiter →</span><span class="t">${esc(titel(ziele[i + 1]))}</span></a>` : '';
     nav.innerHTML = `<div class="nav-row">${prev}${next}</div>`;
   }
@@ -136,6 +156,24 @@
       <p class="impuls">${esc(fall.notizImpulse[nr - 1])}</p>
       <textarea id="notiz-${nr}" data-in="notiz" data-nr="${nr}" placeholder="Stichworte genügen – Sie finden sie am Ende in «Meine Erkenntnisse».">${esc(z.notizen[nr])}</textarea>
       <div data-saved></div></div>`;
+  }
+
+  /* ---------- Übungsauswahl ---------- */
+  function viewHub() {
+    const nQ = (window.DQApp && window.DQApp.faelle.length) || 0;
+    return `<div class="page cover hub">
+      <p class="kicker">CAS Data Governance · Selbstlern-Übungen</p>
+      <h1>Data-Governance-Übungen</h1>
+      <p class="lead">Praxisnahe Übungen zum Selbststudium. Jede dauert 45–60 Minuten, und Sie wählen jeweils den Fall, der Ihrer Branche am nächsten ist.</p>
+      <div class="meta"><span>🔒 Ihre Eingaben bleiben in Ihrem Browser</span><span>Alle Firmen und Personen sind erfunden</span></div>
+      <div class="ex-grid">
+        <a class="exercise" href="#qualitaet"><span class="nr">Übung 1</span><h2>Datenqualität</h2><p class="ex-sub">Vom Aufräumen zur Datenhygiene</p>
+          <p>Mängel finden, Qualität messen, bereinigen, und herausfinden, warum Bereinigen allein nie reicht. Mit der Frage, was an der Quelle passieren muss.</p>
+          <span class="go">Zur Übung →</span><span class="muted small">${nQ} von 9 Fällen verfügbar</span></a>
+        <a class="exercise" href="#mapping"><span class="nr">Übung 2</span><h2>Data Catalogue Mapping</h2><p class="ex-sub">Zwei Systeme, ein Mapping</p>
+          <p>Zwei Systeme mit unterschiedlichen Feldern, Formaten und Codes verbinden, und merken, dass die schwierigen Fragen Governance-Fragen sind.</p>
+          <span class="go">Zur Übung →</span><span class="muted small">${FAELLE.length} Fälle</span></a>
+      </div></div>`;
   }
 
   /* ---------- Start ---------- */
@@ -152,7 +190,7 @@
         <span class="go">${begonnen ? (f.id === letzter ? 'Weiterarbeiten →' : 'Begonnen – weiterarbeiten →') : 'Diesen Fall wählen →'}</span></button>`;
     }).join('');
     return `<div class="page cover">
-      <p class="kicker">CAS Data Governance · Selbstlern-Übung</p>
+      <p class="kicker">Übung 2 · Data Catalogue Mapping</p>
       <h1>Zwei Systeme, ein Mapping</h1>
       <p class="lead">Zwei Systeme beschreiben dieselben Dinge, aber mit anderen Feldern, Formaten und Codes. Sie bauen die Übersetzung dazwischen und merken dabei: Technisch geht fast alles. Die schwierigen Fragen sind Governance-Fragen.</p>
       <div class="meta"><span>⏱ 45–60 Minuten</span><span>5 Schritte</span><span>🔒 Ihre Eingaben bleiben in Ihrem Browser</span></div>
@@ -417,7 +455,7 @@
         <button class="btn secondary" data-act="txt">Als Textdatei herunterladen</button>
         <button class="btn secondary" data-act="csv">Mapping als CSV</button></div>
       <pre class="summary" id="summary">${esc(E.zusammenfassung(fall, z))}</pre>
-      <p class="no-print" style="margin-top:2rem"><a href="#">← Einen anderen Fall ausprobieren</a></p></div>`;
+      <p class="no-print" style="margin-top:2rem"><a href="#mapping">← Einen anderen Fall ausprobieren</a> · <a href="#">Zur Übungsauswahl</a></p></div>`;
   }
 
   /* ---------- Ereignisse ---------- */
@@ -482,12 +520,25 @@
       if (s) s.textContent = E.zusammenfassung(fall, z);
     },
   };
+  window.Shell = {
+    esc, toast, download, kopiere, rerender,
+    store: () => store,
+    gespeichert: (ok) => { speichernOk = ok && store !== memStore; document.querySelectorAll('[data-saved]').forEach(zeigeGespeichert); },
+  };
+  const DQ = window.DQApp || { aktionen: {}, aenderungen: {}, eingaben: {} };
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-act]');
-    if (el && aktionen[el.dataset.act]) { e.preventDefault(); aktionen[el.dataset.act](el, e); }
+    if (!el) return;
+    const fn = aktionen[el.dataset.act] || DQ.aktionen[el.dataset.act];
+    if (fn) { e.preventDefault(); fn(el, e); }
+  });
+  document.addEventListener('keydown', (e) => {
+    const el = e.target.closest && e.target.closest('[data-act="dq-zelle"]');
+    if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); DQ.aktionen['dq-zelle'](el, e); }
   });
   document.addEventListener('change', (e) => {
     const el = e.target.closest('[data-ch]');
+    if (el && DQ.aenderungen[el.dataset.ch]) { if (DQ.aenderungen[el.dataset.ch](el, e)) rerender(); return; }
     if (!el || !z || !aenderungen[el.dataset.ch]) return;
     const neu = aenderungen[el.dataset.ch](el, e);
     speichere();
@@ -495,6 +546,7 @@
   });
   document.addEventListener('input', (e) => {
     const el = e.target.closest('[data-in]');
+    if (el && DQ.eingaben[el.dataset.in]) { DQ.eingaben[el.dataset.in](el, e); return; }
     if (!el || !z || !eingaben[el.dataset.in]) return;
     eingaben[el.dataset.in](el, e);
     speichere();

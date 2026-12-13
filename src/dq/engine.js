@@ -211,7 +211,7 @@
     } else L.push('- Schritt 1, Mängel finden: ' + offen + '.');
     if (z.s2.ausgewertet) {
       const a = auswerten(fall, z.s2.regeln);
-      L.push(`- Schritt 2, Messen: ${z.s2.regeln.length} Regeln gewählt, Gesamtscore ${pct(a.gesamt.score)}; fachlich kritische Felder ${pct(scoreKritisch(fall, fall.regeln.map((r) => r.id)))}.`);
+      L.push(`- Schritt 2, Messen: ${z.s2.regeln.length} Regeln gewählt, Gesamtscore ${pct(a.gesamt.score)}. Mit allen Regeln: gesamt ${pct(auswerten(fall, fall.regeln.map((r) => r.id)).gesamt.score)}, aber fachlich kritische Felder nur ${pct(scoreKritisch(fall, fall.regeln.map((r) => r.id)))}.`);
     } else L.push('- Schritt 2, Messen: ' + offen + '.');
     if (z.s3.bewertet) {
       const b = bereinige(fall, z.s3.ops);

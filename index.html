@@ -6,8 +6,8 @@
 <meta name="color-scheme" content="light">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%232743d6%22/%3E%3Cpath d=%22M8 10h6M8 16h6M8 22h6M18 10h6M18 16h6M18 22h6M14 10l4 6M14 16l4 -6%22 stroke=%22white%22 stroke-width=%222%22/%3E%3C/svg%3E">
-<title>Zwei Systeme, ein Mapping · CAS Data Governance</title>
-<meta name="description" content="Selbstlern-Übung: zwei Systeme mappen – und die Governance-Frage dahinter.">
+<title>Data-Governance-Übungen · CAS Data Governance</title>
+<meta name="description" content="Selbstlern-Übungen zu Datenqualität und Data Catalogue Mapping.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
@@ -183,7 +183,7 @@ select:focus, textarea:focus, input:focus { outline: 2px solid var(--accent-soft
 .q-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.55rem 0; border-bottom: 1px solid var(--line-soft); }
 .q-row:last-child { border-bottom: 0; }
 .bars { display: grid; gap: 0.35rem; margin-top: 0.75rem; font-size: 0.85rem; }
-.bar { display: grid; grid-template-columns: 14rem 1fr 2.5rem; gap: 0.6rem; align-items: center; }
+.bar { display: grid; grid-template-columns: 11rem 1fr 6.5rem; gap: 0.6rem; align-items: center; }
 .bar .track { display: block; height: 0.55rem; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
 .bar .fill { display: block; height: 100%; background: var(--ink-3); border-radius: 999px; }
 .bar.top .fill { background: var(--accent); }
@@ -211,12 +211,45 @@ select:focus, textarea:focus, input:focus { outline: 2px solid var(--accent-soft
   .hard textarea { border: 0; min-height: 0; }
 }
 
+/* ---------- Übungsauswahl ---------- */
+.ex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 1.25rem; margin: 1rem 0 2rem; }
+.exercise { display: flex; flex-direction: column; gap: 0.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1.6rem; color: var(--ink); transition: border-color 0.15s, box-shadow 0.15s; }
+.exercise:hover { border-color: var(--accent); box-shadow: var(--shadow); text-decoration: none; }
+.exercise .nr { font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+.exercise h2 { margin: 0; font-size: 1.8rem; }
+.exercise .ex-sub { margin: 0; color: var(--ink-2); font-family: var(--display); font-weight: 600; }
+.exercise p { margin: 0; color: var(--ink-2); font-size: 0.95rem; }
+.exercise .go { margin-top: auto; padding-top: 0.5rem; color: var(--accent); font-weight: 600; }
+
+/* ---------- Datenqualität ---------- */
+.dq-tab td.zk { cursor: pointer; }
+.dq-tab td.zk:hover { background: var(--accent-soft-2); outline: 1px solid var(--accent-soft); }
+.dq-tab td.mk { background: var(--mid-soft); outline: 2px solid #e0b44a; outline-offset: -2px; }
+.dq-tab td.hit { background: var(--ok-soft); outline: 2px solid var(--ok); outline-offset: -2px; }
+.dq-tab td.miss { background: var(--bad-soft); outline: 2px dashed var(--bad); outline-offset: -2px; }
+.dq-tab td.fa { color: var(--ink-3); text-decoration: line-through; background: var(--surface-2); }
+.dq-tab .krit { color: var(--accent); }
+.chip-k { display: inline-block; padding: 0.1rem 0.5rem; border-radius: 6px; font-size: 0.8rem; margin-right: 0.3rem; }
+.chip-k.hit { background: var(--ok-soft); outline: 2px solid var(--ok); outline-offset: -2px; }
+.chip-k.miss { background: var(--bad-soft); outline: 2px dashed var(--bad); outline-offset: -2px; }
+.chip-k.fa { background: var(--surface-2); color: var(--ink-3); text-decoration: line-through; }
+.big { font-family: var(--display); font-size: 2.4rem; font-weight: 600; line-height: 1; margin: 0.2rem 0 0.6rem; }
+.pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.pill { display: inline-flex; align-items: center; gap: 0.4rem; border: 1px solid var(--line); border-radius: 999px; padding: 0.3rem 0.8rem; font-size: 0.88rem; background: var(--surface); cursor: pointer; }
+.pill input { accent-color: var(--accent); }
+.radio.dis { opacity: 0.5; cursor: not-allowed; }
+tr.quer td { background: var(--accent-soft-2); }
+.chart { width: 100%; height: auto; display: block; background: var(--surface); }
+.lg { display: inline-block; width: 0.8rem; height: 0.25rem; border-radius: 2px; vertical-align: middle; margin: 0 0.25rem 0 0.6rem; }
+.hub h1 { max-width: none; font-size: clamp(2.4rem, 6vw, 4.4rem); }
+.massn { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 0 0.75rem; }
+
 </style>
 </head>
 <body>
 <header class="top">
   <div class="top-row">
-    <div class="top-left"><a class="home" href="#">Zwei Systeme, ein Mapping</a><span class="crumb" id="crumb"></span></div>
+    <div class="top-left"><a class="home" href="#">Data-Governance-Übungen</a><span class="crumb" id="crumb"></span></div>
     <div class="top-right" id="top-right"></div>
   </div>
   <nav class="steps" id="steps" aria-label="Schritte" hidden></nav>
@@ -2605,6 +2638,775 @@ select:focus, textarea:focus, input:focus { outline: 2px solid var(--accent-soft
 
 </script>
 <script>
+/* Datenqualitäts-Übung – reine Logik (ohne DOM). Browser: globalThis.DQEngine, Node: module.exports. */
+(function (root) {
+  'use strict';
+
+  const DIMENSIONEN = [
+    { id: 'vollstaendigkeit', label: 'Vollständigkeit', text: 'Ist der Wert vorhanden, wo er nötig ist?' },
+    { id: 'gueltigkeit', label: 'Gültigkeit', text: 'Hält der Wert Format und erlaubten Wertebereich ein (z. B. PLZ 4-stellig, Datum möglich)?' },
+    { id: 'eindeutigkeit', label: 'Eindeutigkeit', text: 'Gibt es jedes Objekt nur einmal, ohne Dubletten?' },
+    { id: 'konsistenz', label: 'Konsistenz', text: 'Passen Werte zueinander und sind gleich geschrieben (PLZ zu Ort, gleiche Schreibweise)?' },
+    { id: 'aktualitaet', label: 'Aktualität', text: 'Ist der Wert noch aktuell genug für den Zweck?' },
+    { id: 'genauigkeit', label: 'Genauigkeit', text: 'Stimmt der Wert mit der Wirklichkeit überein? Oft nur mit externem Wissen prüfbar.' },
+  ];
+  const dimLabel = (id) => (DIMENSIONEN.find((d) => d.id === id) || { label: id || '–' }).label;
+
+  const SCHRITTE = [
+    { nr: 1, titel: 'Datenbestand ansehen', min: 8 },
+    { nr: 2, titel: 'Messen', min: 10 },
+    { nr: 3, titel: 'Bereinigen', min: 12 },
+    { nr: 4, titel: 'Wo wird bereinigt?', min: 8 },
+    { nr: 5, titel: 'Datenhygiene', min: 10 },
+  ];
+
+  const LEITER = [
+    { id: 'excel', label: 'Excel von Hand', wiederholbar: 'Nein, jedes Mal neu', sichtbar: 'Kaum, niemand sieht, was geändert wurde', zustaendig: 'Wer gerade Zeit hat' },
+    { id: 'makro', label: 'Makro (VBA) / Power Query', wiederholbar: 'Ja, auf Knopfdruck', sichtbar: 'Teilweise, in einer Datei versteckt', zustaendig: 'Die Person, die es gebaut hat' },
+    { id: 'skript', label: 'Skript / Jupyter Notebook', wiederholbar: 'Ja', sichtbar: 'Ja, wenn der Code abgelegt und versioniert ist', zustaendig: 'Analystin oder Data Scientist' },
+    { id: 'pipeline', label: 'ETL-/ELT-Pipeline (z. B. mit Airflow geplant)', wiederholbar: 'Ja, automatisch und regelmässig', sichtbar: 'Ja, mit Protokoll', zustaendig: 'Data-Engineering-Team' },
+    { id: 'dwh', label: 'Data Warehouse (Tests und Kennzahlen)', wiederholbar: 'Ja', sichtbar: 'Ja, als Kennzahl für alle', zustaendig: 'BI-Team mit Data Steward' },
+    { id: 'quelle', label: 'Quellsystem (Prüfung bei der Erfassung)', wiederholbar: 'Ja, bei jeder Eingabe', sichtbar: 'Ja, der Fehler entsteht gar nicht erst', zustaendig: 'Fachbereich als Data Owner, umgesetzt von der IT' },
+  ];
+  const AGENT = { id: 'agent', label: 'Agentic Workflow (KI-Agent schlägt Korrekturen vor)', wiederholbar: 'Ja', sichtbar: 'Nur mit Protokoll und Freigabe', zustaendig: 'Wer die Vorschläge freigibt' };
+  const leiterLabel = (id) => ([...LEITER, AGENT].find((l) => l.id === id) || { label: '–' }).label;
+
+  const BUDGET = 10;
+  const MASSNAHMEN = [
+    { id: 'eingabe', label: 'Eingabeprüfung und Pflichtfelder im Quellsystem', kosten: 3, neu: 0.6, ort: 'Quelle' },
+    { id: 'auswahl', label: 'Auswahlliste statt Freitext', kosten: 2, neu: 0.75, ort: 'Quelle' },
+    { id: 'dubletten', label: 'Dublettenprüfung bei der Erfassung', kosten: 2, neu: 0.85, ort: 'Quelle' },
+    { id: 'schulung', label: 'Schulung der Erfassenden', kosten: 1, neu: 0.85, ort: 'Quelle' },
+    { id: 'vertrag', label: 'Datenvertrag mit Lieferant oder Schnittstelle', kosten: 2, neu: 0.8, ort: 'Quelle' },
+    { id: 'owner', label: 'Data Owner benennen', kosten: 2, ort: 'Organisation' },
+    { id: 'monitoring', label: 'DQ-Kennzahl mit Schwellenwert und Alarm', kosten: 2, ort: 'Messung' },
+    { id: 'periodisch', label: 'Bereinigung jedes Quartal', kosten: 3, ort: 'Hinterher' },
+  ];
+  const kosten = (ids) => (ids || []).reduce((s, id) => s + ((MASSNAHMEN.find((m) => m.id === id) || {}).kosten || 0), 0);
+
+  const key = (zeile, feld) => `${zeile}:${feld}`;
+  const kopie = (zeilen) => zeilen.map((z) => ({ ...z }));
+
+  /* ---------- Schritt 1 ---------- */
+  function pruefeMarkierungen(fall, keys) {
+    const set = new Set(keys || []);
+    const gefunden = [], verpasst = [];
+    fall.maengel.forEach((m) => (set.has(key(m.zeile, m.feld)) ? gefunden : verpasst).push(m.id));
+    const mKeys = new Set(fall.maengel.map((m) => key(m.zeile, m.feld)));
+    const fehlalarme = [...set].filter((k) => !mKeys.has(k));
+    return { gefunden, verpasst, fehlalarme };
+  }
+  function pruefeDimensionen(fall, antworten) {
+    const r = {};
+    fall.maengel.forEach((m) => {
+      const a = (antworten || {})[m.id];
+      const ok = a && (a === m.dimension || (m.alternativ || []).includes(a));
+      r[m.id] = { status: !a ? 'offen' : ok ? 'richtig' : 'falsch', erklaerung: m.erklaerung };
+    });
+    return r;
+  }
+
+  /* ---------- Schritt 2 ---------- */
+  function auswerten(fall, regelIds, zeilen) {
+    const daten = zeilen || fall.datensatz.zeilen;
+    const aktiv = fall.regeln.filter((r) => (regelIds || []).includes(r.id));
+    const regeln = [], dim = {}, felder = {};
+    const add = (obj, k, ok) => { obj[k] = obj[k] || { ok: 0, total: 0 }; obj[k].total++; if (ok) obj[k].ok++; };
+    const gesamt = { ok: 0, total: 0 };
+    aktiv.forEach((r) => {
+      const verletzt = [];
+      daten.forEach((z) => {
+        let ok;
+        try { ok = !!r.pruefe(z, daten); } catch (e) { ok = false; }
+        if (!ok) verletzt.push(z._id);
+        add(dim, r.dimension, ok); add(felder, r.feld, ok);
+        gesamt.total++; if (ok) gesamt.ok++;
+      });
+      regeln.push({ id: r.id, ok: daten.length - verletzt.length, total: daten.length, verletzt });
+    });
+    const score = (o) => { o.score = o.total ? Math.round((o.ok / o.total) * 1000) / 1000 : null; };
+    Object.values(dim).forEach(score); Object.values(felder).forEach(score); score(gesamt);
+    return { regeln, dim, gesamt, felder };
+  }
+  function scoreKritisch(fall, regelIds, felderListe, zeilen) {
+    const a = auswerten(fall, regelIds, zeilen);
+    let ok = 0, total = 0;
+    (felderListe || fall.kritischeFelder).forEach((f) => { if (a.felder[f]) { ok += a.felder[f].ok; total += a.felder[f].total; } });
+    return total ? Math.round((ok / total) * 1000) / 1000 : null;
+  }
+  function unentdeckt(fall, regelIds) {
+    const a = auswerten(fall, regelIds);
+    return fall.maengel.filter((m) => !fall.regeln.some((r) => (regelIds || []).includes(r.id) && r.feld === m.feld &&
+      a.regeln.find((x) => x.id === r.id).verletzt.includes(m.zeile))).map((m) => m.id);
+  }
+
+  /* ---------- Schritt 3 ---------- */
+  function bereinige(fall, opIds) {
+    const original = kopie(fall.datensatz.zeilen);
+    let zeilen = kopie(original);
+    const behoben = new Set(), schaeden = [];
+    fall.operationen.filter((o) => (opIds || []).includes(o.id)).forEach((o) => {
+      zeilen = kopie(o.wirkung(kopie(zeilen)));
+      (o.behebt || []).forEach((id) => behoben.add(id));
+      if (o.schaden) schaeden.push({ op: o.id, text: o.schaden });
+    });
+    const ids = new Set(zeilen.map((z) => z._id));
+    const entfernt = original.filter((z) => !ids.has(z._id)).map((z) => z._id);
+    const geaendert = new Set();
+    zeilen.forEach((z) => {
+      const o = original.find((x) => x._id === z._id);
+      if (!o) return;
+      fall.datensatz.felder.forEach((f) => { if (String(o[f.id] ?? '') !== String(z[f.id] ?? '')) geaendert.add(key(z._id, f.id)); });
+    });
+    return { zeilen, geaendert, entfernt, behoben: fall.maengel.map((m) => m.id).filter((id) => behoben.has(id)), schaeden };
+  }
+
+  /* ---------- Schritt 4 ---------- */
+  function pruefeLeiter(fall, antworten) {
+    const r = {};
+    fall.leiterSituationen.forEach((s) => {
+      const a = (antworten || {})[s.id];
+      const status = !a ? 'offen' : a === s.ideal ? 'ideal' : (s.akzeptabel || []).includes(a) ? 'akzeptabel' : 'weit';
+      r[s.id] = { status, erklaerung: s.erklaerung };
+    });
+    return r;
+  }
+
+  /* ---------- Schritt 5 ---------- */
+  function simuliere(fall, ids) {
+    const h = fall.hygiene || {};
+    const neu0 = h.neuProMonat || 0.03;
+    const start = h.nachBereinigung || 0.04; // Mängelquote direkt nach der einmaligen Bereinigung
+    const lauf = (massnahmen) => {
+      const set = new Set(massnahmen);
+      let neu = neu0;
+      MASSNAHMEN.forEach((m) => { if (set.has(m.id) && m.neu) neu *= m.neu; });
+      let fix = 0.02;
+      if (set.has('owner') && set.has('monitoring')) fix = 0.4;
+      else if (set.has('monitoring')) fix = 0.07;
+      else if (set.has('owner')) fix = 0.1;
+      let d = start;
+      const werte = [1 - d];
+      for (let t = 1; t <= 12; t++) {
+        d = d + neu * (1 - d) - fix * d;
+        if (set.has('periodisch') && t % 3 === 0) d = Math.min(d, start);
+        d = Math.min(1, Math.max(0, d));
+        werte.push(Math.round((1 - d) * 1000) / 1000);
+      }
+      return werte;
+    };
+    return { nurBereinigung: lauf([]), ihre: lauf(ids || []) };
+  }
+
+  /* ---------- Zustand ---------- */
+  function leererZustand() {
+    return {
+      s1: { markiert: [], aufgeloest: false, dims: {}, dimsErst: null, dimsLetzt: null },
+      s2: { regeln: [], kritisch: [], ausgewertet: false, unentdeckt: null, kennzahl: null },
+      s3: { ops: [], bewertet: false },
+      s4: { antworten: {}, geprueft: false },
+      s5: { massnahmen: [], haltung: '' },
+      notizen: { 1: '', 2: '', 3: '', 4: '', 5: '' },
+      ueberrascht: '',
+    };
+  }
+  const PREFIX = 'dg-qualitaet:';
+  function ladeZustand(storage, id) {
+    const leer = leererZustand();
+    try {
+      const raw = storage.getItem(PREFIX + id);
+      if (!raw) return leer;
+      const z = JSON.parse(raw);
+      Object.keys(leer).forEach((k) => {
+        if (z[k] == null) return;
+        leer[k] = typeof leer[k] === 'object' && !Array.isArray(leer[k]) ? { ...leer[k], ...z[k] } : z[k];
+      });
+      return leer;
+    } catch (e) { return leer; }
+  }
+  function speichereZustand(storage, id, z) {
+    try { storage.setItem(PREFIX + id, JSON.stringify(z)); return true; } catch (e) { return false; }
+  }
+
+  const pct = (x) => (x == null ? '–' : Math.round(x * 100) + ' %');
+  function zusammenfassung(fall, z) {
+    const L = [], offen = 'noch nicht bearbeitet';
+    const feld = (id) => (fall.datensatz.felder.find((f) => f.id === id) || { name: id }).name;
+    const mText = (id) => { const m = fall.maengel.find((x) => x.id === id); return m ? `${feld(m.feld)} (${m.zeile})` : id; };
+    L.push('MEINE ERKENNTNISSE – Übung Datenqualität, CAS Data Governance');
+    L.push(`Fall ${fall.nr || ''}: ${fall.titel}${fall.firma ? ' – ' + fall.firma : ''}`);
+    L.push('');
+    L.push('Was hat mich am meisten überrascht?');
+    L.push((z.ueberrascht || '').trim() || '(noch offen)');
+    L.push('');
+    L.push('ERGEBNISSE');
+    if (z.s1.aufgeloest) {
+      const r = pruefeMarkierungen(fall, z.s1.markiert);
+      L.push(`- Schritt 1, Mängel finden: ${r.gefunden.length} von ${fall.maengel.length} gefunden, ${r.fehlalarme.length} Fehlalarm(e).`);
+      if (z.s1.dimsErst) {
+        const v = Object.values(z.s1.dimsErst);
+        L.push(`  Dimensionen beim ersten Prüfen: ${v.filter((x) => x.status === 'richtig').length} von ${v.length} richtig.`);
+      }
+      if (r.verpasst.length) L.push('  Übersehen: ' + r.verpasst.map(mText).join(', ') + '.');
+    } else L.push('- Schritt 1, Mängel finden: ' + offen + '.');
+    if (z.s2.ausgewertet) {
+      const a = auswerten(fall, z.s2.regeln);
+      L.push(`- Schritt 2, Messen: ${z.s2.regeln.length} Regeln gewählt, Gesamtscore ${pct(a.gesamt.score)}. Mit allen Regeln: gesamt ${pct(auswerten(fall, fall.regeln.map((r) => r.id)).gesamt.score)}, aber fachlich kritische Felder nur ${pct(scoreKritisch(fall, fall.regeln.map((r) => r.id)))}.`);
+    } else L.push('- Schritt 2, Messen: ' + offen + '.');
+    if (z.s3.bewertet) {
+      const b = bereinige(fall, z.s3.ops);
+      const alle = fall.regeln.map((r) => r.id);
+      const ops = fall.operationen.filter((o) => z.s3.ops.includes(o.id));
+      L.push(`- Schritt 3, Bereinigen: Score ${pct(auswerten(fall, alle).gesamt.score)} → ${pct(auswerten(fall, alle, b.zeilen).gesamt.score)}; wirklich behoben ${b.behoben.length} von ${fall.maengel.length} Mängeln; ${b.schaeden.length} neue Schäden.`);
+      if (ops.length) L.push('  Gewählt: ' + ops.map((o) => o.text + (o.art === 'fallstrick' ? ' (Fallstrick)' : '')).join('; ') + '.');
+    } else L.push('- Schritt 3, Bereinigen: ' + offen + '.');
+    if (z.s4.geprueft) {
+      const r = pruefeLeiter(fall, z.s4.antworten);
+      const v = Object.values(r);
+      L.push(`- Schritt 4, Wo wird bereinigt: ${v.filter((x) => x.status === 'ideal').length} von ${v.length} ideal zugeordnet.`);
+    } else L.push('- Schritt 4, Wo wird bereinigt: ' + offen + '.');
+    if (z.s5.massnahmen.length) {
+      const s = simuliere(fall, z.s5.massnahmen);
+      L.push(`- Schritt 5, Datenhygiene: ${z.s5.massnahmen.map((id) => (MASSNAHMEN.find((m) => m.id === id) || {}).label).join(', ')}.`);
+      L.push(`  Qualität nach 12 Monaten: ${pct(s.ihre[12])} (nur einmalige Bereinigung: ${pct(s.nurBereinigung[12])}).`);
+      if ((z.s5.haltung || '').trim()) L.push('  Wer müsste sich bewegen: ' + z.s5.haltung.trim());
+    } else L.push('- Schritt 5, Datenhygiene: ' + offen + '.');
+    L.push('');
+    L.push('MEINE NOTIZEN');
+    SCHRITTE.forEach((s) => L.push(`Schritt ${s.nr} – ${s.titel}: ` + ((z.notizen[s.nr] || '').trim() || '–')));
+    return L.join('\n');
+  }
+
+  const DQEngine = { DIMENSIONEN, dimLabel, SCHRITTE, LEITER, AGENT, leiterLabel, BUDGET, MASSNAHMEN, kosten,
+    pruefeMarkierungen, pruefeDimensionen, auswerten, scoreKritisch, unentdeckt, bereinige, pruefeLeiter, simuliere,
+    leererZustand, ladeZustand, speichereZustand, zusammenfassung, pct };
+  root.DQEngine = DQEngine;
+  if (typeof module !== 'undefined' && module.exports) module.exports = DQEngine;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* DQ-Fall 1 – Bank Rosenau AG (fiktiv): Partnerstamm vor dem AGB-Versand */
+(function (root) {
+  const FAELLE = (root.DQ_FAELLE = root.DQ_FAELLE || []);
+
+  const STICHTAG = new Date(2026, 11, 1); // 01.12.2026
+  const datum = (s) => { const m = String(s || '').match(/^(\d{2})\.(\d{2})\.(\d{4})$/); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; };
+  const PLZ_ORT = { 8001: 'Zürich', 6900: 'Lugano', 8400: 'Winterthur', 5000: 'Aarau', 4051: 'Basel', 7534: 'Lü', 6003: 'Luzern', 3011: 'Bern', 9000: 'St. Gallen' };
+  const gross = (s) => String(s || '').toLowerCase().replace(/(^|[\s-])\S/g, (c) => c.toUpperCase());
+  const normalSchreibung = (s) => !s || (s !== s.toUpperCase() && /^[A-ZÄÖÜ]/.test(s));
+
+  FAELLE.push({
+    id: 'bank',
+    nr: 1,
+    titel: 'Kundenstamm',
+    branche: 'Bank · Finanzen',
+    firma: 'Bank Rosenau AG (fiktiv)',
+    kurz: 'Vor dem AGB-Versand per Post: Wie gut ist der Partnerstamm wirklich?',
+    story:
+      '<p>Die <strong>Bank Rosenau AG</strong> verschickt im Januar allen Kundinnen und Kunden ihre neuen AGB <strong>per Post</strong>. ' +
+      'Jede Rücksendung kostet, und eine nicht zugestellte AGB-Änderung ist ein Compliance-Risiko.</p>' +
+      '<p>Operations soll vorher «schnell die Datenqualität prüfen». Vor Ihnen liegt ein Auszug aus dem Partnerstamm des Kernbankensystems. ' +
+      'Erfasst werden die Daten in den Filialen, bei der Kontoeröffnung und bei Adressänderungen.</p>',
+    zweck: 'Die neuen AGB müssen alle Kundinnen und Kunden per Post erreichen. Jede Rücksendung kostet, und eine nicht zugestellte AGB-Änderung ist ein Compliance-Risiko.',
+    hinweisGenauigkeit: 'Zusatzinfo vom Schalter: Frau Monika Keller hat letzte Woche erwähnt, dass ihr Geburtsdatum der 21. Juli 1987 ist.',
+    stichtag: '01.12.2026',
+    fehlalarmHinweise: {
+      'R08:ort': 'Lü gibt es wirklich: ein Dorf im Val Müstair mit der PLZ 7534. Ungewohnt heisst nicht falsch, und eine Regel «Ortsname mindestens 3 Buchstaben» würde hier Schaden anrichten.',
+      'R07:vorname': 'Thi Lan ist ein zweiteiliger Vorname, korrekt erfasst.',
+      'R05:vorname': 'Hans-Peter mit Bindestrich ist korrekt.',
+    },
+    datensatz: {
+      name: 'Partnerstamm (Auszug)',
+      felder: [
+        { id: 'partner_nr', name: 'Partner-Nr.' },
+        { id: 'nachname', name: 'Nachname' },
+        { id: 'vorname', name: 'Vorname' },
+        { id: 'geburtsdatum', name: 'Geburtsdatum' },
+        { id: 'strasse', name: 'Strasse' },
+        { id: 'plz', name: 'PLZ' },
+        { id: 'ort', name: 'Ort' },
+        { id: 'email', name: 'E-Mail' },
+        { id: 'adresse_bestaetigt', name: 'Adresse bestätigt am' },
+      ],
+      zeilen: [
+        { _id: 'R01', partner_nr: '100101', nachname: 'Muster', vorname: 'Anna', geburtsdatum: '14.03.1980', strasse: 'Bahnhofstrasse 12', plz: '8001', ort: 'Zürich', email: 'anna.muster@bluewin.ch', adresse_bestaetigt: '02.05.2025' },
+        { _id: 'R02', partner_nr: '100102', nachname: 'Rossi', vorname: 'Lucia', geburtsdatum: '30.07.1992', strasse: 'Via Nassa 5', plz: '6900', ort: 'Lugano', email: 'lucia.rossi@gmail.com', adresse_bestaetigt: '11.11.2021' },
+        { _id: 'R03', partner_nr: '100103', nachname: 'Brunner', vorname: 'Hans', geburtsdatum: '02.11.1955', strasse: 'Marktgasse 3', plz: '80O1', ort: 'Zürich', email: 'h.brunner@gmx.ch', adresse_bestaetigt: '03.03.2025' },
+        { _id: 'R04', partner_nr: '100104', nachname: 'Weber', vorname: 'Sandra', geburtsdatum: '01.01.1900', strasse: 'Seestrasse 44', plz: '8400', ort: 'Winterthur', email: 's.weber@gmx.ch', adresse_bestaetigt: '15.06.2024' },
+        { _id: 'R05', partner_nr: '100105', nachname: 'Meier', vorname: 'Hans-Peter', geburtsdatum: '21.09.1971', strasse: 'Rosenweg 8', plz: '5000', ort: 'Aarau', email: 'hp.meier@bluewin', adresse_bestaetigt: '20.01.2025' },
+        { _id: 'R06', partner_nr: '100106', nachname: 'Schmid', vorname: 'Laura', geburtsdatum: '05.05.1988', strasse: 'Kramgasse 10', plz: '8001', ort: 'Bern', email: 'laura.schmid@outlook.com', adresse_bestaetigt: '09.09.2025' },
+        { _id: 'R07', partner_nr: '100107', nachname: 'Nguyen', vorname: 'Thi Lan', geburtsdatum: '05.05.2001', strasse: '', plz: '4051', ort: 'Basel', email: 'thilan.nguyen@proton.me', adresse_bestaetigt: '12.12.2025' },
+        { _id: 'R08', partner_nr: '100108', nachname: 'Keller', vorname: 'Monika', geburtsdatum: '12.07.1987', strasse: 'Dorfstrasse 1', plz: '7534', ort: 'Lü', email: 'm.keller@bluewin.ch', adresse_bestaetigt: '08.08.2025' },
+        { _id: 'R09', partner_nr: '100109', nachname: 'Muster', vorname: 'Anna', geburtsdatum: '14.03.1980', strasse: 'Bahnhofstrasse 12', plz: '8001', ort: 'Zürich', email: 'anna.muster@bluewin.ch', adresse_bestaetigt: '02.05.2025' },
+        { _id: 'R10', partner_nr: '100110', nachname: 'Huber', vorname: 'Reto', geburtsdatum: '17.02.1964', strasse: 'Alpenstrasse 7', plz: '6003', ort: 'Luzern', email: 'r.huber@hispeed.ch', adresse_bestaetigt: '14.03.2016' },
+        { _id: 'R11', partner_nr: '100111', nachname: 'MÜLLER', vorname: 'peter', geburtsdatum: '03.08.1979', strasse: 'Gartenweg 2', plz: '3011', ort: 'Bern', email: '', adresse_bestaetigt: '10.10.2025' },
+        { _id: 'R12', partner_nr: '100112', nachname: 'Müller', vorname: 'Peter', geburtsdatum: '26.12.1950', strasse: 'Hauptstrasse 99', plz: '9000', ort: 'St. Gallen', email: 'peter.mueller@sunrise.ch', adresse_bestaetigt: '22.04.2019' },
+      ],
+    },
+    maengel: [
+      { id: 'M01', zeile: 'R03', feld: 'plz', dimension: 'gueltigkeit', regelErkennbar: true,
+        erklaerung: '«80O1» enthält den Buchstaben O statt einer Null. Eine Schweizer PLZ hat vier Ziffern; ein einfacher Formatcheck findet das.' },
+      { id: 'M02', zeile: 'R05', feld: 'email', dimension: 'gueltigkeit', regelErkennbar: true,
+        erklaerung: '«hp.meier@bluewin» hat keine Endung (.ch). Das Format ist ungültig; die Adresse existiert so nicht.' },
+      { id: 'M03', zeile: 'R07', feld: 'strasse', dimension: 'vollstaendigkeit', regelErkennbar: true,
+        erklaerung: 'Die Strasse fehlt. Für den Postversand ist das ein Muss-Feld, ohne Strasse kommt der Brief zurück.' },
+      { id: 'M04', zeile: 'R09', feld: 'partner_nr', dimension: 'eindeutigkeit', regelErkennbar: true,
+        erklaerung: 'Anna Muster gibt es zweimal (R01 und R09): gleicher Name, gleiches Geburtsdatum, gleiche Adresse, zwei Partner-Nummern. Sie bekommt die AGB doppelt.' },
+      { id: 'M05', zeile: 'R04', feld: 'geburtsdatum', dimension: 'gueltigkeit', alternativ: ['genauigkeit'], regelErkennbar: true,
+        erklaerung: '01.01.1900 ist ein typischer Platzhalter, wenn ein Pflichtfeld ausgefüllt werden musste. Formal ein Datum, fachlich unmöglich: Frau Weber wäre 126 Jahre alt.' },
+      { id: 'M06', zeile: 'R06', feld: 'ort', dimension: 'konsistenz', regelErkennbar: true,
+        erklaerung: 'PLZ 8001 gehört zu Zürich, der Ort sagt Bern. Einer der beiden Werte ist falsch, und kein Verzeichnis weiss, welcher.' },
+      { id: 'M07', zeile: 'R10', feld: 'adresse_bestaetigt', dimension: 'aktualitaet', regelErkennbar: true,
+        erklaerung: 'Die Adresse wurde zuletzt 2016 bestätigt. Ob Herr Huber noch dort wohnt, weiss niemand.' },
+      { id: 'M08', zeile: 'R08', feld: 'geburtsdatum', dimension: 'genauigkeit', regelErkennbar: false,
+        erklaerung: '12.07.1987 sieht völlig korrekt aus, ist aber falsch: Frau Keller hat am Schalter den 21.07.1987 genannt, ein Zahlendreher. Keine Regel der Welt findet das, nur der Abgleich mit der Wirklichkeit.' },
+      { id: 'M09', zeile: 'R11', feld: 'nachname', dimension: 'konsistenz', regelErkennbar: true,
+        erklaerung: '«MÜLLER peter» ist anders geschrieben als alle übrigen Einträge, meist ein Überbleibsel eines alten Imports. Der Brief beginnt sonst mit «Sehr geehrter Herr MÜLLER».' },
+      { id: 'M10', zeile: 'R11', feld: 'email', dimension: 'vollstaendigkeit', regelErkennbar: true,
+        erklaerung: 'Keine E-Mail. Für den Postversand nicht kritisch, für die künftige digitale Zustellung schon. Kritisch ist immer relativ zum Zweck.' },
+      { id: 'M11', zeile: 'R12', feld: 'adresse_bestaetigt', dimension: 'aktualitaet', regelErkennbar: true,
+        erklaerung: 'Zuletzt 2019 bestätigt, älter als die drei Jahre, die sich die Bank als Grenze gesetzt hat.' },
+      { id: 'M12', zeile: 'R02', feld: 'adresse_bestaetigt', dimension: 'aktualitaet', regelErkennbar: true,
+        erklaerung: 'Zuletzt im November 2021 bestätigt, knapp über drei Jahre. Die Grenze ist eine fachliche Festlegung, keine Naturkonstante.' },
+    ],
+    regeln: [
+      { id: 'r_partnernr', feld: 'partner_nr', dimension: 'gueltigkeit', text: 'Partner-Nr. hat 6 Ziffern', pruefe: (z) => /^\d{6}$/.test(z.partner_nr) },
+      { id: 'r_name', feld: 'vorname', dimension: 'vollstaendigkeit', text: 'Nachname und Vorname sind ausgefüllt', pruefe: (z) => !!(z.nachname && z.vorname) },
+      { id: 'r_schreib', feld: 'nachname', dimension: 'konsistenz', text: 'Namen in normaler Gross-/Kleinschreibung', pruefe: (z) => normalSchreibung(z.nachname) && normalSchreibung(z.vorname) },
+      { id: 'r_geb', feld: 'geburtsdatum', dimension: 'gueltigkeit', text: 'Geburtsdatum ist ein mögliches Datum nach 1905',
+        pruefe: (z) => { const d = datum(z.geburtsdatum); return !!d && d.getFullYear() > 1905 && d < STICHTAG; } },
+      { id: 'r_strasse', feld: 'strasse', dimension: 'vollstaendigkeit', text: 'Strasse ist ausgefüllt', pruefe: (z) => !!String(z.strasse || '').trim() },
+      { id: 'r_plz', feld: 'plz', dimension: 'gueltigkeit', text: 'PLZ hat genau 4 Ziffern', pruefe: (z) => /^\d{4}$/.test(z.plz) },
+      { id: 'r_plz_ort', feld: 'ort', dimension: 'konsistenz', text: 'Ort passt zur PLZ (amtliches PLZ-Verzeichnis)', pruefe: (z) => !PLZ_ORT[z.plz] || PLZ_ORT[z.plz] === z.ort },
+      { id: 'r_email_voll', feld: 'email', dimension: 'vollstaendigkeit', text: 'E-Mail ist ausgefüllt', pruefe: (z) => !!z.email },
+      { id: 'r_email_format', feld: 'email', dimension: 'gueltigkeit', text: 'E-Mail hat ein gültiges Format (wenn vorhanden)', pruefe: (z) => !z.email || /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(z.email) },
+      { id: 'r_dublette', feld: 'partner_nr', dimension: 'eindeutigkeit', text: 'Keine zwei Partner mit gleichem Namen und Geburtsdatum',
+        pruefe: (z, alle) => { const k = (x) => `${x.nachname}|${x.vorname}|${x.geburtsdatum}`.toLowerCase(); return alle.findIndex((x) => k(x) === k(z)) === alle.indexOf(z); } },
+      { id: 'r_aktuell', feld: 'adresse_bestaetigt', dimension: 'aktualitaet', text: 'Adresse in den letzten 3 Jahren bestätigt',
+        pruefe: (z) => { const d = datum(z.adresse_bestaetigt); return !!d && d >= new Date(2023, 11, 1); } },
+    ],
+    kritischeFelder: ['strasse', 'plz', 'ort', 'adresse_bestaetigt'],
+    operationen: [
+      { id: 'o_schreib', art: 'gut', text: 'Schreibweisen vereinheitlichen (Gross-/Kleinschreibung)', behebt: ['M09'], aufwand: 'Klein, eine Regel für alle',
+        begruendung: 'Sicher und regelbasiert: «MÜLLER peter» wird «Müller Peter». Es geht keine Information verloren, und die Regel lässt sich dokumentieren und wiederholen.',
+        wirkung: (zs) => zs.map((z) => (normalSchreibung(z.nachname) && normalSchreibung(z.vorname) ? z : { ...z, nachname: gross(z.nachname), vorname: gross(z.vorname) })) },
+      { id: 'o_plz', art: 'gut', text: 'Offensichtliche Tippfehler in der PLZ korrigieren (Buchstabe O → Ziffer 0)', behebt: ['M01'], aufwand: 'Klein',
+        begruendung: 'Eindeutig und nachvollziehbar: Aus «80O1» kann nur 8001 gemeint sein, und Zürich passt dazu. Wichtig: die Korrektur protokollieren, das Original nicht still überschreiben.',
+        wirkung: (zs) => zs.map((z) => (/^[0-9O]{4}$/.test(z.plz) && /O/.test(z.plz) ? { ...z, plz: z.plz.replace(/O/g, '0') } : z)) },
+      { id: 'o_dub', art: 'fallstrick', text: 'Dubletten automatisch zusammenführen (gleicher Nachname und Vorname)', behebt: ['M04'], aufwand: 'Klein',
+        schaden: 'Zwei verschiedene Peter Müller (Bern, Jahrgang 1979, und St. Gallen, Jahrgang 1950) werden zu einem Datensatz. Der Kunde aus St. Gallen ist verschwunden und erhält keine Post mehr.',
+        begruendung: 'Die echte Dublette Anna Muster ist weg, aber die Regel war zu grob. Namensgleichheit ist kein Beweis für dieselbe Person. Zusammenführen braucht mehrere Merkmale und im Zweifel einen Menschen.',
+        wirkung: (zs) => zs.filter((z, i) => zs.findIndex((x) => `${x.nachname}|${x.vorname}`.toLowerCase() === `${z.nachname}|${z.vorname}`.toLowerCase()) === i) },
+      { id: 'o_platz', art: 'fallstrick', text: 'Leere Felder mit Platzhaltern füllen («unbekannt», keine@email.ch)', behebt: [], aufwand: 'Klein',
+        schaden: 'Die AGB gehen an «unbekannt, 4051 Basel» und kommen zurück. Und die Kennzahl Vollständigkeit meldet 100 %, obwohl die Daten nicht besser geworden sind.',
+        begruendung: 'Platzhalter sind keine Daten. Sie verstecken die Lücke vor jeder Messung und machen sie schwerer auffindbar.',
+        wirkung: (zs) => zs.map((z) => ({ ...z, strasse: z.strasse || 'unbekannt', email: z.email || 'keine@email.ch' })) },
+      { id: 'o_del', art: 'fallstrick', text: 'Datensätze mit ungültigen Werten löschen', behebt: [], aufwand: 'Klein',
+        schaden: 'Drei echte Kundinnen und Kunden (Brunner, Weber, Meier) fehlen im Versand. Ihre Konten gibt es weiterhin, aber sie erfahren nichts von den neuen AGB.',
+        begruendung: 'Der Score steigt, weil die Fehler aus der Messung verschwinden, nicht aus der Welt. Löschen ist fast nie die richtige Bereinigung für Stammdaten.',
+        wirkung: (zs) => zs.filter((z) => /^\d{4}$/.test(z.plz) && (!z.email || /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(z.email)) && (() => { const d = datum(z.geburtsdatum); return !!d && d.getFullYear() > 1905; })()) },
+      { id: 'o_rueck', art: 'gut', text: 'Rückfrage über die Kundenberatung: Adresse und Geburtsdatum bestätigen lassen', behebt: ['M03', 'M05', 'M06', 'M07', 'M08', 'M11', 'M12'],
+        aufwand: 'Hoch: rund zwei Personentage für diese zwölf Einträge. Für 40 000 Kunden nur mit einem Prozess machbar, nicht als Aktion.',
+        begruendung: 'Die einzige Operation, die auch den Zahlendreher bei Frau Keller und den PLZ/Ort-Widerspruch löst, weil sie die Wirklichkeit fragt. Gut, aber teuer. Genau deshalb lohnt es sich, Fehler gar nicht erst entstehen zu lassen.',
+        wirkung: (zs) => zs.map((z) => {
+          const fix = { R07: { strasse: 'Feldbergstrasse 21' }, R06: { plz: '3011' }, R08: { geburtsdatum: '21.07.1987' }, R04: { geburtsdatum: '18.04.1983' },
+            R10: { adresse_bestaetigt: '01.12.2026' }, R12: { adresse_bestaetigt: '01.12.2026' }, R02: { adresse_bestaetigt: '01.12.2026' } }[z._id];
+          return fix ? { ...z, ...fix } : z;
+        }) },
+    ],
+    leiterSituationen: [
+      { id: 's1', text: 'Verhindern, dass in der PLZ Buchstaben oder falsche Orte landen', ideal: 'quelle', akzeptabel: ['pipeline'],
+        erklaerung: 'Eine Eingabeprüfung im Kernbankensystem (4 Ziffern, Abgleich mit dem PLZ-Verzeichnis) kostet einmal wenig. Später, in der Pipeline, lässt sich der Fehler nur noch melden, nicht mehr sicher korrigieren.' },
+      { id: 's2', text: 'Dubletten bei der Kontoeröffnung erkennen', ideal: 'quelle', akzeptabel: ['dwh'],
+        erklaerung: 'Bei der Eröffnung sitzt die Kundin noch am Schalter. Nur dort lässt sich sicher klären, ob es dieselbe Person ist. Im Data Warehouse kann man Dubletten nur noch vermuten.' },
+      { id: 's3', text: 'Jeden Monat messen, wie viele Adressen älter als drei Jahre sind', ideal: 'dwh', akzeptabel: ['pipeline'],
+        erklaerung: 'Eine Kennzahl gehört dorthin, wo alle sie sehen und der Verlauf gespeichert wird. Das ist typischerweise das Data Warehouse mit einem Dashboard.' },
+      { id: 's4', text: 'Einmalig 40 000 Adressen vor dem AGB-Versand gegen das PLZ-Verzeichnis prüfen', ideal: 'skript', akzeptabel: ['pipeline', 'makro'],
+        erklaerung: 'Für eine einmalige, grosse Aktion passt ein dokumentiertes Skript oder Notebook: wiederholbar und nachvollziehbar, ohne gleich eine Pipeline zu bauen. Excel von Hand ist bei 40 000 Zeilen fehleranfällig und hinterlässt keine Spur.' },
+      { id: 's5', text: 'Korrekturvorschläge für Tippfehler in E-Mail-Adressen («bluewin» ohne «.ch»)', ideal: 'agent', akzeptabel: ['skript', 'quelle'],
+        erklaerung: 'Ein KI-Agent macht dafür gute Vorschläge. Entscheiden und protokollieren muss trotzdem ein Mensch. Noch besser wäre eine Formatprüfung bei der Erfassung, dann gäbe es nichts vorzuschlagen.' },
+    ],
+    ursachen: [
+      { mangelIds: ['M01', 'M06'], ursache: 'PLZ und Ort sind Freitextfelder ohne Abgleich mit dem PLZ-Verzeichnis.', massnahme: 'eingabe' },
+      { mangelIds: ['M04'], ursache: 'Filialen eröffnen neue Partner, ohne nach bestehenden zu suchen.', massnahme: 'dubletten' },
+      { mangelIds: ['M07', 'M11', 'M12'], ursache: 'Niemand fragt Adressen aktiv nach. Rücksendungen landen in der Poststelle und werden nicht ans Kernbankensystem gemeldet.', massnahme: 'owner' },
+      { mangelIds: ['M05'], ursache: 'Das Geburtsdatum ist ein Pflichtfeld ohne Möglichkeit «unbekannt», also tippt man 01.01.1900.', massnahme: 'schulung' },
+      { mangelIds: ['M09', 'M10'], ursache: 'Ein alter Import aus dem Vorgängersystem kam in Grossbuchstaben und ohne E-Mail.', massnahme: 'vertrag' },
+    ],
+    hygiene: { neuProMonat: 0.03, nachBereinigung: 0.04 },
+    notizImpulse: [
+      'Welchen Mangel hätten Sie im Alltag übersehen, und warum?',
+      'Welche Zahl würden Sie Ihrem Management zeigen, und welche würde Sie selbst beunruhigen?',
+      'Welche Bereinigung sah gut aus und hat trotzdem geschadet?',
+      'Wo wird bei Ihnen heute bereinigt, und wo müsste es eigentlich passieren?',
+      'Was müsste an der Quelle passieren, damit bei Ihnen niemand mehr hinterherputzt?',
+    ],
+  });
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* Datenqualitäts-Übung – Oberfläche. Wird vom Router in src/app.js aufgerufen; nutzt window.Shell und window.DQEngine. */
+(function () {
+  'use strict';
+  const D = window.DQEngine;
+  const FAELLE = (window.DQ_FAELLE || []).slice().sort((a, b) => a.nr - b.nr);
+  const GEPLANT = [
+    { nr: 1, id: 'bank', titel: 'Kundenstamm', branche: 'Bank · Finanzen' },
+    { nr: 2, id: 'material', titel: 'Materialstamm', branche: 'Industrie · Pharma · Lebensmittel' },
+    { nr: 3, id: 'gesundheit', titel: 'Klienten und Leistungen', branche: 'Gesundheit · Spitex' },
+    { nr: 4, id: 'gemeinde', titel: 'Einwohnerregister', branche: 'Öffentliche Verwaltung' },
+    { nr: 5, id: 'kmu', titel: 'Debitoren und Offerten', branche: 'KMU · Bau' },
+    { nr: 6, id: 'telekom', titel: 'Abonnemente', branche: 'Telekommunikation' },
+    { nr: 7, id: 'versicherung', titel: 'Schadenfälle', branche: 'Versicherung' },
+    { nr: 8, id: 'immobilien', titel: 'Mietobjekte', branche: 'Immobilien' },
+    { nr: 9, id: 'archiv', titel: 'Archivmetadaten', branche: 'Forschung · Archiv' },
+  ];
+  const KENNZAHLEN = [
+    { id: 'gesamt', text: 'Ein Gesamtscore über alle Regeln', einordnung: 'Einfach zu kommunizieren, aber er mittelt Wichtiges und Unwichtiges zusammen. Ein guter Gesamtwert kann ein kritisches Problem verstecken.' },
+    { id: 'dimension', text: 'Ein Score pro Dimension', einordnung: 'Zeigt, welche Art von Problem besteht. Für das Management oft zu technisch, für Data Stewards sehr nützlich.' },
+    { id: 'zweck', text: 'Der Score der fachlich kritischen Felder für diesen Zweck', einordnung: 'Am aussagekräftigsten: Er beantwortet die Frage «Reicht die Qualität für das, was wir vorhaben?». Dafür muss jemand den Zweck und die kritischen Felder festlegen.' },
+    { id: 'verlauf', text: 'Der Verlauf über die letzten Monate', einordnung: 'Der Verlauf zeigt, ob es besser oder schlechter wird. Das braucht regelmässige Messung, also genau die Hygiene aus Schritt 5. Zusammen mit dem Zweck-Score die stärkste Kombination.' },
+  ];
+
+  let fall = null, z = null;
+  const S = () => window.Shell;
+  const esc = (s) => S().esc(s);
+  function lade(id) {
+    fall = FAELLE.find((f) => f.id === id) || null;
+    z = fall ? D.ladeZustand(S().store(), fall.id) : null;
+  }
+  function speichere() { if (fall) S().gespeichert(D.speichereZustand(S().store(), fall.id, z)); }
+  const link = (s) => `#q/${fall.id}/${s}`;
+  const erledigt = (nr) => !!(z && { 1: z.s1.aufgeloest, 2: z.s2.ausgewertet, 3: z.s3.bewertet, 4: z.s4.geprueft, 5: z.s5.massnahmen.length > 0 }[nr]);
+  const feldName = (id) => (fall.datensatz.felder.find((f) => f.id === id) || { name: id }).name;
+  const zeile = (id) => fall.datensatz.zeilen.find((x) => x._id === id) || {};
+  const pct = D.pct;
+  const alleRegeln = () => fall.regeln.map((r) => r.id);
+  const leer = (v) => (v == null || String(v).trim() === '' ? '<span class="leer">leer</span>' : esc(v));
+  const ST = { richtig: '✓ richtig', falsch: '✗ falsch', offen: '– offen', ideal: '✓ ideal', akzeptabel: '◐ vertretbar', weit: '✗ weit weg von der Quelle' };
+  const badge = (st) => `<span class="st ${st === 'ideal' ? 'richtig' : st === 'akzeptabel' ? 'teilweise' : st === 'weit' ? 'falsch' : st}">${ST[st] || st}</span>`;
+  const mLabel = (m) => `${feldName(m.feld)} in ${m.zeile}: «${zeile(m.zeile)[m.feld] || 'leer'}»`;
+
+  /* ---------- Bausteine ---------- */
+  function kopf(nr, lead) {
+    const s = D.SCHRITTE[nr - 1];
+    return `<p class="kicker">Übung Datenqualität · Schritt ${nr} von 5 · ca. ${s.min} Minuten · ${esc(fall.firma)}</p><h1>${esc(s.titel)}</h1><p class="lead">${lead}</p>`;
+  }
+  function notizen(nr) {
+    return `<div class="notes no-print"><label for="dqn-${nr}">Meine Notizen zu Schritt ${nr}</label>
+      <p class="impuls">${esc(fall.notizImpulse[nr - 1])}</p>
+      <textarea id="dqn-${nr}" data-in="dq-notiz" data-nr="${nr}" placeholder="Stichworte genügen. Sie finden sie am Ende in «Meine Erkenntnisse».">${esc(z.notizen[nr])}</textarea>
+      <div data-saved></div></div>`;
+  }
+  function tabelle(zeilen, o) {
+    o = o || {};
+    const reveal = o.reveal || {};
+    return `<div class="table-wrap card"><table class="data dq-tab"><thead><tr><th></th>${fall.datensatz.felder.map((f) => `<th>${esc(f.name)}${(o.kritisch || []).includes(f.id) ? ' <span class="krit" title="fachlich kritisch">★</span>' : ''}</th>`).join('')}</tr></thead><tbody>
+      ${zeilen.map((r) => `<tr><td class="mono muted">${esc(r._id)}</td>${fall.datensatz.felder.map((f) => {
+        const k = `${r._id}:${f.id}`;
+        const cls = [];
+        if (o.markierbar) cls.push('zk');
+        if (o.markiert && o.markiert.has(k) && !reveal[k]) cls.push('mk');
+        if (reveal[k]) cls.push(reveal[k]);
+        if (o.geaendert && o.geaendert.has(k)) cls.push('chg');
+        const act = o.markierbar ? ` data-act="dq-zelle" data-k="${esc(k)}" role="button" tabindex="0" aria-pressed="${o.markiert && o.markiert.has(k)}"` : '';
+        return `<td class="${cls.join(' ')}"${act}>${leer(r[f.id])}</td>`;
+      }).join('')}</tr>`).join('')}
+      </tbody></table></div>`;
+  }
+  function dimensionenKarte() {
+    return `<div class="card"><h3 style="margin-top:0">Die sechs Dimensionen der Datenqualität</h3>
+      <ul class="legend">${D.DIMENSIONEN.map((d) => `<li><strong>${esc(d.label)}:</strong> ${esc(d.text)}</li>`).join('')}</ul>
+      <p class="small muted" style="margin:0">Frameworks wie DAMA DMBOK oder ISO 8000 zählen und benennen die Dimensionen leicht anders. Für diese Übung reichen diese sechs.</p></div>`;
+  }
+
+  /* ---------- Start ---------- */
+  function viewStart() {
+    const karten = GEPLANT.map((g) => {
+      const f = FAELLE.find((x) => x.id === g.id);
+      if (!f) return `<div class="case disabled"><span class="nr">${g.nr}</span><span class="branche">${esc(g.branche)}</span><h3>${esc(g.titel)}</h3><span class="go muted">folgt in Kürze</span></div>`;
+      let begonnen = false;
+      try { begonnen = !!S().store().getItem('dg-qualitaet:' + f.id); } catch (e) { /* egal */ }
+      return `<button class="case" data-act="dq-waehle" data-id="${f.id}"><span class="nr">${f.nr}</span><span class="branche">${esc(f.branche)}</span><h3>${esc(f.titel)}</h3>
+        <span>${esc(f.kurz)}</span><span class="sys">${esc(f.firma)} · ${esc(f.datensatz.name)}</span>
+        <span class="go">${begonnen ? 'Weiterarbeiten →' : 'Diesen Fall wählen →'}</span></button>`;
+    }).join('');
+    return `<div class="page cover">
+      <p class="kicker">Übung 1 · Datenqualität</p>
+      <h1>Vom Aufräumen zur Datenhygiene</h1>
+      <p class="lead">Sie finden die Mängel in einem echten Datenbestand, messen die Qualität, bereinigen sie und sehen dabei, warum Bereinigen allein nie reicht. Am Schluss entscheiden Sie, was an der Quelle passieren müsste, damit die Qualität dauerhaft hoch bleibt.</p>
+      <div class="meta"><span>⏱ 45–60 Minuten</span><span>5 Schritte</span><span>🔒 Ihre Eingaben bleiben in Ihrem Browser</span></div>
+      <div class="card"><h3 style="margin-top:0">So funktioniert die Übung</h3>
+        <ol class="howto">
+          <li>Wählen Sie unten den Fall, der Ihrer Branche am nächsten ist.</li>
+          <li>Finden, messen, bereinigen: Jede Aufgabe gibt Ihnen sofort eine Rückmeldung.</li>
+          <li>Halten Sie am Ende jedes Schritts kurz fest, was Ihnen auffällt.</li>
+          <li>«Meine Erkenntnisse» fasst alles zusammen. Im Call fragen wir: <strong>Was hat Sie am meisten überrascht?</strong></li>
+        </ol></div>
+      <h2>Wählen Sie Ihren Fall</h2>
+      <div class="cases">${karten}</div>
+      <p class="muted small">Alle Firmen und Personen sind erfunden. Es werden keine Daten an einen Server gesendet.</p></div>`;
+  }
+
+  /* ---------- Schritt 1 ---------- */
+  function viewS1() {
+    const markiert = new Set(z.s1.markiert);
+    let reveal = {}, ergebnis = '';
+    if (z.s1.aufgeloest) {
+      const r = D.pruefeMarkierungen(fall, z.s1.markiert);
+      fall.maengel.forEach((m) => { reveal[`${m.zeile}:${m.feld}`] = r.gefunden.includes(m.id) ? 'hit' : 'miss'; });
+      r.fehlalarme.forEach((k) => { reveal[k] = 'fa'; });
+      ergebnis = `<div class="actions"><span class="score">${r.gefunden.length} von ${fall.maengel.length} Mängeln gefunden</span><span class="muted small">${r.fehlalarme.length} Fehlalarm(e)</span></div>
+        <p class="small"><span class="chip-k hit">gefunden</span> <span class="chip-k miss">übersehen</span> <span class="chip-k fa">Fehlalarm, der Wert ist korrekt</span></p>
+        ${r.fehlalarme.length ? `<ul class="small">${r.fehlalarme.map((k) => `<li><strong>${esc(feldName(k.split(':')[1]))} in ${esc(k.split(':')[0])}</strong>: ${esc((fall.fehlalarmHinweise || {})[k] || 'Dieser Wert ist korrekt. Ungewohnt heisst nicht falsch.')}</li>`).join('')}</ul>` : ''}`;
+    }
+    const dimOpts = (sel) => '<option value="">– Dimension wählen –</option>' + D.DIMENSIONEN.map((d) => `<option value="${d.id}" ${sel === d.id ? 'selected' : ''}>${esc(d.label)}</option>`).join('');
+    const res = z.s1.dimsLetzt;
+    const aufgabeB = !z.s1.aufgeloest ? '' : `<div class="card task"><p class="label">Aufgabe B</p><h3>Welche Dimension ist jeweils verletzt?</h3>
+      <div class="table-wrap"><table class="map"><thead><tr><th>Mangel</th><th>Dimension</th><th>Rückmeldung</th></tr></thead><tbody>
+      ${fall.maengel.map((m) => { const r = res && res[m.id]; return `<tr><td>${esc(mLabel(m))}</td><td><select data-ch="dq-dim" data-id="${m.id}">${dimOpts(z.s1.dims[m.id])}</select></td>
+        <td style="min-width:16rem">${r ? badge(r.status) + (r.status !== 'offen' ? `<div class="fb">${esc(r.status === 'richtig' ? r.erklaerung : 'Richtig wäre: ' + D.dimLabel(m.dimension) + '. ' + r.erklaerung)}</div>` : '') : ''}</td></tr>`; }).join('')}
+      </tbody></table></div>
+      <div class="actions"><button class="btn" data-act="dq-pruefe1">Prüfen</button>${res ? `<span class="score">${Object.values(res).filter((x) => x.status === 'richtig').length} von ${fall.maengel.length} richtig</span>` : ''}</div></div>`;
+    return `<div class="page">${kopf(1, 'Bevor Sie etwas messen: Schauen Sie sich den Datenbestand selbst an. Was fällt Ihnen auf?')}
+      <div class="prose">${fall.story}</div>
+      <p class="aside"><strong>Zweck:</strong> ${esc(fall.zweck)}</p>
+      ${dimensionenKarte()}
+      <div class="card task"><p class="label">Aufgabe A</p><h3>Klicken Sie auf alle Zellen, die Ihnen verdächtig vorkommen</h3>
+        <p class="small muted">Ein Klick markiert, ein zweiter hebt die Markierung auf. ${z.s1.aufgeloest ? '' : `Markiert: <strong>${markiert.size}</strong>.`} Stichtag für «aktuell»: ${esc(fall.stichtag || 'heute')}.</p>
+        <p class="small"><strong>${esc(fall.hinweisGenauigkeit)}</strong></p>
+      </div>
+      ${tabelle(fall.datensatz.zeilen, { markierbar: !z.s1.aufgeloest, markiert, reveal })}
+      ${z.s1.aufgeloest ? ergebnis : '<div class="actions"><button class="btn" data-act="dq-aufloesen">Auflösen</button><span class="muted small">Es sind mehr Mängel versteckt, als man auf den ersten Blick sieht.</span></div>'}
+      ${aufgabeB}${notizen(1)}</div>`;
+  }
+
+  /* ---------- Schritt 2 ---------- */
+  function scoreBlock(titel, regelIds, kritisch) {
+    const a = D.auswerten(fall, regelIds);
+    const k = D.scoreKritisch(fall, regelIds, kritisch);
+    return `<div class="card"><h3 style="margin-top:0">${titel}</h3>
+      <p class="big">${pct(a.gesamt.score)} <span class="muted small">Gesamtscore</span></p>
+      <p style="margin:0 0 0.6rem"><strong>${pct(k)}</strong> <span class="muted small">kritische Felder (${kritisch.map(feldName).map(esc).join(', ') || 'keine markiert'})</span></p>
+      <div class="bars">${D.DIMENSIONEN.map((d) => { const v = a.dim[d.id]; return `<div class="bar"><span>${esc(d.label)}</span><span class="track"><span class="fill" style="width:${v ? v.score * 100 : 0}%"></span></span><span class="mono">${v ? pct(v.score) : 'nicht gemessen'}</span></div>`; }).join('')}</div></div>`;
+  }
+  function viewS2() {
+    const regelZeilen = fall.regeln.map((r) => `<label class="radio ${z.s2.regeln.includes(r.id) ? 'sel' : ''}"><input type="checkbox" data-ch="dq-regel" value="${r.id}" ${z.s2.regeln.includes(r.id) ? 'checked' : ''}>
+      <span>${esc(r.text)} <span class="tag">${esc(D.dimLabel(r.dimension))}</span> <span class="muted small">Feld: ${esc(feldName(r.feld))}</span></span></label>`).join('');
+    const kritZeilen = fall.datensatz.felder.map((f) => `<label class="pill"><input type="checkbox" data-ch="dq-kritisch" value="${f.id}" ${z.s2.kritisch.includes(f.id) ? 'checked' : ''}> ${esc(f.name)}</label>`).join('');
+    let ergebnis = '';
+    if (z.s2.ausgewertet) {
+      const alle = alleRegeln();
+      const aAlle = D.auswerten(fall, alle);
+      const kAlle = D.scoreKritisch(fall, alle);
+      const schlechtestes = fall.kritischeFelder.map((f) => ({ f, s: aAlle.felder[f] ? aAlle.felder[f].score : 1 })).sort((x, y) => x.s - y.s)[0];
+      const fehltKrit = fall.kritischeFelder.filter((f) => !z.s2.kritisch.includes(f));
+      const zuvielKrit = z.s2.kritisch.filter((f) => !fall.kritischeFelder.includes(f));
+      const unent = fall.maengel.filter((m) => !m.regelErkennbar);
+      const kOpt = KENNZAHLEN.map((k) => `<label class="radio ${z.s2.kennzahl === k.id ? 'sel' : ''}"><input type="radio" name="kennzahl" value="${k.id}" data-ch="dq-kennzahl" ${z.s2.kennzahl === k.id ? 'checked' : ''}><span>${esc(k.text)}${z.s2.kennzahl ? `<span class="einordnung">${esc(k.einordnung)}</span>` : ''}</span></label>`).join('');
+      const uOpt = fall.maengel.map((m) => `<label class="radio ${z.s2.unentdeckt === m.id ? 'sel' : ''}"><input type="radio" name="unentdeckt" value="${m.id}" data-ch="dq-unentdeckt" ${z.s2.unentdeckt === m.id ? 'checked' : ''}><span>${esc(mLabel(m))}</span></label>`).join('');
+      const uRichtig = z.s2.unentdeckt && unent.some((m) => m.id === z.s2.unentdeckt);
+      ergebnis = `<h2>Ergebnis</h2><div class="grid2">${scoreBlock('Ihre Auswahl', z.s2.regeln, z.s2.kritisch)}${scoreBlock('Alle Regeln, fachlich kritische Felder', alle, fall.kritischeFelder)}</div>
+        <div class="${fehltKrit.length || zuvielKrit.length ? 'warn' : 'good'}"><strong>Kritische Felder:</strong> ${fehltKrit.length || zuvielKrit.length
+          ? `Für den Zweck zählen ${fall.kritischeFelder.map(feldName).map(esc).join(', ')}.${fehltKrit.length ? ` Nicht markiert haben Sie: ${fehltKrit.map(feldName).map(esc).join(', ')}.` : ''}${zuvielKrit.length ? ` Für diesen Zweck weniger wichtig: ${zuvielKrit.map(feldName).map(esc).join(', ')}.` : ''}`
+          : 'Genau die Felder, die für den Zweck zählen.'} <span class="small">${esc(fall.zweck)}</span></div>
+        <div class="aside"><strong>Fallstrick 1, der Gesamtscore täuscht:</strong> Mit allen Regeln liegt der Gesamtscore bei ${pct(aAlle.gesamt.score)}. Das klingt gut. Für den Zweck zählen aber die kritischen Felder: ${pct(kAlle)}, und «${esc(feldName(schlechtestes.f))}» liegt sogar bei ${pct(schlechtestes.s)}. Ein Durchschnitt über viele unkritische, saubere Felder versteckt das Problem.</div>
+        <div class="card task"><p class="label">Frage 1</p><h3>Welcher Mangel aus Schritt 1 wird von keiner Regel gefunden?</h3>${uOpt}
+          ${z.s2.unentdeckt ? `<div class="${uRichtig ? 'good' : 'warn'}">${uRichtig ? '✓ Genau.' : '✗ Diesen findet eine Regel.'} Von keiner Regel gefunden: <strong>${unent.map(mLabel).map(esc).join('; ')}</strong>. <strong>Fallstrick 2:</strong> Genauigkeit lässt sich mit Regeln nicht messen. Ein falscher, aber plausibler Wert besteht jede Prüfung. Dafür braucht es den Abgleich mit der Wirklichkeit: Rückfrage, Stichprobe, Referenzquelle.</div>` : ''}</div>
+        <div class="card task"><p class="label">Frage 2 · Einschätzung, kein richtig oder falsch</p><h3>Welche Kennzahl würden Sie dem Management zeigen?</h3>${kOpt}
+          ${z.s2.kennzahl ? '<p class="small muted"><strong>Fallstrick 3:</strong> Man misst gern, was leicht zu messen ist (Formate, leere Felder), statt was für den Zweck zählt.</p>' : ''}</div>`;
+    }
+    return `<div class="page">${kopf(2, 'Gefühl ist kein Messinstrument. Wählen Sie Prüfregeln und sehen Sie, was eine Qualitätskennzahl zeigt und was sie verschweigt.')}
+      <p class="aside"><strong>Zweck:</strong> ${esc(fall.zweck)}</p>
+      <div class="card task"><p class="label">Aufgabe A</p><h3>Welche Regeln würden Sie messen?</h3>
+        <p class="small muted">Jede Regel prüft jede Zeile. Der Score ist der Anteil bestandener Prüfungen.</p>${regelZeilen}</div>
+      <div class="card task"><p class="label">Aufgabe B</p><h3>Welche Felder sind für den Zweck kritisch?</h3><div class="pills">${kritZeilen}</div></div>
+      <div class="actions"><button class="btn" data-act="dq-auswerten">${z.s2.ausgewertet ? 'Neu auswerten' : 'Auswerten'}</button></div>
+      ${ergebnis}${notizen(2)}</div>`;
+  }
+
+  /* ---------- Schritt 3 ---------- */
+  function viewS3() {
+    const alle = alleRegeln();
+    const b = D.bereinige(fall, z.s3.ops);
+    const vorher = D.auswerten(fall, alle).gesamt.score;
+    const nachher = D.auswerten(fall, alle, b.zeilen).gesamt.score;
+    const ops = fall.operationen.map((o) => {
+      const an = z.s3.ops.includes(o.id);
+      const fb = z.s3.bewertet ? `<span class="einordnung">${o.art === 'gut' ? '<span class="st richtig">✓ gute Bereinigung</span>' : '<span class="st falsch">✗ Fallstrick</span>'} ${esc(o.begruendung)}${o.schaden ? `<br><strong>Schaden:</strong> ${esc(o.schaden)}` : ''}</span>` : '';
+      return `<label class="radio ${an ? 'sel' : ''}"><input type="checkbox" data-ch="dq-op" value="${o.id}" ${an ? 'checked' : ''}><span><strong>${esc(o.text)}</strong><span class="einordnung">Aufwand: ${esc(o.aufwand)}</span>${fb}</span></label>`;
+    }).join('');
+    const delta = nachher - vorher;
+    return `<div class="page">${kopf(3, 'Jetzt wird aufgeräumt. Schalten Sie Bereinigungen ein und beobachten Sie den Score. Dann prüfen Sie, ob die Daten wirklich besser geworden sind.')}
+      <div class="card"><h3 style="margin-top:0">Fünf Grundsätze für das Bereinigen</h3>
+        <ol class="small" style="margin:0;padding-left:1.2rem">
+          <li><strong>Original nicht überschreiben.</strong> Bereinigte Daten daneben ablegen, das Original bleibt unverändert.</li>
+          <li><strong>Jede Änderung dokumentieren</strong> (Lineage): was, wann, warum, durch wen.</li>
+          <li><strong>Regeln statt Handarbeit:</strong> nur so ist es wiederholbar und prüfbar.</li>
+          <li><strong>Platzhalter sind keine Daten.</strong> Eine Lücke bleibt eine Lücke.</li>
+          <li><strong>Im Zweifel zurück an die Quelle.</strong> Wer erfasst hat, weiss es meist besser.</li>
+        </ol></div>
+      <div class="card task"><p class="label">Aufgabe</p><h3>Welche Bereinigungen wenden Sie an?</h3>${ops}
+        <div class="actions"><span class="score">Score ${pct(vorher)} → ${pct(nachher)}</span><span class="muted small">${delta > 0 ? `+${Math.round(delta * 1000) / 10} Prozentpunkte` : 'unverändert'} (alle Regeln aus Schritt 2)</span>
+        ${z.s3.bewertet ? '' : '<button class="btn" data-act="dq-bewerten">Sind die Daten wirklich besser?</button>'}</div>
+        ${z.s3.bewertet ? `<div class="${b.schaeden.length ? 'warn' : 'good'}"><strong>Wirklich behoben: ${b.behoben.length} von ${fall.maengel.length} Mängeln. Neue Schäden: ${b.schaeden.length}.</strong> ${b.schaeden.length ? 'Der Score ist trotzdem gestiegen: Er belohnt Platzhalter, Löschen und grobes Zusammenführen, weil die Fehler aus der Messung verschwinden, nicht aus der Welt.' : 'Saubere Arbeit. Achten Sie auf den Aufwand: Was nur mit Rückfragen lösbar ist, wird bei 40 000 Datensätzen teuer.'}</div>` : ''}
+      </div>
+      <h3>Der Datenbestand nach Ihrer Bereinigung</h3>
+      <p class="small muted">Geänderte Zellen sind markiert.${b.entfernt.length ? ` <strong>Entfernt:</strong> ${b.entfernt.map((id) => `${esc(id)} (${esc(zeile(id).nachname || zeile(id)[fall.datensatz.felder[1].id] || '')})`).join(', ')}.` : ''}</p>
+      ${tabelle(b.zeilen, { geaendert: b.geaendert })}
+      ${notizen(3)}</div>`;
+  }
+
+  /* ---------- Schritt 4 ---------- */
+  function viewS4() {
+    const res = z.s4.geprueft ? D.pruefeLeiter(fall, z.s4.antworten) : null;
+    const leiter = D.LEITER.map((l, i) => `<tr><td class="mono muted">${i + 1}</td><td><strong>${esc(l.label)}</strong></td><td class="small">${esc(l.wiederholbar)}</td><td class="small">${esc(l.sichtbar)}</td><td class="small">${esc(l.zustaendig)}</td></tr>`).join('');
+    const opts = (sel) => '<option value="">– wählen –</option>' + D.LEITER.concat([D.AGENT]).map((l) => `<option value="${l.id}" ${sel === l.id ? 'selected' : ''}>${esc(l.label)}</option>`).join('');
+    const sit = fall.leiterSituationen.map((s) => `<tr><td>${esc(s.text)}</td><td><select data-ch="dq-leiter" data-id="${s.id}">${opts(z.s4.antworten[s.id])}</select>
+      ${res ? `<div style="margin-top:0.4rem">${badge(res[s.id].status)}</div><div class="loesung"><strong>Ideal:</strong> ${esc(D.leiterLabel(s.ideal))}. ${esc(s.erklaerung)}</div>` : ''}</td></tr>`).join('');
+    return `<div class="page">${kopf(4, 'Bereinigt wird überall, von der Excel-Liste bis zum Quellsystem. Je näher an der Quelle, desto seltener muss man es wieder tun.')}
+      <h2>Die Werkzeugleiter</h2>
+      <p class="small muted">Von oben («weit weg von der Quelle») nach unten («an der Quelle»). Die drei Fragen pro Sprosse: Ist es wiederholbar? Ist es sichtbar und nachvollziehbar? Wer ist zuständig?</p>
+      <div class="card table-wrap"><table><thead><tr><th></th><th>Wo</th><th>Wiederholbar?</th><th>Sichtbar?</th><th>Zuständig</th></tr></thead><tbody>${leiter}
+        <tr class="quer"><td class="mono muted">↔</td><td><strong>${esc(D.AGENT.label)}</strong><br><span class="small muted">quer dazu, auf jeder Sprosse einsetzbar</span></td><td class="small">${esc(D.AGENT.wiederholbar)}</td><td class="small">${esc(D.AGENT.sichtbar)}</td><td class="small">${esc(D.AGENT.zustaendig)}</td></tr></tbody></table></div>
+      <div class="card task"><p class="label">Aufgabe · mehrere Antworten können vertretbar sein</p><h3>Wo sollte das idealerweise passieren?</h3>
+        <div class="table-wrap"><table class="map"><thead><tr><th>Situation</th><th>Ort</th></tr></thead><tbody>${sit}</tbody></table></div>
+        <div class="actions">${z.s4.geprueft ? '' : '<button class="btn" data-act="dq-einordnen">Einordnung zeigen</button>'}</div></div>
+      ${notizen(4)}</div>`;
+  }
+
+  /* ---------- Schritt 5 ---------- */
+  function diagramm(sim) {
+    const W = 760, H = 280, L = 48, R = 190, T = 16, B = 34;
+    const lo = Math.min(0.5, ...sim.nurBereinigung, ...sim.ihre);
+    const y = (v) => T + (1 - (v - lo) / (1 - lo)) * (H - T - B);
+    const x = (i) => L + (i / 12) * (W - L - R);
+    const pfad = (werte) => werte.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    const ticks = [];
+    for (let v = Math.ceil(lo * 10) / 10; v <= 1.0001; v += 0.1) ticks.push(Math.round(v * 10) / 10);
+    const reihe = (werte, farbe, name) => `<path d="${pfad(werte)}" fill="none" stroke="${farbe}" stroke-width="2" stroke-linejoin="round"/>` +
+      werte.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="9" fill="transparent"><title>${name}, Monat ${i}: ${pct(v)}</title></circle><circle cx="${x(i)}" cy="${y(v)}" r="3" fill="${farbe}" stroke="#fff" stroke-width="2" pointer-events="none"/>`).join('') +
+      `<text x="${x(12) + 10}" y="${y(werte[12]) + 4}" font-size="12" fill="#12151c">${name}: ${pct(werte[12])}</text>`;
+    const nurY = y(sim.nurBereinigung[12]), ihreY = y(sim.ihre[12]);
+    const versatz = Math.abs(nurY - ihreY) < 16 ? 9 : 0;
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Datenqualität über 12 Monate" class="chart">
+      ${ticks.map((v) => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#e6e8ed"/><text x="${L - 8}" y="${y(v) + 4}" font-size="11" text-anchor="end" fill="#868b96">${Math.round(v * 100)} %</text>`).join('')}
+      ${[0, 3, 6, 9, 12].map((i) => `<text x="${x(i)}" y="${H - 12}" font-size="11" text-anchor="middle" fill="#868b96">${i === 0 ? 'nach Bereinigung' : 'Monat ' + i}</text>`).join('')}
+      <g transform="translate(0,${nurY > ihreY ? versatz : -versatz})">${reihe(sim.nurBereinigung, '#e8590c', 'Nur einmal bereinigt')}</g>
+      ${reihe(sim.ihre, '#2743d6', 'Ihre Massnahmen')}
+    </svg>`;
+  }
+  function viewS5() {
+    const k = D.kosten(z.s5.massnahmen);
+    const sim = D.simuliere(fall, z.s5.massnahmen);
+    const set = new Set(z.s5.massnahmen);
+    const ursachen = fall.ursachen.map((u) => `<tr><td>${esc(u.ursache)}</td><td class="small">${u.mangelIds.map((id) => esc(mLabel(fall.maengel.find((m) => m.id === id)))).join('<br>')}</td><td class="small"><strong>${esc((D.MASSNAHMEN.find((m) => m.id === u.massnahme) || {}).label)}</strong></td></tr>`).join('');
+    const massn = D.MASSNAHMEN.map((m) => {
+      const an = set.has(m.id);
+      const zuTeuer = !an && k + m.kosten > D.BUDGET;
+      return `<label class="radio ${an ? 'sel' : ''} ${zuTeuer ? 'dis' : ''}"><input type="checkbox" data-ch="dq-massnahme" value="${m.id}" ${an ? 'checked' : ''} ${zuTeuer ? 'disabled' : ''}>
+        <span><strong>${esc((fall.hygiene.labels || {})[m.id] || m.label)}</strong> <span class="tag">${esc(m.ort)}</span> <span class="muted small">${m.kosten} Punkte</span></span></label>`;
+    }).join('');
+    let lehre = 'Ohne Massnahmen an der Quelle sinkt die Qualität nach der einmaligen Bereinigung Monat für Monat wieder, weil täglich neue Mängel erfasst werden.';
+    if (set.has('monitoring') && !set.has('owner')) lehre = 'Ihr Alarm meldet zuverlässig, aber niemand ist zuständig, die Mängel zu beheben. Monitoring ohne Owner entdeckt, behebt aber nicht.';
+    else if (set.has('periodisch') && !set.has('eingabe') && !set.has('auswahl')) lehre = 'Die Quartalsbereinigung erzeugt ein Sägezahnmuster: hoch, sinken, hoch, sinken. Sie putzen dauerhaft hinterher, und das jedes Quartal wieder.';
+    else if (set.has('owner') && set.has('monitoring') && (set.has('eingabe') || set.has('auswahl'))) lehre = 'Weniger neue Mängel an der Quelle, dazu jemand, der den Alarm sieht und zuständig ist: Die Qualität bleibt oben. Das ist Datenhygiene.';
+    else if (z.s5.massnahmen.length) lehre = 'Schon besser. Probieren Sie, was passiert, wenn Massnahmen an der Quelle, ein Owner und eine Kennzahl mit Alarm zusammenkommen.';
+    return `<div class="page">${kopf(5, 'Bereinigung ist eine Momentaufnahme. Dauerhafte Qualität entsteht, wenn Mängel gar nicht erst entstehen und jemand hinschaut.')}
+      <h2>Woher kommen die Mängel?</h2>
+      <div class="card table-wrap"><table><thead><tr><th>Ursache an der Quelle</th><th>Mängel aus Schritt 1</th><th>Passende Massnahme</th></tr></thead><tbody>${ursachen}</tbody></table></div>
+      <div class="card task"><p class="label">Simulation über 12 Monate</p><h3>Wählen Sie Massnahmen. Ihr Budget: ${D.BUDGET} Punkte</h3>
+        <p class="small muted">Beide Linien starten direkt nach einer einmaligen Bereinigung. Danach kommen jeden Monat neue Daten dazu, und mit ihnen neue Mängel. Das Modell ist vereinfacht, die Richtung stimmt.</p>
+        <div class="massn">${massn}</div><p class="score" style="margin:0.6rem 0 1rem">Verbraucht: ${k} von ${D.BUDGET} Punkten</p>
+        <div>${diagramm(sim)}<p class="small muted" style="margin:0.2rem 0 0">Fahren Sie über die Punkte für die Werte. <span class="lg" style="background:#e8590c"></span> Nur einmal bereinigt <span class="lg" style="background:#2743d6"></span> Ihre Massnahmen</p></div>
+        <div class="${sim.ihre[12] >= 0.9 ? 'good' : 'warn'}">${esc(lehre)}</div>
+        <details class="small"><summary>Werte als Tabelle</summary><div class="table-wrap"><table><thead><tr><th>Monat</th>${sim.ihre.map((_, i) => `<th>${i}</th>`).join('')}</tr></thead><tbody>
+          <tr><td>Nur einmal bereinigt</td>${sim.nurBereinigung.map((v) => `<td class="mono">${pct(v)}</td>`).join('')}</tr>
+          <tr><td>Ihre Massnahmen</td>${sim.ihre.map((v) => `<td class="mono">${pct(v)}</td>`).join('')}</tr></tbody></table></div></details>
+      </div>
+      <div class="card task"><p class="label">Ihre Haltung</p><h3>Wer müsste sich bei Ihnen bewegen, damit Sie nicht mehr hinterherputzen?</h3>
+        <textarea data-in="dq-haltung" placeholder="Zum Beispiel: Der Fachbereich, der erfasst, müsste …">${esc(z.s5.haltung)}</textarea><div data-saved></div></div>
+      ${notizen(5)}</div>`;
+  }
+
+  /* ---------- Erkenntnisse ---------- */
+  function viewE() {
+    const fehlend = D.SCHRITTE.filter((s) => !erledigt(s.nr));
+    return `<div class="page"><p class="kicker">Übung Datenqualität · ${esc(fall.firma)}</p><h1>Meine Erkenntnisse</h1>
+      <p class="lead">Alles, was Sie gefunden, gemessen und entschieden haben, auf einer Seite. Damit sind Sie für die Diskussion im Call vorbereitet.</p>
+      <div class="hard"><label for="dq-ue">Was hat Sie an dieser Übung am meisten überrascht?</label>
+        <p class="small muted" style="margin:0 0 0.6rem">Diese Frage stellen wir im Call. Ein, zwei Sätze genügen.</p>
+        <textarea id="dq-ue" data-in="dq-ueberrascht" placeholder="Am meisten überrascht hat mich …">${esc(z.ueberrascht)}</textarea><div data-saved></div></div>
+      ${fehlend.length ? `<div class="warn no-print">Noch nicht bearbeitet: ${fehlend.map((s) => `<a href="${link(s.nr)}">Schritt ${s.nr} (${esc(s.titel)})</a>`).join(', ')}. Die Zusammenfassung funktioniert trotzdem.</div>` : ''}
+      <div class="actions"><button class="btn accent" data-act="dq-kopieren">In Zwischenablage kopieren</button>
+        <button class="btn secondary" data-act="dq-drucken">Drucken / als PDF speichern</button>
+        <button class="btn secondary" data-act="dq-txt">Als Textdatei herunterladen</button></div>
+      <pre class="summary" id="dq-summary">${esc(D.zusammenfassung(fall, z))}</pre>
+      <p class="no-print" style="margin-top:2rem"><a href="#qualitaet">← Einen anderen Fall ausprobieren</a> · <a href="#">Zur Übungsauswahl</a></p></div>`;
+  }
+
+  /* ---------- Rahmen ---------- */
+  function render(r) {
+    if (r.view === 'q') {
+      if (!fall || fall.id !== r.id) lade(r.id);
+      if (!fall) { location.hash = '#qualitaet'; return null; }
+    } else { fall = null; z = null; }
+    if (!fall) return { html: viewStart(), crumb: 'Übung 1 · Datenqualität', steps: '', right: '', nav: '', title: 'Datenqualität' };
+    const html = r.schritt === 'e' ? viewE() : [null, viewS1, viewS2, viewS3, viewS4, viewS5][Math.min(5, Math.max(1, r.schritt))]();
+    const steps = D.SCHRITTE.map((s) => `<a href="${link(s.nr)}" class="${erledigt(s.nr) ? 'done' : ''}" ${r.schritt === s.nr ? 'aria-current="step"' : ''}><span class="n">${erledigt(s.nr) ? '✓' : s.nr}</span>${esc(s.titel)}</a>`).join('') +
+      `<a href="${link('e')}" ${r.schritt === 'e' ? 'aria-current="step"' : ''}><span class="n">★</span>Meine Erkenntnisse</a>`;
+    const ziele = [1, 2, 3, 4, 5, 'e'];
+    const i = ziele.indexOf(r.schritt);
+    const titel = (s) => (s === 'e' ? 'Meine Erkenntnisse' : D.SCHRITTE[s - 1].titel);
+    const prev = i > 0 ? `<a href="${link(ziele[i - 1])}"><span class="k">← Zurück</span><span class="t">${esc(titel(ziele[i - 1]))}</span></a>` : '<a href="#qualitaet"><span class="k">← Zurück</span><span class="t">Fallauswahl</span></a>';
+    const next = i < ziele.length - 1 ? `<a class="next" href="${link(ziele[i + 1])}"><span class="k">Weiter →</span><span class="t">${esc(titel(ziele[i + 1]))}</span></a>` : '';
+    return { html, crumb: `Datenqualität · Fall ${fall.nr}: ${fall.titel}`, steps,
+      right: '<a class="btn-ghost" href="#qualitaet">Fall wechseln</a><button class="btn-ghost" data-act="dq-reset">Zurücksetzen</button>',
+      nav: `<div class="nav-row">${prev}${next}</div>`, title: `${fall.titel} · Datenqualität` };
+  }
+
+  const toggle = (arr, v, an) => { const s = arr.filter((x) => x !== v); if (an) s.push(v); return s; };
+  const aktionen = {
+    'dq-waehle': (el) => { lade(el.dataset.id); location.hash = link(1); },
+    'dq-reset': () => { if (!confirm(`Alle Eingaben und Notizen für «${fall.titel}» löschen?`)) return; z = D.leererZustand(); speichere(); location.hash = link(1); S().rerender(); },
+    'dq-zelle': (el) => { const k = el.dataset.k; z.s1.markiert = toggle(z.s1.markiert, k, !z.s1.markiert.includes(k)); speichere(); S().rerender(); },
+    'dq-aufloesen': () => { z.s1.aufgeloest = true; speichere(); S().rerender(); },
+    'dq-pruefe1': () => { const r = D.pruefeDimensionen(fall, z.s1.dims); z.s1.dimsLetzt = r; if (!z.s1.dimsErst && Object.values(r).some((x) => x.status !== 'offen')) z.s1.dimsErst = r; speichere(); S().rerender(); },
+    'dq-auswerten': () => { z.s2.ausgewertet = true; speichere(); S().rerender(); },
+    'dq-bewerten': () => { z.s3.bewertet = true; speichere(); S().rerender(); },
+    'dq-einordnen': () => { z.s4.geprueft = true; speichere(); S().rerender(); },
+    'dq-kopieren': () => S().kopiere(D.zusammenfassung(fall, z)),
+    'dq-drucken': () => window.print(),
+    'dq-txt': () => S().download(`erkenntnisse-datenqualitaet-${fall.id}.txt`, D.zusammenfassung(fall, z)),
+  };
+  const aenderungen = {
+    'dq-dim': (el) => { z.s1.dims[el.dataset.id] = el.value; },
+    'dq-regel': (el) => { z.s2.regeln = toggle(z.s2.regeln, el.value, el.checked); return z.s2.ausgewertet; },
+    'dq-kritisch': (el) => { z.s2.kritisch = toggle(z.s2.kritisch, el.value, el.checked); return z.s2.ausgewertet; },
+    'dq-unentdeckt': (el) => { z.s2.unentdeckt = el.value; return true; },
+    'dq-kennzahl': (el) => { z.s2.kennzahl = el.value; return true; },
+    'dq-op': (el) => { z.s3.ops = toggle(z.s3.ops, el.value, el.checked); return true; },
+    'dq-leiter': (el) => { z.s4.antworten[el.dataset.id] = el.value; return z.s4.geprueft; },
+    'dq-massnahme': (el) => {
+      const neu = toggle(z.s5.massnahmen, el.value, el.checked);
+      if (D.kosten(neu) > D.BUDGET) { el.checked = false; S().toast('Budget überschritten'); return false; }
+      z.s5.massnahmen = neu; return true;
+    },
+  };
+  const eingaben = {
+    'dq-notiz': (el) => { z.notizen[el.dataset.nr] = el.value; },
+    'dq-haltung': (el) => { z.s5.haltung = el.value; },
+    'dq-ueberrascht': (el) => { z.ueberrascht = el.value; const s = document.getElementById('dq-summary'); if (s) s.textContent = D.zusammenfassung(fall, z); },
+  };
+  const mitSpeichern = (map) => Object.fromEntries(Object.entries(map).map(([k, fn]) => [k, (el, e) => { const r = fn(el, e); speichere(); return r; }]));
+
+  window.DQApp = { render, aktionen, aenderungen: mitSpeichern(aenderungen), eingaben: mitSpeichern(eingaben), faelle: FAELLE };
+})();
+
+</script>
+<script>
 /* Mapping-Übung – Oberfläche. Nutzt globalThis.Engine und globalThis.FAELLE. */
 (function () {
   'use strict';
@@ -2687,17 +3489,37 @@ select:focus, textarea:focus, input:focus { outline: 2px solid var(--accent-soft
 
   /* ---------- Routing ---------- */
   function route() {
-    const m = (location.hash || '').match(/^#f\/([a-z0-9-]+)\/(\d|e)$/);
-    if (!m) return { view: 'start' };
-    return { view: 'fall', id: m[1], schritt: m[2] === 'e' ? 'e' : Number(m[2]) };
+    const h = location.hash || '';
+    let m = h.match(/^#f\/([a-z0-9-]+)\/(\d|e)$/);
+    if (m) return { view: 'fall', id: m[1], schritt: m[2] === 'e' ? 'e' : Number(m[2]) };
+    m = h.match(/^#q\/([a-z0-9-]+)\/(\d|e)$/);
+    if (m) return { view: 'q', id: m[1], schritt: m[2] === 'e' ? 'e' : Number(m[2]) };
+    if (h === '#mapping') return { view: 'start' };
+    if (h === '#qualitaet') return { view: 'qstart' };
+    return { view: 'hub' };
   }
   const link = (schritt) => `#f/${fall.id}/${schritt}`;
 
   function render(scroll) {
     const r = route();
+    if (r.view === 'q' || r.view === 'qstart' || r.view === 'hub') {
+      fall = null; z = null;
+      const out = r.view === 'hub' ? { html: viewHub(), crumb: 'CAS Data Governance · Selbstlern-Übungen', steps: '', right: '', nav: '', title: '' } : window.DQApp.render(r);
+      if (!out) return;
+      app.innerHTML = out.html;
+      document.getElementById('crumb').textContent = out.crumb;
+      const st = document.getElementById('steps');
+      st.innerHTML = out.steps; st.hidden = !out.steps;
+      document.getElementById('top-right').innerHTML = out.right;
+      document.getElementById('nav').innerHTML = out.nav;
+      document.querySelectorAll('[data-saved]').forEach(zeigeGespeichert);
+      if (scroll) window.scrollTo(0, 0);
+      document.title = (out.title ? out.title + ' · ' : '') + 'Data-Governance-Übungen';
+      return;
+    }
     if (r.view === 'fall') {
       if (!fall || fall.id !== r.id) ladeFall(r.id);
-      if (!fall) { location.hash = ''; return; }
+      if (!fall) { location.hash = '#mapping'; return; }
     }
     let html;
     if (r.view === 'start') { fall = null; z = null; html = viewStart(); }
@@ -2708,7 +3530,7 @@ select:focus, textarea:focus, input:focus { outline: 2px solid var(--accent-soft
     renderNav(r);
     document.querySelectorAll('[data-saved]').forEach(zeigeGespeichert);
     if (scroll) window.scrollTo(0, 0);
-    document.title = (fall ? fall.titel + ' · ' : '') + 'Zwei Systeme, ein Mapping';
+    document.title = (fall ? fall.titel + ' · ' : '') + 'Data Catalogue Mapping · Data-Governance-Übungen';
   }
   const rerender = () => { const y = window.scrollY; render(false); window.scrollTo(0, y); };
 
@@ -2716,12 +3538,12 @@ select:focus, textarea:focus, input:focus { outline: 2px solid var(--accent-soft
     const crumb = document.getElementById('crumb');
     const steps = document.getElementById('steps');
     const right = document.getElementById('top-right');
-    if (!fall) { crumb.textContent = 'CAS Data Governance · Selbstlern-Übung'; steps.innerHTML = ''; steps.hidden = true; right.innerHTML = ''; return; }
-    crumb.textContent = `Fall ${fall.nr}: ${fall.titel}`;
+    if (!fall) { crumb.textContent = 'Übung 2 · Data Catalogue Mapping'; steps.innerHTML = ''; steps.hidden = true; right.innerHTML = ''; return; }
+    crumb.textContent = `Mapping · Fall ${fall.nr}: ${fall.titel}`;
     steps.hidden = false;
     steps.innerHTML = E.SCHRITTE.map((s) => `<a href="${link(s.nr)}" class="${schrittErledigt(s.nr) ? 'done' : ''}" ${r.schritt === s.nr ? 'aria-current="step"' : ''}><span class="n">${schrittErledigt(s.nr) ? '✓' : s.nr}</span>${esc(s.titel)}</a>`).join('') +
       `<a href="${link('e')}" ${r.schritt === 'e' ? 'aria-current="step"' : ''}><span class="n">★</span>Meine Erkenntnisse</a>`;
-    right.innerHTML = '<a class="btn-ghost" href="#">Fall wechseln</a><button class="btn-ghost" data-act="reset">Zurücksetzen</button>';
+    right.innerHTML = '<a class="btn-ghost" href="#mapping">Fall wechseln</a><button class="btn-ghost" data-act="reset">Zurücksetzen</button>';
   }
   function renderNav(r) {
     const nav = document.getElementById('nav');
@@ -2729,7 +3551,7 @@ select:focus, textarea:focus, input:focus { outline: 2px solid var(--accent-soft
     const ziele = [1, 2, 3, 4, 5, 'e'];
     const i = ziele.indexOf(r.schritt);
     const titel = (s) => (s === 'e' ? 'Meine Erkenntnisse' : E.SCHRITTE[s - 1].titel);
-    const prev = i > 0 ? `<a href="${link(ziele[i - 1])}"><span class="k">← Zurück</span><span class="t">${esc(titel(ziele[i - 1]))}</span></a>` : '<a href="#"><span class="k">← Zurück</span><span class="t">Fallauswahl</span></a>';
+    const prev = i > 0 ? `<a href="${link(ziele[i - 1])}"><span class="k">← Zurück</span><span class="t">${esc(titel(ziele[i - 1]))}</span></a>` : '<a href="#mapping"><span class="k">← Zurück</span><span class="t">Fallauswahl</span></a>';
     const next = i < ziele.length - 1 ? `<a class="next" href="${link(ziele[i + 1])}"><span class="k">Weiter →</span><span class="t">${esc(titel(ziele[i + 1]))}</span></a>` : '';
     nav.innerHTML = `<div class="nav-row">${prev}${next}</div>`;
   }
@@ -2743,6 +3565,24 @@ select:focus, textarea:focus, input:focus { outline: 2px solid var(--accent-soft
       <p class="impuls">${esc(fall.notizImpulse[nr - 1])}</p>
       <textarea id="notiz-${nr}" data-in="notiz" data-nr="${nr}" placeholder="Stichworte genügen – Sie finden sie am Ende in «Meine Erkenntnisse».">${esc(z.notizen[nr])}</textarea>
       <div data-saved></div></div>`;
+  }
+
+  /* ---------- Übungsauswahl ---------- */
+  function viewHub() {
+    const nQ = (window.DQApp && window.DQApp.faelle.length) || 0;
+    return `<div class="page cover hub">
+      <p class="kicker">CAS Data Governance · Selbstlern-Übungen</p>
+      <h1>Data-Governance-Übungen</h1>
+      <p class="lead">Praxisnahe Übungen zum Selbststudium. Jede dauert 45–60 Minuten, und Sie wählen jeweils den Fall, der Ihrer Branche am nächsten ist.</p>
+      <div class="meta"><span>🔒 Ihre Eingaben bleiben in Ihrem Browser</span><span>Alle Firmen und Personen sind erfunden</span></div>
+      <div class="ex-grid">
+        <a class="exercise" href="#qualitaet"><span class="nr">Übung 1</span><h2>Datenqualität</h2><p class="ex-sub">Vom Aufräumen zur Datenhygiene</p>
+          <p>Mängel finden, Qualität messen, bereinigen, und herausfinden, warum Bereinigen allein nie reicht. Mit der Frage, was an der Quelle passieren muss.</p>
+          <span class="go">Zur Übung →</span><span class="muted small">${nQ} von 9 Fällen verfügbar</span></a>
+        <a class="exercise" href="#mapping"><span class="nr">Übung 2</span><h2>Data Catalogue Mapping</h2><p class="ex-sub">Zwei Systeme, ein Mapping</p>
+          <p>Zwei Systeme mit unterschiedlichen Feldern, Formaten und Codes verbinden, und merken, dass die schwierigen Fragen Governance-Fragen sind.</p>
+          <span class="go">Zur Übung →</span><span class="muted small">${FAELLE.length} Fälle</span></a>
+      </div></div>`;
   }
 
   /* ---------- Start ---------- */
@@ -2759,7 +3599,7 @@ select:focus, textarea:focus, input:focus { outline: 2px solid var(--accent-soft
         <span class="go">${begonnen ? (f.id === letzter ? 'Weiterarbeiten →' : 'Begonnen – weiterarbeiten →') : 'Diesen Fall wählen →'}</span></button>`;
     }).join('');
     return `<div class="page cover">
-      <p class="kicker">CAS Data Governance · Selbstlern-Übung</p>
+      <p class="kicker">Übung 2 · Data Catalogue Mapping</p>
       <h1>Zwei Systeme, ein Mapping</h1>
       <p class="lead">Zwei Systeme beschreiben dieselben Dinge, aber mit anderen Feldern, Formaten und Codes. Sie bauen die Übersetzung dazwischen und merken dabei: Technisch geht fast alles. Die schwierigen Fragen sind Governance-Fragen.</p>
       <div class="meta"><span>⏱ 45–60 Minuten</span><span>5 Schritte</span><span>🔒 Ihre Eingaben bleiben in Ihrem Browser</span></div>
@@ -3024,7 +3864,7 @@ select:focus, textarea:focus, input:focus { outline: 2px solid var(--accent-soft
         <button class="btn secondary" data-act="txt">Als Textdatei herunterladen</button>
         <button class="btn secondary" data-act="csv">Mapping als CSV</button></div>
       <pre class="summary" id="summary">${esc(E.zusammenfassung(fall, z))}</pre>
-      <p class="no-print" style="margin-top:2rem"><a href="#">← Einen anderen Fall ausprobieren</a></p></div>`;
+      <p class="no-print" style="margin-top:2rem"><a href="#mapping">← Einen anderen Fall ausprobieren</a> · <a href="#">Zur Übungsauswahl</a></p></div>`;
   }
 
   /* ---------- Ereignisse ---------- */
@@ -3089,12 +3929,25 @@ select:focus, textarea:focus, input:focus { outline: 2px solid var(--accent-soft
       if (s) s.textContent = E.zusammenfassung(fall, z);
     },
   };
+  window.Shell = {
+    esc, toast, download, kopiere, rerender,
+    store: () => store,
+    gespeichert: (ok) => { speichernOk = ok && store !== memStore; document.querySelectorAll('[data-saved]').forEach(zeigeGespeichert); },
+  };
+  const DQ = window.DQApp || { aktionen: {}, aenderungen: {}, eingaben: {} };
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-act]');
-    if (el && aktionen[el.dataset.act]) { e.preventDefault(); aktionen[el.dataset.act](el, e); }
+    if (!el) return;
+    const fn = aktionen[el.dataset.act] || DQ.aktionen[el.dataset.act];
+    if (fn) { e.preventDefault(); fn(el, e); }
+  });
+  document.addEventListener('keydown', (e) => {
+    const el = e.target.closest && e.target.closest('[data-act="dq-zelle"]');
+    if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); DQ.aktionen['dq-zelle'](el, e); }
   });
   document.addEventListener('change', (e) => {
     const el = e.target.closest('[data-ch]');
+    if (el && DQ.aenderungen[el.dataset.ch]) { if (DQ.aenderungen[el.dataset.ch](el, e)) rerender(); return; }
     if (!el || !z || !aenderungen[el.dataset.ch]) return;
     const neu = aenderungen[el.dataset.ch](el, e);
     speichere();
@@ -3102,6 +3955,7 @@ select:focus, textarea:focus, input:focus { outline: 2px solid var(--accent-soft
   });
   document.addEventListener('input', (e) => {
     const el = e.target.closest('[data-in]');
+    if (el && DQ.eingaben[el.dataset.in]) { DQ.eingaben[el.dataset.in](el, e); return; }
     if (!el || !z || !eingaben[el.dataset.in]) return;
     eingaben[el.dataset.in](el, e);
     speichere();

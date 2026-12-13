@@ -20,9 +20,14 @@
       'Jede Rücksendung kostet, und eine nicht zugestellte AGB-Änderung ist ein Compliance-Risiko.</p>' +
       '<p>Operations soll vorher «schnell die Datenqualität prüfen». Vor Ihnen liegt ein Auszug aus dem Partnerstamm des Kernbankensystems. ' +
       'Erfasst werden die Daten in den Filialen, bei der Kontoeröffnung und bei Adressänderungen.</p>',
-    zweck: 'Die AGB müssen per Post zugestellt werden. Fachlich kritisch sind deshalb Strasse, PLZ, Ort und wie aktuell die Adresse ist.',
+    zweck: 'Die neuen AGB müssen alle Kundinnen und Kunden per Post erreichen. Jede Rücksendung kostet, und eine nicht zugestellte AGB-Änderung ist ein Compliance-Risiko.',
     hinweisGenauigkeit: 'Zusatzinfo vom Schalter: Frau Monika Keller hat letzte Woche erwähnt, dass ihr Geburtsdatum der 21. Juli 1987 ist.',
     stichtag: '01.12.2026',
+    fehlalarmHinweise: {
+      'R08:ort': 'Lü gibt es wirklich: ein Dorf im Val Müstair mit der PLZ 7534. Ungewohnt heisst nicht falsch, und eine Regel «Ortsname mindestens 3 Buchstaben» würde hier Schaden anrichten.',
+      'R07:vorname': 'Thi Lan ist ein zweiteiliger Vorname, korrekt erfasst.',
+      'R05:vorname': 'Hans-Peter mit Bindestrich ist korrekt.',
+    },
     datensatz: {
       name: 'Partnerstamm (Auszug)',
       felder: [
