@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0] - 2026-12-16
+### Added
+- Theorieteil «Datenqualität bewerten» als eigene Einheit in der Übungsauswahl: DAMA DMBOK, TDQM, Reifegradmodelle (DQMM), BIDQI und die Testarten nach Günther et al., je mit Bezug zu Übung 1 und Selbstcheck
+- Interaktive BIDQI-Matrix (Merkmale × Geschäftsauswirkungen) und Reifegrad-Selbsteinschätzung
+- Direktlinks auf einzelne Abschnitte (`#theorie/bidqi` usw.)
+### Changed
+- Dimensionen-Karte in Übung 1 nennt DAMA UK als Quelle und verlinkt auf den Theorieteil
+
 ## [0.4.0] - 2026-12-13
 ### Added
 - Übungsauswahl als Einstieg (Data-Governance-Übungen)

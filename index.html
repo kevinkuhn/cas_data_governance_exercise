@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%232743d6%22/%3E%3Cpath d=%22M8 10h6M8 16h6M8 22h6M18 10h6M18 16h6M18 22h6M14 10l4 6M14 16l4 -6%22 stroke=%22white%22 stroke-width=%222%22/%3E%3C/svg%3E">
 <title>Data-Governance-Übungen · CAS Data Governance</title>
-<meta name="description" content="Selbstlern-Übungen zu Datenqualität und Data Catalogue Mapping.">
+<meta name="description" content="Selbstlern-Übungen zu Datenqualität und Data Catalogue Mapping, mit Theorie zur Bewertung von Datenqualität.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
@@ -243,6 +243,70 @@ tr.quer td { background: var(--accent-soft-2); }
 .lg { display: inline-block; width: 0.8rem; height: 0.25rem; border-radius: 2px; vertical-align: middle; margin: 0 0.25rem 0 0.6rem; }
 .hub h1 { max-width: none; font-size: clamp(2.4rem, 6vw, 4.4rem); }
 .massn { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 0 0.75rem; }
+
+/* ---------- Theorie «Datenqualität bewerten» ---------- */
+.exercise.theorie-karte { grid-column: 1 / -1; background: var(--accent-soft-2); border-color: var(--accent-soft); }
+.exercise.theorie-karte:hover { border-color: var(--accent); }
+.theorie p, .theorie ul { max-width: 44rem; }
+.th-unit { border-top: 1px solid var(--line); padding-top: 2.5rem; margin-top: 3rem; scroll-margin-top: 7.5rem; }
+.th-unit.th-first { border-top: 0; padding-top: 0; margin-top: 2rem; }
+.th-unit > h2 { font-size: clamp(1.45rem, 2.6vw, 1.85rem); margin: 0 0 0.4rem; }
+.th-unit h3 { font-family: var(--display); font-weight: 600; font-size: 1.08rem; margin: 1.6rem 0 0.5rem; }
+.th-src { font-size: 0.85rem; color: var(--ink-2); margin: 0 0 1.25rem; }
+.th-bezug { background: var(--accent-soft-2); border: 1px solid var(--accent-soft); border-radius: 12px; padding: 1rem 1.25rem; margin: 1.25rem 0; }
+.th-bezug > strong:first-child { display: block; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.35rem; }
+.th-bezug p, .th-bezug ul { margin: 0.3rem 0; }
+.th-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1rem; margin: 1rem 0 1.25rem; }
+.th-two > .card { margin: 0; }
+.th-pro, .th-con { border-radius: 12px; padding: 0.9rem 1.1rem; }
+.th-pro { background: var(--ok-soft); } .th-con { background: var(--mid-soft); }
+.th-pro h4, .th-con h4 { margin: 0 0 0.3rem; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.th-pro h4 { color: var(--ok); } .th-con h4 { color: var(--mid); }
+.th-pro ul, .th-con ul { margin: 0; padding-left: 1.1rem; font-size: 0.92rem; }
+.th-opts { display: grid; gap: 0.4rem; margin: 0.6rem 0; max-width: 44rem; }
+.th-opts label { display: flex; gap: 0.6rem; align-items: flex-start; border: 1px solid var(--line); border-radius: 8px; padding: 0.5rem 0.75rem; background: var(--surface); cursor: pointer; font-size: 0.93rem; }
+.th-opts label:hover { border-color: var(--accent); }
+.th-opts input { margin-top: 0.3rem; accent-color: var(--accent); }
+.th-fb { font-size: 0.92rem; border-radius: 8px; padding: 0.6rem 0.85rem; margin: 0.6rem 0; max-width: 44rem; }
+.th-fb.richtig { background: var(--ok-soft); } .th-fb.falsch { background: var(--bad-soft); } .th-fb.teilweise { background: var(--mid-soft); }
+.th-frame { border: 2px dashed var(--line); border-radius: 16px; padding: 0.9rem 1rem 1rem; margin: 1rem 0; }
+.th-frame > .fl { font-size: 0.76rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+.th-map { display: grid; grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
+.th-map a { display: block; background: var(--surface); border: 1px solid var(--line-soft); border-radius: 12px; padding: 0.9rem 1rem; color: var(--ink); }
+.th-map a:hover { border-color: var(--accent); text-decoration: none; }
+.th-map .q { display: block; font-family: var(--display); font-weight: 600; font-size: 1.05rem; color: var(--accent); }
+.th-map .n { display: block; font-weight: 600; margin: 0.15rem 0 0.3rem; }
+.th-map .d { display: block; font-size: 0.86rem; color: var(--ink-2); }
+.th-cycle { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: stretch; margin: 1rem 0; }
+.th-cycle .ph { flex: 1 1 10rem; background: var(--surface); border: 1px solid var(--line-soft); border-top: 4px solid var(--accent); border-radius: 10px; padding: 0.7rem 0.85rem; font-size: 0.88rem; }
+.th-cycle .ph b { display: block; font-family: var(--display); font-size: 1rem; }
+.th-cycle .ph i { font-style: normal; color: var(--ink-3); font-size: 0.78rem; }
+.th-cycle .arr { align-self: center; color: var(--ink-3); font-size: 1.2rem; }
+.th-stairs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; align-items: end; margin: 1rem 0; }
+.th-stairs div { min-height: var(--h); background: var(--accent-soft); border-radius: 8px 8px 0 0; padding: 0.55rem 0.6rem; font-size: 0.8rem; color: var(--ink); }
+.th-stairs div b { display: block; font-family: var(--display); font-size: 0.92rem; color: var(--accent); }
+.th-stairs div.on { background: var(--accent); color: var(--accent-ink); } .th-stairs div.on b { color: var(--accent-ink); }
+.th-ladder { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin: 1rem 0; }
+.th-ladder > div { background: var(--surface); border: 1px solid var(--line-soft); border-radius: 12px; padding: 0.9rem 1rem; font-size: 0.88rem; }
+.th-ladder b { display: block; font-family: var(--display); font-size: 1.02rem; }
+.th-ladder .meter { height: 6px; border-radius: 3px; background: var(--surface-2); margin: 0.5rem 0; overflow: hidden; }
+.th-ladder .meter span { display: block; height: 100%; background: var(--warm); }
+table.th-heat { width: auto; font-size: 0.8rem; }
+table.th-heat th.rot { height: 8.5rem; vertical-align: bottom; padding: 0.3rem 0.2rem; width: 2.6rem; }
+table.th-heat th.rot span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font-size: 0.72rem; }
+table.th-heat td.v { text-align: center; font-family: var(--mono); padding: 0.35rem 0.2rem; border: 1px solid var(--surface); }
+table.th-heat tr.row { cursor: pointer; }
+table.th-heat tr.row:hover td.imp, table.th-heat tr.sel td.imp { color: var(--accent); }
+table.th-heat tr.sel td.imp { font-weight: 600; }
+table.th-heat tr.sel td.v { outline: 2px solid var(--accent); outline-offset: -2px; }
+table.th-heat td.imp { white-space: nowrap; padding-right: 0.8rem; }
+table.th-heat td.rank { font-family: var(--mono); color: var(--ink-3); text-align: right; }
+.th-quellen li { margin-bottom: 0.3rem; }
+@media (max-width: 720px) {
+  .th-stairs, .th-ladder { grid-template-columns: 1fr; }
+  .th-stairs div { min-height: 0; border-radius: 8px; }
+}
+@media print { .th-unit { break-before: page; } .th-unit.th-first { break-before: auto; } }
 
 </style>
 </head>
@@ -4479,6 +4543,513 @@ tr.quer td { background: var(--accent-soft-2); }
 
 </script>
 <script>
+/* Theorie «Datenqualität bewerten» – Daten und reine Logik (ohne DOM). Browser: globalThis.TheorieInhalt, Node: module.exports. */
+(function (root) {
+  'use strict';
+
+  const ABSCHNITTE = [
+    { id: 'ueberblick', titel: 'Überblick' },
+    { id: 'dama', titel: 'DAMA DMBOK' },
+    { id: 'tdqm', titel: 'TDQM' },
+    { id: 'dqmm', titel: 'Reifegrad' },
+    { id: 'bidqi', titel: 'BIDQI' },
+    { id: 'testarten', titel: 'Testarten' },
+    { id: 'synthese', titel: 'Synthese' },
+  ];
+
+  /* ---------- Auswahlfragen ---------- */
+  const FRAGEN = {
+    dama: {
+      frage: 'Jemand sagt: «Wir führen jetzt DAMA ein.» Was ist am ehesten gemeint?',
+      richtig: 'b',
+      optionen: [
+        { id: 'a', text: 'Eine Software für Datenqualitäts-Prüfungen wird installiert.',
+          fb: 'Nein. DAMA ist keine Software. Werkzeuge kann man danach auswählen, aber das DMBOK beschreibt Wissen, Begriffe und Rollen.' },
+        { id: 'b', text: 'Man übernimmt Begriffe, Rollen und Wissensgebiete als Referenzrahmen und richtet die eigene Organisation daran aus.',
+          fb: 'Genau. Das DMBOK ist ein Referenzrahmen: gemeinsame Begriffe (z. B. die Dimensionen), Rollen (Owner, Steward) und Wissensgebiete. Wie man es umsetzt, entscheidet jede Organisation selbst.' },
+        { id: 'c', text: 'Man durchläuft ein festes Fünf-Phasen-Verfahren mit Abnahme am Schluss.',
+          fb: 'Nein. Ein festes Phasenverfahren ist eher TDQM oder DMAIC. Das DMBOK nennt zwar den PDCA-Zyklus, ist aber vor allem ein Nachschlagewerk.' },
+      ],
+    },
+    bidqi: {
+      frage: 'Die Bank verliert jedes Jahr Kundinnen, weil Briefe mit falschem Namen oder an alte Adressen gehen. Auf welche Merkmale sollte sie laut BIDQI zuerst schauen?',
+      richtig: 'b',
+      optionen: [
+        { id: 'a', text: 'Sicherheit und Knappheit der Darstellung',
+          fb: 'Nicht ganz. In der Zeile «Unzufriedene Kunden» haben Sicherheit und Knappheit keine einzige Stimme.' },
+        { id: 'b', text: 'Genauigkeit und Aktualität',
+          fb: 'Richtig. In der Zeile «Unzufriedene Kunden» erhalten Genauigkeit und Aktualität je 8 von 10 Stimmen, mit grossem Abstand vor Verständlichkeit (4). Falscher Name = Genauigkeit, alte Adresse = Aktualität.' },
+        { id: 'c', text: 'Relevanz und Objektivität',
+          fb: 'Nicht ganz. In der Zeile «Unzufriedene Kunden» hat Relevanz nur 1 Stimme und Objektivität 3. Relevanz zählt vor allem bei Verkaufschancen und Entscheidungen.' },
+      ],
+    },
+  };
+  function bewerteFrage(id, wert) {
+    const f = FRAGEN[id];
+    const o = f && f.optionen.find((x) => x.id === wert);
+    if (!o) return { status: 'offen', text: '' };
+    return { status: wert === f.richtig ? 'richtig' : 'falsch', text: o.fb };
+  }
+
+  /* ---------- TDQM: Schritte von Übung 1 zuordnen ---------- */
+  const PHASEN = [
+    { id: 'define', label: 'Define' },
+    { id: 'measure', label: 'Measure' },
+    { id: 'analyze', label: 'Analyze' },
+    { id: 'improve', label: 'Improve' },
+  ];
+  const TDQM_ZUORDNUNG = [
+    { schritt: '1 · Datenbestand ansehen (Story, Zweck, Mängel finden, Dimensionen zuordnen)', passt: ['define'], vertretbar: ['analyze'],
+      erklaerung: 'Zweck und wichtige Dimensionen festlegen ist Define. Das Finden der Mängel hat schon etwas von Analyze.' },
+    { schritt: '2 · Messen (Regeln, kritische Felder, Score)', passt: ['measure'], vertretbar: ['analyze'],
+      erklaerung: 'Metriken festlegen und anwenden ist Measure. Die Fallstricke (Gesamtscore täuscht, Genauigkeit nicht messbar) sind bereits Analyze.' },
+    { schritt: '3 · Bereinigen', passt: ['improve'], vertretbar: [],
+      erklaerung: 'Improve, allerdings die schwächste Form: Symptome korrigieren statt Ursachen.' },
+    { schritt: '4 · Wo wird bereinigt?', passt: ['improve', 'analyze'], vertretbar: [],
+      erklaerung: 'Improve (wo setzt man an?) mit einem Schuss Analyze (warum ist die Quelle der beste Ort?).' },
+    { schritt: '5 · Datenhygiene (Ursachen, Massnahmen, Simulation)', passt: ['analyze', 'improve'], vertretbar: ['define', 'measure'],
+      erklaerung: 'Ursachen finden ist Analyze, Massnahmen an der Quelle sind Improve. Monitoring und Owner schliessen den Kreis zurück zu Define und Measure.' },
+  ];
+  function bewerteTdqm(antworten) {
+    return TDQM_ZUORDNUNG.map((z, i) => {
+      const a = (antworten || {})[i];
+      const status = !a ? 'offen' : z.passt.includes(a) ? 'richtig' : z.vertretbar.includes(a) ? 'teilweise' : 'falsch';
+      return { status, erklaerung: z.erklaerung };
+    });
+  }
+
+  /* ---------- Testarten nach Günther et al.: Regeln aus Übung 1, Fall Bank ---------- */
+  const TESTARTEN = [
+    { id: 'individuell', label: 'Individuell' },
+    { id: 'form', label: 'Formbezogen' },
+    { id: 'inhalt', label: 'Inhaltsbezogen' },
+  ];
+  const testartLabel = (id) => (TESTARTEN.find((t) => t.id === id) || { label: '–' }).label;
+  // regel = id der Regel im DQ-Fall «bank» (wird im Test geprüft)
+  const REGEL_TESTARTEN = [
+    { regel: 'r_name', text: 'Nachname und Vorname sind ausgefüllt', richtig: 'individuell', vertretbar: [],
+      erklaerung: 'Klassischer individueller Test: jeder Wert einzeln, leer oder nicht. Kein Kontext nötig.' },
+    { regel: 'r_strasse', text: 'Strasse ist ausgefüllt', richtig: 'individuell', vertretbar: [],
+      erklaerung: 'Individuell: Leer-Prüfung pro Wert. Dass die Strasse für den Postversand ein Muss ist, ist Kontext. Er steckt in der Auswahl des Tests, nicht im Test selbst.' },
+    { regel: 'r_email_voll', text: 'E-Mail ist ausgefüllt', richtig: 'individuell', vertretbar: [],
+      erklaerung: 'Individuell, wie die anderen Leer-Prüfungen.' },
+    { regel: 'r_partnernr', text: 'Partner-Nr. hat 6 Ziffern', richtig: 'form', vertretbar: ['individuell'],
+      erklaerung: 'Formbezogen im Sinn vieler Kursunterlagen (Muster, Länge). Streng nach dem Paper ein Grenzfall: fester Formatcheck pro Wert, also auch individuell vertretbar.' },
+    { regel: 'r_plz', text: 'PLZ hat genau 4 Ziffern', richtig: 'form', vertretbar: ['individuell'],
+      erklaerung: 'Formbezogen: syntaktisches Muster. Auch «individuell» ist vertretbar, weil jeder Wert einzeln gegen eine feste Bedingung geht.' },
+    { regel: 'r_email_format', text: 'E-Mail hat ein gültiges Format', richtig: 'form', vertretbar: ['individuell'],
+      erklaerung: 'Formbezogen: Zeichenmuster (etwas@etwas.endung). Ob die Adresse existiert, weiss der Test nicht.' },
+    { regel: 'r_schreib', text: 'Namen in normaler Gross-/Kleinschreibung', richtig: 'form', vertretbar: [],
+      erklaerung: 'Formbezogen im engen Sinn des Papers: «MÜLLER» fällt auf, weil es anders aussieht als alle übrigen Werte des Attributs.' },
+    { regel: 'r_geb', text: 'Geburtsdatum ist ein mögliches Datum nach 1905', richtig: 'inhalt', vertretbar: ['form'],
+      erklaerung: 'Inhaltsbezogen: Der Test vergleicht mit einem Stichtag und erkennt den Platzhalter 01.01.1900 (Standardwerte nennt das Paper ausdrücklich als inhaltsbezogen). Das Datumsformat allein wäre formbezogen.' },
+    { regel: 'r_plz_ort', text: 'Ort passt zur PLZ (amtliches PLZ-Verzeichnis)', richtig: 'inhalt', vertretbar: [],
+      erklaerung: 'Inhaltsbezogen par excellence: Abgleich mit Referenzdaten und mit einem anderen Attribut.' },
+    { regel: 'r_dublette', text: 'Keine zwei Partner mit gleichem Namen und Geburtsdatum', richtig: 'inhalt', vertretbar: ['form'],
+      erklaerung: 'Inhaltsbezogen: Vergleich mit anderen Datensätzen über mehrere Attribute. Welche Merkmale eine Person eindeutig machen, ist Fachwissen.' },
+    { regel: 'r_aktuell', text: 'Adresse in den letzten 3 Jahren bestätigt', richtig: 'inhalt', vertretbar: [],
+      erklaerung: 'Inhaltsbezogen: Die Grenze von drei Jahren ist eine Geschäftsregel. Ohne Fachentscheid kein Test.' },
+  ];
+  function bewerteTestarten(antworten) {
+    const zeilen = REGEL_TESTARTEN.map((r, i) => {
+      const a = (antworten || {})[i];
+      const status = !a ? 'offen' : a === r.richtig ? 'richtig' : r.vertretbar.includes(a) ? 'teilweise' : 'falsch';
+      return { status, erklaerung: r.erklaerung, richtig: r.richtig };
+    });
+    const beantwortet = zeilen.filter((z) => z.status !== 'offen').length;
+    const gut = zeilen.filter((z) => z.status === 'richtig' || z.status === 'teilweise').length;
+    return { zeilen, beantwortet, gut };
+  }
+
+  /* ---------- Reifegrad-Selbsteinschätzung ---------- */
+  const STUFEN = [
+    { nr: 1, name: 'Initial', text: 'Ad hoc. Einzelne Personen putzen bei Bedarf von Hand, niemand ist zuständig.',
+      naechst: 'Nächster Schritt: wiederkehrende Bereinigungen festlegen und die häufigsten Mängel aufschreiben.' },
+    { nr: 2, name: 'Repeatable', text: 'Wiederkehrende Bereinigungen, erste Regeln, abhängig von einzelnen Personen.',
+      naechst: 'Nächster Schritt: Regeln und Definitionen dokumentieren und einen Owner benennen.' },
+    { nr: 3, name: 'Defined', text: 'Dimensionen, Regeln und Rollen sind festgelegt und dokumentiert.',
+      naechst: 'Nächster Schritt: eine Kennzahl mit Schwellenwert einführen, auf die der Owner reagiert.' },
+    { nr: 4, name: 'Managed', text: 'Kennzahlen mit Schwellenwerten, Owner reagieren, Qualität wird gesteuert.',
+      naechst: 'Nächster Schritt: die häufigsten Mängel an der Quelle verhindern, statt sie zu melden.' },
+    { nr: 5, name: 'Optimized', text: 'Ursachen werden an der Quelle behoben, Qualität ist in die Prozesse eingebaut.',
+      naechst: 'Hier geht es ums Halten: Kennzahlen und Ursachenanalyse dauerhaft pflegen.' },
+  ];
+  const AUSSAGEN = [
+    { stufe: 2, text: 'Wir bereinigen regelmässig (z. B. vor jedem Versand oder jedes Quartal), nicht nur im Notfall.' },
+    { stufe: 3, text: 'Es gibt dokumentierte Qualitätsregeln und Definitionen, die alle Beteiligten kennen.' },
+    { stufe: 3, text: 'Für die wichtigsten Daten ist ein Data Owner oder Data Steward benannt.' },
+    { stufe: 4, text: 'Es gibt DQ-Kennzahlen mit Schwellenwerten, und bei Unterschreitung reagiert jemand.' },
+    { stufe: 5, text: 'Fehler werden an der Quelle verhindert (Eingabeprüfungen, Auswahllisten, Datenverträge mit Lieferanten).' },
+    { stufe: 5, text: 'Ursachen von Mängeln werden systematisch analysiert, und Prozesse werden daraufhin angepasst.' },
+  ];
+  // Stufe = höchste Stufe, deren Aussagen samt allen darunter erfüllt sind. Reife baut aufeinander auf.
+  function reifestufe(angekreuzt) {
+    const an = (i) => !!(angekreuzt || [])[i];
+    let stufe = 1;
+    for (let l = 2; l <= 5; l++) {
+      if (AUSSAGEN.every((a, i) => a.stufe > l || an(i))) stufe = l; else break;
+    }
+    const hoeher = AUSSAGEN.some((a, i) => an(i) && a.stufe > stufe);
+    return { stufe, hoeher };
+  }
+
+  /* ---------- BIDQI (Spruit & van der Linden 2019) ---------- */
+  // Merkmale in der Spaltenreihenfolge von Tabelle 7 (die doppelte Spalte «Accuracy» ganz rechts ist weggelassen).
+  const MERKMALE = [
+    { id: 'accuracy', label: 'Genauigkeit', en: 'Accuracy', text: 'Daten sind korrekt, verlässlich und frei von Fehlern.' },
+    { id: 'accessibility', label: 'Zugänglichkeit', en: 'Accessibility', text: 'Daten sind verfügbar oder leicht und schnell abrufbar.' },
+    { id: 'objectivity', label: 'Objektivität', en: 'Objectivity', text: 'Daten sind unverzerrt und unparteiisch.' },
+    { id: 'security', label: 'Sicherheit', en: 'Security', text: 'Der Zugriff ist angemessen eingeschränkt.' },
+    { id: 'conciseness', label: 'Knappheit', en: 'Conciseness', text: 'Daten sind kompakt dargestellt, ohne zu überfordern.' },
+    { id: 'consistency', label: 'Konsistenz', en: 'Consistency', text: 'Daten sind im gleichen Format und mit früheren Daten vereinbar.' },
+    { id: 'understandability', label: 'Verständlichkeit', en: 'Understandability', text: 'Daten sind klar, eindeutig und leicht zu verstehen.' },
+    { id: 'timeliness', label: 'Aktualität', en: 'Timeliness', text: 'Daten sind aktuell genug für die Aufgabe.' },
+    { id: 'relevancy', label: 'Relevanz', en: 'Relevancy', text: 'Daten passen zur Aufgabe und helfen dabei.' },
+    { id: 'completeness', label: 'Vollständigkeit', en: 'Completeness', text: 'Daten fehlen nicht und sind breit und tief genug für die Aufgabe.' },
+  ];
+  // rang = Kostenrangfolge laut Fachleuten (Tabelle 6, 1 = teuerste); stimmen = Tabelle 7 (je 10 Fachleute × 3 Stimmen).
+  const AUSWIRKUNGEN = [
+    { label: 'Entgangene Verkaufschancen', en: 'Lost sales opportunities', rang: 1, stimmen: [6, 3, 1, 0, 2, 0, 2, 7, 9, 0] },
+    { label: 'Kosten im Kundendienst', en: 'Increased customer service costs', rang: 5, stimmen: [6, 2, 2, 0, 1, 4, 3, 6, 2, 4] },
+    { label: 'Unzufriedene Kunden', en: 'Customer dissatisfaction', rang: 3, stimmen: [8, 3, 3, 0, 0, 1, 4, 8, 1, 2] },
+    { label: 'Entgangener Umsatz', en: 'Lost revenue', rang: 6, stimmen: [6, 3, 0, 0, 2, 1, 2, 7, 3, 6] },
+    { label: 'Ineffiziente Abläufe', en: 'Operational inefficiencies', rang: 2, stimmen: [8, 5, 1, 0, 0, 3, 0, 4, 2, 7] },
+    { label: 'Verzögerte Projekte', en: 'Delays in project development', rang: 11, stimmen: [1, 3, 0, 2, 7, 6, 5, 1, 2, 3] },
+    { label: 'Regulatorische Compliance', en: 'Regulatory compliance', rang: 10, stimmen: [6, 1, 1, 5, 2, 4, 1, 6, 1, 3] },
+    { label: 'Schlechte Entscheidungen', en: 'Poor decision making', rang: 9, stimmen: [5, 1, 3, 1, 0, 1, 5, 3, 8, 3] },
+    { label: 'Entgangene Geschäftschancen', en: 'Lost business opportunities', rang: 4, stimmen: [4, 5, 2, 0, 0, 0, 4, 6, 7, 2] },
+    { label: 'Mitarbeitermoral', en: 'Employee morale', rang: 7, stimmen: [7, 2, 0, 0, 1, 2, 6, 8, 1, 3] },
+    { label: 'Glaubwürdigkeit der Systeme', en: 'System credibility', rang: 8, stimmen: [3, 4, 0, 3, 2, 5, 4, 4, 4, 1] },
+  ];
+  function wichtigsteMerkmale(index, n) {
+    const a = AUSWIRKUNGEN[index];
+    if (!a) return [];
+    return a.stimmen.map((v, i) => ({ stimmen: v, merkmal: MERKMALE[i] })).filter((x) => x.stimmen > 0)
+      .sort((x, y) => y.stimmen - x.stimmen).slice(0, n || 3);
+  }
+
+  const leererZustand = () => ({ fragen: {}, tdqm: {}, tdqmGeprueft: false, testarten: {}, testartenGeprueft: false, reife: [], bidqi: null });
+  function ladeZustand(store) {
+    try {
+      const roh = store && store.getItem('dg-theorie');
+      return roh ? { ...leererZustand(), ...JSON.parse(roh) } : leererZustand();
+    } catch (e) { return leererZustand(); }
+  }
+  function speichereZustand(store, z) {
+    try { store.setItem('dg-theorie', JSON.stringify(z)); return true; } catch (e) { return false; }
+  }
+
+  const api = {
+    ABSCHNITTE, FRAGEN, bewerteFrage, PHASEN, TDQM_ZUORDNUNG, bewerteTdqm,
+    TESTARTEN, testartLabel, REGEL_TESTARTEN, bewerteTestarten,
+    STUFEN, AUSSAGEN, reifestufe, MERKMALE, AUSWIRKUNGEN, wichtigsteMerkmale,
+    leererZustand, ladeZustand, speichereZustand,
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.TheorieInhalt = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* Theorie «Datenqualität bewerten» – Oberfläche. Wird vom Router in src/app.js aufgerufen; nutzt window.Shell und window.TheorieInhalt. */
+(function () {
+  'use strict';
+  const T = window.TheorieInhalt;
+  const S = () => window.Shell;
+  const esc = (s) => S().esc(s);
+  let z = null;
+  const zustand = () => { if (!z) z = T.ladeZustand(S().store()); return z; };
+  const speichere = () => S().gespeichert(T.speichereZustand(S().store(), z));
+
+  const ST = { richtig: '✓ passt', teilweise: '◐ vertretbar', falsch: '✗ eher nicht', offen: '– offen' };
+  const badge = (st, text) => `<span class="st ${st}">${esc(text || ST[st])}</span>`;
+  const abschnitt = (id, kicker, titel, quelle, inhalt) => `<section class="th-unit" id="th-${id}">
+    <p class="kicker">${kicker}</p><h2>${titel}</h2>${quelle ? `<p class="th-src">${quelle}</p>` : ''}${inhalt}</section>`;
+  const bezug = (html) => `<div class="th-bezug"><strong>Bezug zu Übung 1</strong>${html}</div>`;
+  const proCon = (pro, con) => `<div class="th-two"><div class="th-pro"><h4>Stärken</h4><ul>${pro.map((p) => `<li>${p}</li>`).join('')}</ul></div>
+    <div class="th-con"><h4>Grenzen</h4><ul>${con.map((p) => `<li>${p}</li>`).join('')}</ul></div></div>`;
+
+  function frage(id) {
+    const f = T.FRAGEN[id], a = zustand().fragen[id] || '', r = T.bewerteFrage(id, a);
+    return `<div class="card task"><p class="label">Selbstcheck</p><h3>${esc(f.frage)}</h3>
+      <div class="th-opts">${f.optionen.map((o) => `<label><input type="radio" name="th-${id}" value="${o.id}" data-ch="th-frage" data-id="${id}" ${a === o.id ? 'checked' : ''}> ${esc(o.text)}</label>`).join('')}</div>
+      ${r.status !== 'offen' ? `<div class="th-fb ${r.status}">${esc(r.text)}</div>` : ''}</div>`;
+  }
+
+  /* ---------- Abschnitte ---------- */
+  function ueberblick() {
+    const k = (id, q, n, d) => `<a href="#theorie/${id}"><span class="q">${q}</span><span class="n">${n}</span><span class="d">${d}</span></a>`;
+    return `<section class="th-unit th-first" id="th-ueberblick">
+      <h2>Überblick: Welche Frage beantwortet welches Framework?</h2>
+      <p>Das Wichtigste vorweg: Die fünf Ansätze konkurrieren nicht miteinander. Sie liegen auf verschiedenen Ebenen.
+        DAMA DMBOK ist der Rahmen, die anderen beantworten je eine Teilfrage.</p>
+      <div class="th-frame"><span class="fl">Rahmen: DAMA DMBOK, Datenqualität als eines von elf Wissensgebieten des Datenmanagements</span>
+        <div class="th-map">
+          ${k('dama', 'Was messen wir?', 'Dimensionen (DAMA)', 'Sechs Kerndimensionen, genau die sechs aus Übung 1.')}
+          ${k('testarten', 'Wie prüfen wir?', 'Testarten (Günther et al.)', 'Individuell → formbezogen → inhaltsbezogen: Wie viel Kontextwissen braucht ein Test?')}
+          ${k('tdqm', 'In welcher Reihenfolge?', 'TDQM-Zyklus (Wang)', 'Define → Measure → Analyze → Improve, immer wieder.')}
+          ${k('dqmm', 'Wie weit sind wir?', 'Reifegradmodell (DQMM)', 'Von «Einzelne putzen von Hand» bis «Qualität ist im Prozess eingebaut».')}
+          ${k('bidqi', 'Warum lohnt es sich?', 'BIDQI (Spruit &amp; van der Linden)', 'Welche Qualitätsmerkmale welche Geschäftsschäden verursachen.')}
+        </div></div>
+      <p class="small muted">Ein Satz zum Merken: <em>DAMA sagt, was dazugehört, Dimensionen sagen, was wir messen, Testarten sagen, wie wir prüfen,
+        TDQM sagt, in welcher Reihenfolge wir arbeiten, das Reifegradmodell sagt, wo die Organisation steht, und BIDQI sagt, warum sich das lohnt.</em></p>
+    </section>`;
+  }
+
+  function dama() {
+    const zeilen = [
+      ['Completeness', 'Vollständigkeit', 'Der Wert ist vorhanden, wo er nötig ist.', 'Strasse fehlt bei Frau Nguyen'],
+      ['Validity', 'Gültigkeit', 'Format und Wertebereich stimmen.', 'PLZ «80O1» mit Buchstabe O'],
+      ['Uniqueness', 'Eindeutigkeit', 'Jedes Objekt gibt es nur einmal.', 'Anna Muster ist doppelt erfasst'],
+      ['Consistency', 'Konsistenz', 'Werte passen zueinander und sind einheitlich.', 'PLZ 8001, Ort Bern'],
+      ['Timeliness', 'Aktualität', 'Der Wert ist aktuell genug für den Zweck.', 'Adresse zuletzt 2016 bestätigt'],
+      ['Accuracy', 'Genauigkeit', 'Der Wert stimmt mit der Wirklichkeit überein.', 'Geburtsdatum Keller: Zahlendreher'],
+    ];
+    return abschnitt('dama', 'Rahmen', 'DAMA DMBOK: das Nachschlagewerk des Datenmanagements',
+      'DAMA International (2017): <em>DAMA-DMBOK – Data Management Body of Knowledge</em>, 2. Aufl. Dimensionen: DAMA UK Working Group (2013): <em>The Six Primary Dimensions for Data Quality Assessment</em>.',
+      `<h3>Kernidee</h3>
+      <p>Das DMBOK ist kein Verfahren, sondern ein <strong>Wissenskörper</strong>: Es beschreibt, was gutes Datenmanagement umfasst,
+        mit gemeinsamen Begriffen, Rollen und Aktivitäten. Im «DAMA-Rad» steht <strong>Data Governance</strong> in der Mitte,
+        rundherum zehn weitere Wissensgebiete, etwa Datenarchitektur, Datenmodellierung, Stamm- und Referenzdaten, Metadaten und Datensicherheit.
+        <strong>Datenqualität</strong> ist eines davon. Wer «nach DAMA» arbeitet, übernimmt vor allem dessen Vokabular und Rollenverständnis.</p>
+      <h3>Was das DMBOK zur Datenqualität sagt</h3>
+      <ul>
+        <li><strong>Dimensionen</strong> als gemeinsame Sprache. Verbreitet sind die sechs Kerndimensionen von DAMA UK (siehe Tabelle). Eine einzig richtige Liste gibt es nicht.</li>
+        <li><strong>Verbesserungszyklus</strong> nach Shewhart und Deming: <strong>Plan – Do – Check – Act</strong>. Plan: Probleme einschätzen, Ursachen finden, Massnahmen planen. Do: Ursachen beheben, Kontrollen einbauen. Check: messen, ob die Schwellenwerte eingehalten sind. Act: bei Abweichung handeln, dann von vorn.</li>
+        <li><strong>Rollen</strong>: Data Owner (fachlich verantwortlich), Data Steward (kümmert sich im Alltag um Definitionen, Regeln und Mängel), Data Producer und Data Consumer.</li>
+        <li><strong>Prävention vor Korrektur</strong>: Fehler an der Quelle zu verhindern ist billiger, als hinterher zu bereinigen.</li>
+      </ul>
+      <div class="table-wrap"><table><thead><tr><th>DAMA UK (2013)</th><th>In Übung 1</th><th>Kurzdefinition</th><th>Beispiel Bank Rosenau</th></tr></thead>
+        <tbody>${zeilen.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      ${bezug('<p>Übung 1 arbeitet mit genau diesen sechs DAMA-UK-Dimensionen. Auch die Haltung «Prävention vor Korrektur» ist der Kern von Schritt 5 (Datenhygiene), und der Data Owner taucht dort als Massnahme auf.</p>')}
+      ${proCon(['Gemeinsame Sprache über Firmen- und Ländergrenzen', 'Ordnet Datenqualität in das ganze Datenmanagement ein (Governance, Metadaten, Stammdaten)', 'Basis für die Zertifizierung CDMP und viele Behörden-Frameworks'],
+        ['Beschreibt <em>was</em>, kaum <em>wie konkret</em>: kein Rezept', 'Umfangreich, für KMU schnell überdimensioniert', 'Dimensionen-Listen variieren je nach Quelle (bei BIDQI fehlen z. B. Gültigkeit und Eindeutigkeit)'])}
+      ${frage('dama')}`);
+  }
+
+  function tdqm() {
+    const zz = zustand();
+    const r = T.bewerteTdqm(zz.tdqm);
+    const opts = (sel) => '<option value="">– wählen –</option>' + T.PHASEN.map((p) => `<option value="${p.id}" ${sel === p.id ? 'selected' : ''}>${p.label}</option>`).join('');
+    const ph = (nr, en, de, text) => `<div class="ph"><b>${nr} · ${en}</b><i>${de}</i><br>${text}</div>`;
+    return abschnitt('tdqm', 'Prozess', 'TDQM: Total Data Quality Management',
+      'Wang, R. Y. (1998): A Product Perspective on Total Data Quality Management. <em>Communications of the ACM</em> 41(2), 58–65. Entstanden im TDQM-Programm am MIT.',
+      `<h3>Kernidee</h3>
+      <p>TDQM überträgt <strong>Total Quality Management</strong> aus der Fertigung auf Daten. Der Schlüsselgedanke:
+        Informationen sind ein <strong>Produkt</strong> (Information Product, IP). Wie ein Auto entsteht es aus Rohmaterial (Rohdaten) in einem
+        Herstellungsprozess, und über seine Qualität urteilt am Ende der <strong>Konsument</strong>, nicht die IT. Ziel ist, hochwertige
+        Informationsprodukte an die Nutzenden zu liefern, und zwar <strong>laufend</strong>, nicht als einmaliges Projekt.</p>
+      <h3>Aufbau: vier Phasen, ein Kreislauf</h3>
+      <div class="th-cycle">
+        ${ph(1, 'Define', 'Definieren', 'Was ist das Informationsprodukt, wofür wird es gebraucht, welche Qualitätsdimensionen sind wichtig?')}<span class="arr">→</span>
+        ${ph(2, 'Measure', 'Messen', 'Qualitätsmetriken entwickeln und erheben, auch die Sicht der Nutzenden (Fragebogen).')}<span class="arr">→</span>
+        ${ph(3, 'Analyze', 'Analysieren', 'Ursachen der Probleme finden und die Auswirkungen schlechter Qualität berechnen.')}<span class="arr">→</span>
+        ${ph(4, 'Improve', 'Verbessern', 'Massnahmen entlang der wichtigen Dimensionen, dann zurück zu Define.')}<span class="arr">↺</span>
+      </div>
+      <p>Wang nennt vier <strong>Rollen</strong> rund um ein Informationsprodukt:</p>
+      <ul>
+        <li><strong>Information Suppliers</strong> erfassen oder sammeln die Daten (Bank: Filialen, Kundenberatung).</li>
+        <li><strong>Information Manufacturers</strong> bauen und betreiben Systeme und Datenflüsse (IT, Data Engineering).</li>
+        <li><strong>Information Consumers</strong> nutzen das Produkt in ihrer Arbeit (Operations, das den AGB-Versand macht).</li>
+        <li><strong>IP Managers</strong> verantworten den ganzen Herstellungsprozess (am ehesten der Data Owner).</li>
+      </ul>
+      <div class="aside">Ein schönes Detail aus Wangs Fallbeispiel: Die «Hersteller» bewerteten die Vollständigkeit eines Datenprodukts mit 7,6 von 10, die Konsumenten sahen das ganz anders. Qualität ist relativ zum Zweck.</div>
+      <h3>Verwandte Zyklen</h3>
+      <div class="table-wrap"><table><thead><tr><th>Zyklus</th><th>Herkunft</th><th>Phasen</th><th>Unterschied</th></tr></thead><tbody>
+        <tr><td>TDQM</td><td>Wang 1998 (MIT)</td><td>Define · Measure · Analyze · Improve</td><td>Daten als Produkt, Sicht der Nutzenden</td></tr>
+        <tr><td>PDCA</td><td>Shewhart/Deming, im DMBOK</td><td>Plan · Do · Check · Act</td><td>Allgemeiner Verbesserungszyklus</td></tr>
+        <tr><td>DMAIC</td><td>Six Sigma</td><td>Define · Measure · Analyze · Improve · <strong>Control</strong></td><td>Wie TDQM plus «Control»: die Verbesserung absichern</td></tr>
+      </tbody></table></div>
+      ${bezug('<p>Die fünf Schritte von Übung 1 sind im Kern ein TDQM-Durchlauf. Der Zweck aus der Story ist das «Define», Schritt 5 mit Monitoring und Owner schliesst den Kreis. Probieren Sie die Zuordnung selbst.</p>')}
+      <div class="card task"><p class="label">Selbstcheck</p><h3>Welcher TDQM-Phase entspricht jeder Schritt von Übung 1 am ehesten?</h3>
+        <div class="table-wrap"><table><thead><tr><th>Schritt in Übung 1</th><th>TDQM-Phase</th>${zz.tdqmGeprueft ? '<th>Rückmeldung</th>' : ''}</tr></thead><tbody>
+        ${T.TDQM_ZUORDNUNG.map((s, i) => `<tr><td>${esc(s.schritt)}</td><td><select data-ch="th-tdqm" data-i="${i}" aria-label="Phase für Schritt ${i + 1}">${opts(zz.tdqm[i])}</select></td>
+          ${zz.tdqmGeprueft ? `<td style="min-width:16rem">${badge(r[i].status)}${r[i].status !== 'offen' ? `<div class="fb">${esc(r[i].erklaerung)}</div>` : ''}</td>` : ''}</tr>`).join('')}
+        </tbody></table></div>
+        <div class="actions"><button class="btn" data-act="th-tdqm-pruefen">Prüfen</button></div></div>
+      ${proCon(['Klare, leicht vermittelbare Reihenfolge', 'Sicht der Nutzenden statt der IT: Qualität heisst Eignung für den Zweck', 'Betont das Dauerhafte: ein Kreislauf, kein Projekt'],
+        ['Sagt wenig zu Organisation und Reifegrad', 'Ursprünglich akademisch, die Messung per Fragebogen ist aufwendig', 'Ohne «Control» (wie bei DMAIC) verpufft die Verbesserung leicht'])}`);
+  }
+
+  function dqmm() {
+    const zz = zustand();
+    const hatAntwort = zz.reife.some(Boolean);
+    const r = T.reifestufe(zz.reife);
+    const s = T.STUFEN[r.stufe - 1];
+    return abschnitt('dqmm', 'Organisation', 'Reifegradmodelle (DQMM): Wie weit ist die Organisation?',
+      'Es gibt nicht <em>das</em> DQMM, sondern mehrere Modelle, die sich am Capability Maturity Model (CMM) der Softwareentwicklung orientieren. Häufig zitiert: Ryu, Park &amp; Park (2006), A Data Quality Management Maturity Model, <em>ETRI Journal</em> 28(2), 191–204; ausserdem Loshin (2011) sowie Modelle von Beratungs- und Softwarefirmen.',
+      `<h3>Kernidee</h3>
+      <p>Ein Reifegradmodell misst nicht die Daten, sondern die <strong>Fähigkeit der Organisation</strong>, gute Daten hervorzubringen.
+        Es beschreibt Stufen von «zufällig und personenabhängig» bis «gemessen, gesteuert und laufend verbessert». Der Nutzen:
+        eine ehrliche Standortbestimmung und eine <strong>Roadmap</strong>. Man springt nicht von Stufe 1 auf 5, sondern nimmt die nächste Stufe.</p>
+      <h3>Aufbau: typische fünf Stufen (nach der CMM-Logik)</h3>
+      <div class="th-stairs">${T.STUFEN.map((st) => `<div class="${hatAntwort && st.nr === r.stufe ? 'on' : ''}" style="--h:${4 + st.nr * 1.5}rem"><b>${st.nr} · ${st.name}</b>${esc(st.text)}</div>`).join('')}</div>
+      <div class="aside"><strong>Varianten:</strong> Ryu et al. (2006) haben nur <strong>vier</strong> Stufen (Initial, Defined, Managed, Optimized) und meinen damit die Reife im Umgang mit der <em>Datenstruktur</em>: Stufe 1 = Regeln im Datenbankkatalog, 2 = logisches und physisches Datenmodell, 3 = unternehmensweite Standardisierung über Metadaten, 4 = Management der Datenarchitektur. Wer «DQMM» liest, sollte also nachfragen, welches Modell gemeint ist.</div>
+      ${bezug(`<p>Die <strong>Werkzeugleiter</strong> (Schritt 4) und die <strong>Hygiene-Massnahmen</strong> (Schritt 5) erzählen eine Reifegrad-Geschichte:</p>
+        <ul><li>Excel von Hand, «Bereinigung jedes Quartal» ≈ Stufe 1–2 (Sägezahn in der Simulation)</li>
+        <li>Skript oder Pipeline mit dokumentierten Regeln ≈ Stufe 3</li>
+        <li>DQ-Kennzahl mit Schwellenwert und Alarm <em>plus</em> Data Owner ≈ Stufe 4 (Monitoring ohne Owner entdeckt nur, behebt aber nicht)</li>
+        <li>Prüfung im Quellsystem, Datenvertrag, Dublettenprüfung bei der Erfassung ≈ Stufe 5</li></ul>`)}
+      <div class="card task"><p class="label">Selbsteinschätzung</p><h3>Wo steht Ihre Organisation oder ein Team, das Sie kennen?</h3>
+        <p class="small muted">Kreuzen Sie an, was heute <em>wirklich</em> gelebt wird. Es gibt kein Richtig oder Falsch.</p>
+        <div class="th-opts">${T.AUSSAGEN.map((a, i) => `<label><input type="checkbox" data-ch="th-reife" data-i="${i}" ${zz.reife[i] ? 'checked' : ''}> ${esc(a.text)}</label>`).join('')}</div>
+        ${hatAntwort ? `<div class="th-fb teilweise">Ihre Einschätzung: <strong>Stufe ${r.stufe} · ${s.name}</strong>. ${esc(s.naechst)}${r.hoeher ? '<br><span class="small">Sie haben auch Aussagen höherer Stufen angekreuzt. Reife baut aufeinander auf: Monitoring ohne dokumentierte Regeln oder ohne Owner trägt noch nicht.</span>' : ''}</div>` : ''}</div>
+      ${proCon(['Spricht die Sprache des Managements: Standort und Roadmap', 'Lenkt den Blick von den Daten auf Prozesse und Verantwortung', 'Fortschritt über Jahre vergleichbar'],
+        ['Viele Modelle, uneinheitliche Stufen', 'Selbsteinschätzungen fallen gern zu gut aus', 'Eine höhere Stufe heisst nicht automatisch bessere Daten für <em>diesen</em> Zweck'])}`);
+  }
+
+  function bidqi() {
+    const zz = zustand();
+    const farbe = (v) => {
+      if (!v) return 'background:#fff;color:#c4c8d0';
+      const l = 96 - (v / 9) * 62;
+      return `background:hsl(0 55% ${l}%);color:${l < 55 ? '#fff' : '#12151c'}`;
+    };
+    const sel = zz.bidqi;
+    const a = sel === null || sel === undefined ? null : T.AUSWIRKUNGEN[sel];
+    const top = a ? T.wichtigsteMerkmale(sel, 3) : [];
+    const tabelle = `<table class="th-heat"><thead><tr><th>Auswirkung</th><th title="Kostenrang laut Fachleuten">Rang</th>
+      ${T.MERKMALE.map((m) => `<th class="rot" title="${esc(m.en)}: ${esc(m.text)}"><span>${esc(m.label)}</span></th>`).join('')}</tr></thead><tbody>
+      ${T.AUSWIRKUNGEN.map((w, i) => `<tr class="row ${sel === i ? 'sel' : ''}" data-act="th-bidqi" data-i="${i}" tabindex="0" role="button" aria-pressed="${sel === i}">
+        <td class="imp" title="${esc(w.en)}">${esc(w.label)}</td><td class="rank">${w.rang}</td>
+        ${w.stimmen.map((v) => `<td class="v" style="${farbe(v)}">${v || '·'}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    return abschnitt('bidqi', 'Geschäftswirkung', 'BIDQI: Welche Mängel verursachen welche Schäden?',
+      'Spruit, M. &amp; van der Linden, V. (2019): <em>BIDQI: The Business Impacts of Data Quality Interdependencies model</em>. Technical Report UU-CS-2019-001, Universität Utrecht.',
+      `<h3>Kernidee</h3>
+      <p>Datenqualität bekommt nur Budget, wenn sie in <strong>Kosten und Folgen</strong> ausgedrückt wird. BIDQI verbindet deshalb
+        <strong>zehn Qualitätsmerkmale</strong> mit <strong>elf Geschäftsauswirkungen</strong>. Die Verbindungen stammen aus Interviews:
+        Zehn Fachleute wählten per Kartensortierung für jede Auswirkung die drei wichtigsten Merkmale, pro Zeile ergibt das 30 Stimmen.
+        Das Modell beantwortet: <em>«Wenn wir Problem X im Geschäft haben, auf welche Qualitätsmerkmale sollten wir schauen?»</em> und umgekehrt.</p>
+      <h3>Bausteine</h3>
+      <div class="th-two">
+        <div class="card"><strong>Zehn Qualitätsmerkmale</strong> <span class="small muted">(nach Wang &amp; Strong 1996; jene, die in mindestens der Hälfte von zwölf untersuchten Frameworks vorkommen)</span>
+          <p class="small" style="margin:0.5rem 0 0">${T.MERKMALE.map((m) => `${esc(m.label)} <span class="muted">(${esc(m.en)})</span>`).join(' · ')}</p>
+          <p class="small muted" style="margin:0.4rem 0 0">Glaubwürdigkeit und Reputation wurden bewusst weggelassen: Sie seien <em>Folgen</em> von Datenqualität, keine Merkmale.</p></div>
+        <div class="card"><strong>Elf Geschäftsauswirkungen</strong> <span class="small muted">(aus 13 Beratungsfällen, Herstellerberichten und einer TDWI-Umfrage)</span>
+          <p class="small" style="margin:0.5rem 0 0">${T.AUSWIRKUNGEN.map((w) => esc(w.label)).join(' · ')}</p></div>
+      </div>
+      <h3>Die Matrix, interaktiv</h3>
+      <p class="small">Zahl = wie viele der zehn Fachleute das Merkmal zu den drei wichtigsten für diese Auswirkung zählten. Klicken Sie auf eine Zeile.
+        Rang = Kostenrangfolge der Auswirkungen laut denselben Fachleuten (1 = teuerste).</p>
+      <div class="table-wrap">${tabelle}</div>
+      <div class="th-fb teilweise">${a ? `<strong>${esc(a.label)}</strong> <span class="muted">(${esc(a.en)}, Kostenrang ${a.rang} von 11)</span>: zuerst auf ${top.map((x) => `<strong>${esc(x.merkmal.label)}</strong> (${x.stimmen} von 10)`).join(', ')} schauen.` : 'Klicken Sie auf eine Auswirkung, um die wichtigsten Merkmale zu sehen.'}</div>
+      <div class="warn small"><strong>Lesehinweis zum Original:</strong> In Tabelle 7 des Reports steht die Spalte «Accuracy» zweimal, ganz links und ganz rechts, mit identischen Werten.
+        Es ist eine Doppelung im Layout: Ohne die zweite Spalte ergibt jede Zeile genau 30 Stimmen. Hier ist die Spalte nur einmal dargestellt.</div>
+      <h3>Was man ablesen kann</h3>
+      <ul>
+        <li><strong>Genauigkeit und Aktualität</strong> sind fast überall wichtig: Sie tragen die meisten Auswirkungen.</li>
+        <li><strong>Relevanz</strong> dominiert bei Verkaufschancen und Entscheidungen: Die Daten müssen zur Frage passen.</li>
+        <li><strong>Knappheit, Konsistenz und Verständlichkeit</strong> zählen vor allem bei <strong>verzögerten Projekten</strong> (Migrationen!), <strong>Sicherheit</strong> bei der <strong>Compliance</strong>.</li>
+        <li>Nach Kosten setzten die Fachleute <strong>entgangene Verkaufschancen</strong> und <strong>ineffiziente Abläufe</strong> zuoberst, Compliance und Projektverzögerungen zuunterst. Das ist die Einschätzung von zehn Personen aus den Niederlanden, keine Messung. Für eine Bank sähe die Compliance-Zeile wohl anders aus.</li>
+      </ul>
+      <div class="aside">Für einige Auswirkungen liefert der Report einfache <strong>Rechenwege</strong>, z. B. Kundendienstkosten = Vollzeitstellen, die Daten korrigieren, × Lohn (+ Kosten für DQ-Software), oder Kundenverlust = datenbedingte Reklamationen × Abwanderungsrate × Customer Lifetime Value. Für Compliance und Entscheidungen hält er eine Berechnung kaum für möglich.</div>
+      ${bezug('<p>Die Story jedes Falls beschreibt eigentlich eine BIDQI-Auswirkung. Bei der Bank Rosenau: nicht zugestellte AGB (Compliance-Risiko), Rücksendungen (ineffiziente Abläufe), ein Brief an «Herrn MÜLLER» (unzufriedene Kunden). BIDQI hilft bei der Frage in Schritt 2, welche Kennzahl man dem Management zeigt: Das Management versteht Auswirkungen besser als Dimensionen.</p>')}
+      ${frage('bidqi')}
+      ${proCon(['Übersetzt Qualitätsmerkmale in Geschäftssprache', 'Hilft, versteckte Kosten zu finden (Moral, Schatten-Excel)', 'Gute Gesprächsgrundlage mit dem Management'],
+        ['Kleine Basis: zehn Fachleute, eine Fallstudie', 'Einschätzungen, keine gemessenen Zusammenhänge', 'Andere Merkmale als bei DAMA: Gültigkeit und Eindeutigkeit fehlen'])}`);
+  }
+
+  function testarten() {
+    const zz = zustand();
+    const r = T.bewerteTestarten(zz.testarten);
+    const opts = (sel) => '<option value="">– wählen –</option>' + T.TESTARTEN.map((t) => `<option value="${t.id}" ${sel === t.id ? 'selected' : ''}>${t.label}</option>`).join('');
+    const stufe = (titel, tag, breite, text, dim) => `<div><b>${titel}</b><span class="tag">${tag}</span><div class="meter"><span style="width:${breite}%"></span></div>${text}<br><span class="small muted">${dim}</span></div>`;
+    const stText = (z) => (z.status === 'falsch' ? '✗ eher ' + T.testartLabel(z.richtig).toLowerCase() : z.status === 'richtig' ? '✓ richtig' : undefined);
+    return abschnitt('testarten', 'Prüfen', 'Testarten nach Günther et al.: Wie viel Wissen braucht ein Test?',
+      'Günther, L. C., Colangelo, E., Wiendahl, H.-H. &amp; Bauer, C. (2019): Data quality assessment for improved decision-making: a methodology for small and medium-sized enterprises. <em>Procedia Manufacturing</em> 29, 583–591. Fraunhofer IPA.',
+      `<h3>Kernidee</h3>
+      <p>Die meisten Methoden beginnen mit der Frage «Welche Dimensionen gibt es?». Günther et al. drehen das um:
+        <strong>Zuerst die Daten beschreiben</strong> («Wie lassen sich die Daten charakterisieren?»), dann die Ergebnisse zu Dimensionen verdichten.
+        Sie schlagen 20 Testkriterien in drei Kategorien vor, geordnet nach steigendem <strong>Kontextwissen</strong>,
+        von objektiv und automatisierbar bis subjektiv und fachlich. Gedacht ist das für KMU: Man kann mit den einfachen Tests beginnen, auch ohne Fachexpertin.
+        Jeder Test liefert einen Wert zwischen 0 und 1, den Anteil der Werte, die die Bedingung erfüllen.</p>
+      <h3>Aufbau: drei Testkategorien</h3>
+      <div class="th-ladder">
+        ${stufe('Individuelle Tests', 'objektiv', 20, 'Prüfen jeden Wert einzeln gegen eine feste Bedingung, ohne andere Werte oder Attribute. Beispiele: leere Zellen, Null- oder 0-Werte.', 'Dimension im Paper: Vollständigkeit')}
+        ${stufe('Formbezogene Tests', 'objektiv und subjektiv', 55, 'Beschreiben Merkmale und Verteilung der Werte eines Attributs, abhängig von den <em>anderen</em> Werten desselben Attributs. Beispiele: Zeichenmuster, Ausreisser, auffällig «runde» Werte. Brauchen eine Festlegung, etwa ab wann etwas ein Ausreisser ist.', 'Dimensionen: Genauigkeit, Relevanz, Aktualität')}
+        ${stufe('Inhaltsbezogene Tests', 'subjektiv', 90, 'Vergleichen die Werte mit <em>zusätzlichen</em> Daten: Referenzwerte, Standard- und Platzhalterwerte, andere Attribute, Geschäftsregeln. Brauchen Fach- und Kontextwissen.', 'Dimensionen: Konsistenz, Plausibilität')}
+      </div>
+      <p>Die Methode hat fünf Schritte: <strong>Input sammeln</strong> (Anwendungsfall, Kontextwissen, Datenmodell, Testkriterien) →
+        <strong>Daten und Testkriterien auswählen</strong> → <strong>Metriken anpassen</strong> → <strong>Datenmerkmale automatisch berechnen</strong> →
+        <strong>zu Dimensionen verdichten und interpretieren</strong>. Die Verbesserung gehört ausdrücklich nicht zur Methode.
+        Im Praxisbeispiel (ein Blechbearbeiter, ein Jahr ERP-Daten) fehlte bei etwa 30 % der Arbeitsgänge die Rüstzeit, und 60 % der vorhandenen Rüstzeiten waren möglicherweise nicht plausibel.</p>
+      <div class="aside"><strong>Feinheit:</strong> In Unterlagen steht oft «formbezogen = Syntax, Muster, Länge». Im Paper ist «formbezogen» enger gefasst: Es sind <em>vergleichende</em> Tests über die Verteilung eines Attributs (Muster, Ausreisser, runde Werte). Ein fester Formatcheck wie «PLZ hat 4 Ziffern» liegt auf der Grenze: Er prüft jeden Wert einzeln (individuell), aber gegen ein Muster (formbezogen). Beides ist vertretbar. Entscheidend ist das Prinzip: Je mehr Kontext ein Test braucht, desto weiter rechts steht er.</div>
+      ${bezug('<p>Der Regelkatalog in Schritt 2 enthält alle drei Testarten. Und die Genauigkeit (Zahlendreher im Geburtsdatum von Frau Keller) liegt sogar <em>jenseits</em> der inhaltsbezogenen Tests: Sie braucht Wissen über die Wirklichkeit, das in keinem Datensatz steht.</p>')}
+      <div class="card task"><p class="label">Übung</p><h3>Ordnen Sie die elf Regeln der Bank Rosenau einer Testart zu</h3>
+        <div class="table-wrap"><table><thead><tr><th>Regel aus Schritt 2</th><th>Testart</th>${zz.testartenGeprueft ? '<th>Rückmeldung</th>' : ''}</tr></thead><tbody>
+        ${T.REGEL_TESTARTEN.map((rg, i) => `<tr><td>${esc(rg.text)}</td><td><select data-ch="th-testart" data-i="${i}" aria-label="Testart für: ${esc(rg.text)}">${opts(zz.testarten[i])}</select></td>
+          ${zz.testartenGeprueft ? `<td style="min-width:16rem">${badge(r.zeilen[i].status, stText(r.zeilen[i]))}${r.zeilen[i].status !== 'offen' ? `<div class="fb">${esc(r.zeilen[i].erklaerung)}</div>` : ''}</td>` : ''}</tr>`).join('')}
+        </tbody></table></div>
+        <div class="actions"><button class="btn" data-act="th-testart-pruefen">Prüfen</button>
+          ${zz.testartenGeprueft && r.beantwortet ? `<span class="muted small">${r.gut} von ${r.beantwortet} beantworteten richtig oder vertretbar</span>` : ''}</div></div>
+      ${proCon(['Pragmatisch: Start mit automatischen Tests ohne Fachwissen', 'Macht sichtbar, welche Prüfungen Fachleute brauchen', 'Ergebnisse als Kennzahl zwischen 0 und 1, über die Zeit vergleichbar'],
+        ['Nur Bewertung, keine Verbesserung, keine Kosten', 'Das Verdichten zu Dimensionen verliert Information (sagen die Autoren selbst)', 'An Fertigungsdaten entwickelt und geprüft'])}`);
+  }
+
+  function synthese() {
+    const zeilen = [
+      ['Was gehört zum Datenqualitäts-Management?', 'DAMA DMBOK', 'Rahmen, Begriffe, Rollen', 'Die sechs Dimensionen, der Data Owner'],
+      ['Was messen wir?', 'Dimensionen (DAMA UK)', 'Daten', 'Schritte 1 und 2'],
+      ['Wie prüfen wir?', 'Testarten (Günther et al.)', 'Daten und Regeln', 'Der Regelkatalog in Schritt 2'],
+      ['In welcher Reihenfolge arbeiten wir?', 'TDQM (bzw. PDCA, DMAIC)', 'Prozess', 'Der Ablauf der fünf Schritte'],
+      ['Wie reif ist die Organisation?', 'Reifegradmodell (DQMM)', 'Organisation', 'Werkzeugleiter (Schritt 4) und Hygiene (Schritt 5)'],
+      ['Was kostet schlechte Qualität?', 'BIDQI', 'Geschäft', 'Story und Zweck jedes Falls, Management-Kennzahl in Schritt 2'],
+    ];
+    return abschnitt('synthese', 'Zusammenführen', 'Synthese', '',
+      `<div class="table-wrap"><table><thead><tr><th>Frage</th><th>Framework</th><th>Ebene</th><th>Wo Sie es in Übung 1 finden</th></tr></thead>
+        <tbody>${zeilen.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      <p>Wer das Gelernte ausprobieren möchte: <a href="#qualitaet">Übung 1 – Datenqualität</a> führt einmal durch den ganzen Kreislauf, vom Finden über das Messen bis zur Hygiene an der Quelle.</p>
+      <h3>Quellen</h3>
+      <ul class="small th-quellen">
+        <li>DAMA International (2017): <em>DAMA-DMBOK: Data Management Body of Knowledge</em>, 2nd ed. Basking Ridge: Technics Publications.</li>
+        <li>DAMA UK Working Group (2013): <em>The Six Primary Dimensions for Data Quality Assessment</em>. White Paper.</li>
+        <li>Wang, R. Y. (1998): A Product Perspective on Total Data Quality Management. <em>Communications of the ACM</em> 41(2), 58–65.</li>
+        <li>Wang, R. Y. &amp; Strong, D. M. (1996): Beyond Accuracy: What Data Quality Means to Data Consumers. <em>Journal of Management Information Systems</em> 12(4), 5–33.</li>
+        <li>Ryu, K.-S., Park, J.-S. &amp; Park, J.-H. (2006): A Data Quality Management Maturity Model. <em>ETRI Journal</em> 28(2), 191–204.</li>
+        <li>Loshin, D. (2011): <em>The Practitioner’s Guide to Data Quality Improvement</em>. Morgan Kaufmann.</li>
+        <li>Spruit, M. &amp; van der Linden, V. (2019): <em>BIDQI: The Business Impacts of Data Quality Interdependencies model</em>. Technical Report UU-CS-2019-001, Utrecht University. <a href="https://ics-archive.science.uu.nl/research/techreps/repo/CS-2019/2019-001.pdf" target="_blank" rel="noopener">PDF</a></li>
+        <li>Günther, L. C., Colangelo, E., Wiendahl, H.-H. &amp; Bauer, C. (2019): Data quality assessment for improved decision-making: a methodology for small and medium-sized enterprises. <em>Procedia Manufacturing</em> 29, 583–591.</li>
+        <li>Ataccama (2024): What is a data quality framework? <a href="https://www.ataccama.com/blog/what-is-data-quality-framework" target="_blank" rel="noopener">Blog</a>. <span class="muted">Text eines Softwareherstellers; nennt TDQM, DQMM, DAMA DMBOK, ISO 8000, Six Sigma und weitere in je ein, zwei Sätzen.</span></li>
+      </ul>`);
+  }
+
+  /* ---------- Rahmen ---------- */
+  function render(r) {
+    zustand();
+    const html = `<div class="page theorie">
+      <p class="kicker">Theorie · ca. 30 Minuten</p>
+      <h1>Datenqualität bewerten: fünf Frameworks im Überblick</h1>
+      <p class="lead">Fünf Ansätze, die oft in einem Atemzug genannt werden, aber ganz verschiedene Fragen beantworten.
+        Jeder Abschnitt erklärt einen Ansatz, zeigt seinen Aufbau, verbindet ihn mit Übung 1 (Fall Bank Rosenau) und prüft das Verständnis mit einer kurzen Frage.</p>
+      ${ueberblick()}${dama()}${tdqm()}${dqmm()}${bidqi()}${testarten()}${synthese()}
+      <p class="no-print" style="margin-top:2.5rem"><a href="#">← Zur Übungsauswahl</a></p></div>`;
+    const aktiv = r.abschnitt || '';
+    const steps = T.ABSCHNITTE.map((a, i) => `<a href="#theorie/${a.id}" ${aktiv === a.id ? 'aria-current="step"' : ''}><span class="n">${i === 0 ? '◎' : i === T.ABSCHNITTE.length - 1 ? '★' : i}</span>${esc(a.titel)}</a>`).join('');
+    return {
+      html, steps, crumb: 'Theorie · Datenqualität bewerten', right: '',
+      nav: '<div class="nav-row"><a href="#"><span class="k">← Zurück</span><span class="t">Übungsauswahl</span></a><a class="next" href="#qualitaet"><span class="k">Weiter →</span><span class="t">Übung 1 – Datenqualität</span></a></div>',
+      title: 'Theorie: Datenqualität bewerten',
+      anker: aktiv && T.ABSCHNITTE.some((a) => a.id === aktiv) ? 'th-' + aktiv : null,
+    };
+  }
+
+  const aktionen = {
+    'th-tdqm-pruefen': () => { zustand().tdqmGeprueft = true; speichere(); S().rerender(); },
+    'th-testart-pruefen': () => { zustand().testartenGeprueft = true; speichere(); S().rerender(); },
+    'th-bidqi': (el) => { zustand().bidqi = Number(el.dataset.i); speichere(); S().rerender(); },
+  };
+  const aenderungen = {
+    'th-frage': (el) => { zustand().fragen[el.dataset.id] = el.value; speichere(); return true; },
+    'th-tdqm': (el) => { zustand().tdqm[el.dataset.i] = el.value; speichere(); return zustand().tdqmGeprueft; },
+    'th-testart': (el) => { zustand().testarten[el.dataset.i] = el.value; speichere(); return zustand().testartenGeprueft; },
+    'th-reife': (el) => { zustand().reife[Number(el.dataset.i)] = el.checked; speichere(); return true; },
+  };
+
+  window.TheorieApp = { render, aktionen, aenderungen };
+})();
+
+</script>
+<script>
 /* Datenqualitäts-Übung – Oberfläche. Wird vom Router in src/app.js aufgerufen; nutzt window.Shell und window.DQEngine. */
 (function () {
   'use strict';
@@ -4551,7 +5122,7 @@ tr.quer td { background: var(--accent-soft-2); }
   function dimensionenKarte() {
     return `<div class="card"><h3 style="margin-top:0">Die sechs Dimensionen der Datenqualität</h3>
       <ul class="legend">${D.DIMENSIONEN.map((d) => `<li><strong>${esc(d.label)}:</strong> ${esc(d.text)}</li>`).join('')}</ul>
-      <p class="small muted" style="margin:0">Frameworks wie DAMA DMBOK oder ISO 8000 zählen und benennen die Dimensionen leicht anders. Für diese Übung reichen diese sechs.</p></div>`;
+      <p class="small muted" style="margin:0">Diese sechs sind die Kerndimensionen von DAMA UK. Andere Frameworks wie ISO 8000 zählen und benennen sie leicht anders. Mehr dazu im <a href="#theorie/dama">Theorieteil</a>.</p></div>`;
   }
 
   /* ---------- Start ---------- */
@@ -4928,15 +5499,18 @@ tr.quer td { background: var(--accent-soft-2); }
     if (m) return { view: 'q', id: m[1], schritt: m[2] === 'e' ? 'e' : Number(m[2]) };
     if (h === '#mapping') return { view: 'start' };
     if (h === '#qualitaet') return { view: 'qstart' };
+    m = h.match(/^#theorie(?:\/([a-z]+))?$/);
+    if (m) return { view: 'theorie', abschnitt: m[1] || '' };
     return { view: 'hub' };
   }
   const link = (schritt) => `#f/${fall.id}/${schritt}`;
 
   function render(scroll) {
     const r = route();
-    if (r.view === 'q' || r.view === 'qstart' || r.view === 'hub') {
+    if (r.view === 'q' || r.view === 'qstart' || r.view === 'hub' || r.view === 'theorie') {
       fall = null; z = null;
-      const out = r.view === 'hub' ? { html: viewHub(), crumb: 'CAS Data Governance · Selbstlern-Übungen', steps: '', right: '', nav: '', title: '' } : window.DQApp.render(r);
+      const out = r.view === 'hub' ? { html: viewHub(), crumb: 'CAS Data Governance · Selbstlern-Übungen', steps: '', right: '', nav: '', title: '' }
+        : r.view === 'theorie' ? window.TheorieApp.render(r) : window.DQApp.render(r);
       if (!out) return;
       app.innerHTML = out.html;
       document.getElementById('crumb').textContent = out.crumb;
@@ -4945,7 +5519,8 @@ tr.quer td { background: var(--accent-soft-2); }
       document.getElementById('top-right').innerHTML = out.right;
       document.getElementById('nav').innerHTML = out.nav;
       document.querySelectorAll('[data-saved]').forEach(zeigeGespeichert);
-      if (scroll) window.scrollTo(0, 0);
+      const ziel = scroll && out.anker && document.getElementById(out.anker);
+      if (ziel) ziel.scrollIntoView(); else if (scroll) window.scrollTo(0, 0);
       document.title = (out.title ? out.title + ' · ' : '') + 'Data-Governance-Übungen';
       return;
     }
@@ -5005,7 +5580,7 @@ tr.quer td { background: var(--accent-soft-2); }
     return `<div class="page cover hub">
       <p class="kicker">CAS Data Governance · Selbstlern-Übungen</p>
       <h1>Data-Governance-Übungen</h1>
-      <p class="lead">Praxisnahe Übungen zum Selbststudium. Jede dauert 45–60 Minuten, und Sie wählen jeweils den Fall, der Ihrer Branche am nächsten ist.</p>
+      <p class="lead">Praxisnahe Übungen zum Selbststudium. Jede dauert 45–60 Minuten, und Sie wählen jeweils den Fall, der Ihrer Branche am nächsten ist. Dazu ein Theorieteil, der die gängigen Frameworks zur Bewertung von Datenqualität einordnet.</p>
       <div class="meta"><span>🔒 Ihre Eingaben bleiben in Ihrem Browser</span><span>Alle Firmen und Personen sind erfunden</span></div>
       <div class="ex-grid">
         <a class="exercise" href="#qualitaet"><span class="nr">Übung 1</span><h2>Datenqualität</h2><p class="ex-sub">Vom Aufräumen zur Datenhygiene</p>
@@ -5014,6 +5589,9 @@ tr.quer td { background: var(--accent-soft-2); }
         <a class="exercise" href="#mapping"><span class="nr">Übung 2</span><h2>Data Catalogue Mapping</h2><p class="ex-sub">Zwei Systeme, ein Mapping</p>
           <p>Zwei Systeme mit unterschiedlichen Feldern, Formaten und Codes verbinden, und merken, dass die schwierigen Fragen Governance-Fragen sind.</p>
           <span class="go">Zur Übung →</span><span class="muted small">${FAELLE.length} Fälle</span></a>
+        <a class="exercise theorie-karte" href="#theorie"><span class="nr">Theorie</span><h2>Datenqualität bewerten</h2><p class="ex-sub">Fünf Frameworks im Überblick</p>
+          <p>DAMA DMBOK, TDQM, Reifegradmodelle, BIDQI und die Testarten nach Günther et al.: Welche Frage beantwortet welches Framework, und wo stecken sie in Übung 1?</p>
+          <span class="go">Zur Theorie →</span><span class="muted small">ca. 30 Minuten, mit Selbstchecks</span></a>
       </div></div>`;
   }
 
@@ -5367,19 +5945,21 @@ tr.quer td { background: var(--accent-soft-2); }
     gespeichert: (ok) => { speichernOk = ok && store !== memStore; document.querySelectorAll('[data-saved]').forEach(zeigeGespeichert); },
   };
   const DQ = window.DQApp || { aktionen: {}, aenderungen: {}, eingaben: {} };
+  const TH = window.TheorieApp || { aktionen: {}, aenderungen: {} };
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-act]');
     if (!el) return;
-    const fn = aktionen[el.dataset.act] || DQ.aktionen[el.dataset.act];
+    const fn = aktionen[el.dataset.act] || DQ.aktionen[el.dataset.act] || TH.aktionen[el.dataset.act];
     if (fn) { e.preventDefault(); fn(el, e); }
   });
   document.addEventListener('keydown', (e) => {
-    const el = e.target.closest && e.target.closest('[data-act="dq-zelle"]');
-    if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); DQ.aktionen['dq-zelle'](el, e); }
+    const el = e.target.closest && e.target.closest('[data-act="dq-zelle"], [data-act="th-bidqi"]');
+    if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); (DQ.aktionen[el.dataset.act] || TH.aktionen[el.dataset.act])(el, e); }
   });
   document.addEventListener('change', (e) => {
     const el = e.target.closest('[data-ch]');
     if (el && DQ.aenderungen[el.dataset.ch]) { if (DQ.aenderungen[el.dataset.ch](el, e)) rerender(); return; }
+    if (el && TH.aenderungen[el.dataset.ch]) { if (TH.aenderungen[el.dataset.ch](el, e)) rerender(); return; }
     if (!el || !z || !aenderungen[el.dataset.ch]) return;
     const neu = aenderungen[el.dataset.ch](el, e);
     speichere();

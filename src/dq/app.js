@@ -70,7 +70,7 @@
   function dimensionenKarte() {
     return `<div class="card"><h3 style="margin-top:0">Die sechs Dimensionen der Datenqualität</h3>
       <ul class="legend">${D.DIMENSIONEN.map((d) => `<li><strong>${esc(d.label)}:</strong> ${esc(d.text)}</li>`).join('')}</ul>
-      <p class="small muted" style="margin:0">Frameworks wie DAMA DMBOK oder ISO 8000 zählen und benennen die Dimensionen leicht anders. Für diese Übung reichen diese sechs.</p></div>`;
+      <p class="small muted" style="margin:0">Diese sechs sind die Kerndimensionen von DAMA UK. Andere Frameworks wie ISO 8000 zählen und benennen sie leicht anders. Mehr dazu im <a href="#theorie/dama">Theorieteil</a>.</p></div>`;
   }
 
   /* ---------- Start ---------- */

@@ -230,3 +230,67 @@ tr.quer td { background: var(--accent-soft-2); }
 .lg { display: inline-block; width: 0.8rem; height: 0.25rem; border-radius: 2px; vertical-align: middle; margin: 0 0.25rem 0 0.6rem; }
 .hub h1 { max-width: none; font-size: clamp(2.4rem, 6vw, 4.4rem); }
 .massn { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 0 0.75rem; }
+
+/* ---------- Theorie «Datenqualität bewerten» ---------- */
+.exercise.theorie-karte { grid-column: 1 / -1; background: var(--accent-soft-2); border-color: var(--accent-soft); }
+.exercise.theorie-karte:hover { border-color: var(--accent); }
+.theorie p, .theorie ul { max-width: 44rem; }
+.th-unit { border-top: 1px solid var(--line); padding-top: 2.5rem; margin-top: 3rem; scroll-margin-top: 7.5rem; }
+.th-unit.th-first { border-top: 0; padding-top: 0; margin-top: 2rem; }
+.th-unit > h2 { font-size: clamp(1.45rem, 2.6vw, 1.85rem); margin: 0 0 0.4rem; }
+.th-unit h3 { font-family: var(--display); font-weight: 600; font-size: 1.08rem; margin: 1.6rem 0 0.5rem; }
+.th-src { font-size: 0.85rem; color: var(--ink-2); margin: 0 0 1.25rem; }
+.th-bezug { background: var(--accent-soft-2); border: 1px solid var(--accent-soft); border-radius: 12px; padding: 1rem 1.25rem; margin: 1.25rem 0; }
+.th-bezug > strong:first-child { display: block; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.35rem; }
+.th-bezug p, .th-bezug ul { margin: 0.3rem 0; }
+.th-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1rem; margin: 1rem 0 1.25rem; }
+.th-two > .card { margin: 0; }
+.th-pro, .th-con { border-radius: 12px; padding: 0.9rem 1.1rem; }
+.th-pro { background: var(--ok-soft); } .th-con { background: var(--mid-soft); }
+.th-pro h4, .th-con h4 { margin: 0 0 0.3rem; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.th-pro h4 { color: var(--ok); } .th-con h4 { color: var(--mid); }
+.th-pro ul, .th-con ul { margin: 0; padding-left: 1.1rem; font-size: 0.92rem; }
+.th-opts { display: grid; gap: 0.4rem; margin: 0.6rem 0; max-width: 44rem; }
+.th-opts label { display: flex; gap: 0.6rem; align-items: flex-start; border: 1px solid var(--line); border-radius: 8px; padding: 0.5rem 0.75rem; background: var(--surface); cursor: pointer; font-size: 0.93rem; }
+.th-opts label:hover { border-color: var(--accent); }
+.th-opts input { margin-top: 0.3rem; accent-color: var(--accent); }
+.th-fb { font-size: 0.92rem; border-radius: 8px; padding: 0.6rem 0.85rem; margin: 0.6rem 0; max-width: 44rem; }
+.th-fb.richtig { background: var(--ok-soft); } .th-fb.falsch { background: var(--bad-soft); } .th-fb.teilweise { background: var(--mid-soft); }
+.th-frame { border: 2px dashed var(--line); border-radius: 16px; padding: 0.9rem 1rem 1rem; margin: 1rem 0; }
+.th-frame > .fl { font-size: 0.76rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+.th-map { display: grid; grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
+.th-map a { display: block; background: var(--surface); border: 1px solid var(--line-soft); border-radius: 12px; padding: 0.9rem 1rem; color: var(--ink); }
+.th-map a:hover { border-color: var(--accent); text-decoration: none; }
+.th-map .q { display: block; font-family: var(--display); font-weight: 600; font-size: 1.05rem; color: var(--accent); }
+.th-map .n { display: block; font-weight: 600; margin: 0.15rem 0 0.3rem; }
+.th-map .d { display: block; font-size: 0.86rem; color: var(--ink-2); }
+.th-cycle { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: stretch; margin: 1rem 0; }
+.th-cycle .ph { flex: 1 1 10rem; background: var(--surface); border: 1px solid var(--line-soft); border-top: 4px solid var(--accent); border-radius: 10px; padding: 0.7rem 0.85rem; font-size: 0.88rem; }
+.th-cycle .ph b { display: block; font-family: var(--display); font-size: 1rem; }
+.th-cycle .ph i { font-style: normal; color: var(--ink-3); font-size: 0.78rem; }
+.th-cycle .arr { align-self: center; color: var(--ink-3); font-size: 1.2rem; }
+.th-stairs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; align-items: end; margin: 1rem 0; }
+.th-stairs div { min-height: var(--h); background: var(--accent-soft); border-radius: 8px 8px 0 0; padding: 0.55rem 0.6rem; font-size: 0.8rem; color: var(--ink); }
+.th-stairs div b { display: block; font-family: var(--display); font-size: 0.92rem; color: var(--accent); }
+.th-stairs div.on { background: var(--accent); color: var(--accent-ink); } .th-stairs div.on b { color: var(--accent-ink); }
+.th-ladder { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin: 1rem 0; }
+.th-ladder > div { background: var(--surface); border: 1px solid var(--line-soft); border-radius: 12px; padding: 0.9rem 1rem; font-size: 0.88rem; }
+.th-ladder b { display: block; font-family: var(--display); font-size: 1.02rem; }
+.th-ladder .meter { height: 6px; border-radius: 3px; background: var(--surface-2); margin: 0.5rem 0; overflow: hidden; }
+.th-ladder .meter span { display: block; height: 100%; background: var(--warm); }
+table.th-heat { width: auto; font-size: 0.8rem; }
+table.th-heat th.rot { height: 8.5rem; vertical-align: bottom; padding: 0.3rem 0.2rem; width: 2.6rem; }
+table.th-heat th.rot span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font-size: 0.72rem; }
+table.th-heat td.v { text-align: center; font-family: var(--mono); padding: 0.35rem 0.2rem; border: 1px solid var(--surface); }
+table.th-heat tr.row { cursor: pointer; }
+table.th-heat tr.row:hover td.imp, table.th-heat tr.sel td.imp { color: var(--accent); }
+table.th-heat tr.sel td.imp { font-weight: 600; }
+table.th-heat tr.sel td.v { outline: 2px solid var(--accent); outline-offset: -2px; }
+table.th-heat td.imp { white-space: nowrap; padding-right: 0.8rem; }
+table.th-heat td.rank { font-family: var(--mono); color: var(--ink-3); text-align: right; }
+.th-quellen li { margin-bottom: 0.3rem; }
+@media (max-width: 720px) {
+  .th-stairs, .th-ladder { grid-template-columns: 1fr; }
+  .th-stairs div { min-height: 0; border-radius: 8px; }
+}
+@media print { .th-unit { break-before: page; } .th-unit.th-first { break-before: auto; } }

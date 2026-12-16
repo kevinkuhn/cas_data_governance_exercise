@@ -87,15 +87,18 @@
     if (m) return { view: 'q', id: m[1], schritt: m[2] === 'e' ? 'e' : Number(m[2]) };
     if (h === '#mapping') return { view: 'start' };
     if (h === '#qualitaet') return { view: 'qstart' };
+    m = h.match(/^#theorie(?:\/([a-z]+))?$/);
+    if (m) return { view: 'theorie', abschnitt: m[1] || '' };
     return { view: 'hub' };
   }
   const link = (schritt) => `#f/${fall.id}/${schritt}`;
 
   function render(scroll) {
     const r = route();
-    if (r.view === 'q' || r.view === 'qstart' || r.view === 'hub') {
+    if (r.view === 'q' || r.view === 'qstart' || r.view === 'hub' || r.view === 'theorie') {
       fall = null; z = null;
-      const out = r.view === 'hub' ? { html: viewHub(), crumb: 'CAS Data Governance · Selbstlern-Übungen', steps: '', right: '', nav: '', title: '' } : window.DQApp.render(r);
+      const out = r.view === 'hub' ? { html: viewHub(), crumb: 'CAS Data Governance · Selbstlern-Übungen', steps: '', right: '', nav: '', title: '' }
+        : r.view === 'theorie' ? window.TheorieApp.render(r) : window.DQApp.render(r);
       if (!out) return;
       app.innerHTML = out.html;
       document.getElementById('crumb').textContent = out.crumb;
@@ -104,7 +107,8 @@
       document.getElementById('top-right').innerHTML = out.right;
       document.getElementById('nav').innerHTML = out.nav;
       document.querySelectorAll('[data-saved]').forEach(zeigeGespeichert);
-      if (scroll) window.scrollTo(0, 0);
+      const ziel = scroll && out.anker && document.getElementById(out.anker);
+      if (ziel) ziel.scrollIntoView(); else if (scroll) window.scrollTo(0, 0);
       document.title = (out.title ? out.title + ' · ' : '') + 'Data-Governance-Übungen';
       return;
     }
@@ -164,7 +168,7 @@
     return `<div class="page cover hub">
       <p class="kicker">CAS Data Governance · Selbstlern-Übungen</p>
       <h1>Data-Governance-Übungen</h1>
-      <p class="lead">Praxisnahe Übungen zum Selbststudium. Jede dauert 45–60 Minuten, und Sie wählen jeweils den Fall, der Ihrer Branche am nächsten ist.</p>
+      <p class="lead">Praxisnahe Übungen zum Selbststudium. Jede dauert 45–60 Minuten, und Sie wählen jeweils den Fall, der Ihrer Branche am nächsten ist. Dazu ein Theorieteil, der die gängigen Frameworks zur Bewertung von Datenqualität einordnet.</p>
       <div class="meta"><span>🔒 Ihre Eingaben bleiben in Ihrem Browser</span><span>Alle Firmen und Personen sind erfunden</span></div>
       <div class="ex-grid">
         <a class="exercise" href="#qualitaet"><span class="nr">Übung 1</span><h2>Datenqualität</h2><p class="ex-sub">Vom Aufräumen zur Datenhygiene</p>
@@ -173,6 +177,9 @@
         <a class="exercise" href="#mapping"><span class="nr">Übung 2</span><h2>Data Catalogue Mapping</h2><p class="ex-sub">Zwei Systeme, ein Mapping</p>
           <p>Zwei Systeme mit unterschiedlichen Feldern, Formaten und Codes verbinden, und merken, dass die schwierigen Fragen Governance-Fragen sind.</p>
           <span class="go">Zur Übung →</span><span class="muted small">${FAELLE.length} Fälle</span></a>
+        <a class="exercise theorie-karte" href="#theorie"><span class="nr">Theorie</span><h2>Datenqualität bewerten</h2><p class="ex-sub">Fünf Frameworks im Überblick</p>
+          <p>DAMA DMBOK, TDQM, Reifegradmodelle, BIDQI und die Testarten nach Günther et al.: Welche Frage beantwortet welches Framework, und wo stecken sie in Übung 1?</p>
+          <span class="go">Zur Theorie →</span><span class="muted small">ca. 30 Minuten, mit Selbstchecks</span></a>
       </div></div>`;
   }
 
@@ -526,19 +533,21 @@
     gespeichert: (ok) => { speichernOk = ok && store !== memStore; document.querySelectorAll('[data-saved]').forEach(zeigeGespeichert); },
   };
   const DQ = window.DQApp || { aktionen: {}, aenderungen: {}, eingaben: {} };
+  const TH = window.TheorieApp || { aktionen: {}, aenderungen: {} };
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-act]');
     if (!el) return;
-    const fn = aktionen[el.dataset.act] || DQ.aktionen[el.dataset.act];
+    const fn = aktionen[el.dataset.act] || DQ.aktionen[el.dataset.act] || TH.aktionen[el.dataset.act];
     if (fn) { e.preventDefault(); fn(el, e); }
   });
   document.addEventListener('keydown', (e) => {
-    const el = e.target.closest && e.target.closest('[data-act="dq-zelle"]');
-    if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); DQ.aktionen['dq-zelle'](el, e); }
+    const el = e.target.closest && e.target.closest('[data-act="dq-zelle"], [data-act="th-bidqi"]');
+    if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); (DQ.aktionen[el.dataset.act] || TH.aktionen[el.dataset.act])(el, e); }
   });
   document.addEventListener('change', (e) => {
     const el = e.target.closest('[data-ch]');
     if (el && DQ.aenderungen[el.dataset.ch]) { if (DQ.aenderungen[el.dataset.ch](el, e)) rerender(); return; }
+    if (el && TH.aenderungen[el.dataset.ch]) { if (TH.aenderungen[el.dataset.ch](el, e)) rerender(); return; }
     if (!el || !z || !aenderungen[el.dataset.ch]) return;
     const neu = aenderungen[el.dataset.ch](el, e);
     speichere();
